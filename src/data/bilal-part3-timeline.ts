@@ -150,10 +150,13 @@ export const BILAL3_SCENES: Bilal3Scene[] = [
 export type Bilal3SubtitlePosition =
   | "top-left"
   | "top-center"
+  | "top-sky"
+  | "top-right"
   | "upper-mid"
   | "center"
   | "bottom-left"
-  | "bottom-center";
+  | "bottom-center"
+  | "bottom-low";
 
 export interface ProgressiveSubtitleCue {
   id: string;
@@ -172,7 +175,7 @@ export interface ProgressiveSubtitleCue {
 }
 
 export const BILAL3_SUBTITLE_CUES: ProgressiveSubtitleCue[] = [
-  // Scene 1: 01-lembah-badar.png (0.00 -> 20.95)
+  // Scene 1: 01-lembah-badar.png (0.00 -> 20.95) — langit atas sangat luas & kosong
   {
     id: "s1-01",
     start: 0.15,
@@ -180,7 +183,7 @@ export const BILAL3_SUBTITLE_CUES: ProgressiveSubtitleCue[] = [
     lead: "Dua tahun setelah hijrah, sejarah mempertemukan",
     hero: "Bilal bin Rabah",
     follow: "dengan masa lalunya di medan Perang Badar.",
-    position: "bottom-center",
+    position: "bottom-low",
   },
   {
     id: "s1-02",
@@ -189,7 +192,7 @@ export const BILAL3_SUBTITLE_CUES: ProgressiveSubtitleCue[] = [
     lead: "Ini adalah",
     hero: "pertempuran besar",
     follow: "pertama dalam sejarah Islam",
-    position: "top-left",
+    position: "top-sky",
   },
   {
     id: "s1-03",
@@ -199,7 +202,7 @@ export const BILAL3_SUBTITLE_CUES: ProgressiveSubtitleCue[] = [
     hero: "17 Ramadhan",
     follow: "tahun 2 Hijriyah",
     heroColor: "#F9DE7E",
-    position: "top-center",
+    position: "top-sky",
   },
   {
     id: "s1-04",
@@ -208,10 +211,10 @@ export const BILAL3_SUBTITLE_CUES: ProgressiveSubtitleCue[] = [
     lead: "di sebuah lembah bernama",
     hero: "Badar",
     follow: "sekitar 130 kilometer dari Madinah.",
-    position: "top-left",
+    position: "top-sky",
   },
 
-  // Scene 2: 02-pasukan-badar.png (20.95 -> 30.52)
+  // Scene 2: 02-pasukan-badar.png (20.95 -> 30.52) — langit atas kosong (0–26%)
   {
     id: "s2-01",
     start: 21.35,
@@ -220,7 +223,7 @@ export const BILAL3_SUBTITLE_CUES: ProgressiveSubtitleCue[] = [
     hero: "313 pasukan muslim",
     follow: "dengan perlengkapan seadanya",
     heroColor: "#F7D36C",
-    position: "top-center",
+    position: "top-sky",
   },
   {
     id: "s2-02",
@@ -230,26 +233,26 @@ export const BILAL3_SUBTITLE_CUES: ProgressiveSubtitleCue[] = [
     hero: "1.000 pasukan Quraisy",
     follow: "yang bersenjata lengkap.",
     heroColor: "#F6BE7A",
-    position: "top-center",
+    position: "top-sky",
   },
 
-  // Scene 3: 03-bilal-melihat-umayyah.png (30.52 -> 43.85)
+  // Scene 3: 03-bilal-melihat-umayyah.png (30.52 -> 43.85) — Bilal di kiri, langit kanan sangat kosong!
   {
     id: "s3-01",
     start: 30.95,
     end: 36.2,
-    lead: "Di tengah berkecamuknya pertempuran itulah, Bilal melihat sosok yang",
-    hero: "dahulu menindih dadanya",
-    position: "top-left",
+    lead: "Di tengah pertempuran, Bilal melihat sosok yang",
+    hero: "menindih dadanya",
+    position: "top-right",
   },
   {
     id: "s3-02",
     start: 36.35,
     end: 39.45,
-    lead: "dengan batu besar di atas",
+    lead: "dengan batu besar di",
     hero: "pasir panas Makkah.",
     heroColor: "#F6BE7A",
-    position: "top-left",
+    position: "top-right",
   },
   {
     id: "s3-03",
@@ -258,43 +261,61 @@ export const BILAL3_SUBTITLE_CUES: ProgressiveSubtitleCue[] = [
     lead: "Dia adalah",
     hero: "Umayyah bin Khalaf",
     follow: "bersama putranya, Ali.",
-    position: "top-left",
+    position: "top-right",
   },
 
-  // Scene 4: 04-abdurrahman-umayyah.png (43.85 -> 53.85)
+  // Scene 4: 04-abdurrahman-umayyah.png (43.85 -> 53.85) — langit atas kosong (0–28%)
   {
     id: "s4-01",
     start: 44.3,
     end: 47.0,
     lead: "Saat itu, Umayyah sudah",
     hero: "tidak berdaya.",
-    position: "top-left",
+    position: "top-sky",
   },
   {
-    id: "s4-02",
+    id: "s4-02a",
     start: 47.3,
+    end: 50.45,
+    lead: "Ia berusaha menyelamatkan diri sebagai",
+    hero: "tawanan sahabat lamanya",
+    position: "top-sky",
+  },
+  {
+    id: "s4-02b",
+    start: 50.55,
     end: 53.65,
-    lead: "Ia berusaha menyelamatkan diri dengan menjadi tawanan sahabat lamanya di masa jahiliyah,",
+    lead: "di masa jahiliyah,",
     hero: "Abdurrahman bin Auf.",
-    position: "top-center",
+    heroColor: "#F9DE7E",
+    position: "top-sky",
   },
 
-  // Scene 5: 05-seruan-pertama-bilal.png (53.85 -> 69.48)
+  // Scene 5: 05-seruan-pertama-bilal.png (53.85 -> 69.48) — close-up Bilal; taruh SEMUA di bawah!
   {
-    id: "s5-01",
+    id: "s5-01a",
     start: 54.15,
+    end: 57.3,
+    lead: "Begitu pandangan Bilal",
+    hero: "tertumbuk kepadanya,",
+    position: "bottom-low",
+  },
+  {
+    id: "s5-01b",
+    start: 57.45,
     end: 60.65,
-    lead: "Namun begitu pandangan Bilal tertumbuk kepadanya, seluruh luka dan siksaan di Makkah seolah",
+    lead: "seluruh luka dan siksaan di Makkah seolah",
     hero: "kembali hidup.",
     heroColor: "#F6BE7A",
-    position: "top-left",
+    position: "bottom-low",
   },
   {
     id: "s5-02",
     start: 61.0,
     end: 62.9,
-    lead: "Bilal pun berteriak lantang:",
-    position: "top-center",
+    lead: "Bilal pun",
+    hero: "berteriak lantang:",
+    position: "bottom-low",
   },
   {
     id: "s5-03",
@@ -303,7 +324,7 @@ export const BILAL3_SUBTITLE_CUES: ProgressiveSubtitleCue[] = [
     lead: '"Inilah gembong kekufuran,',
     hero: 'Umayyah bin Khalaf!"',
     heroColor: "#F8D774",
-    position: "bottom-center",
+    position: "bottom-low",
   },
   {
     id: "s5-04",
@@ -312,17 +333,17 @@ export const BILAL3_SUBTITLE_CUES: ProgressiveSubtitleCue[] = [
     hero: '"Aku tidak akan selamat',
     follow: 'jika ia sampai selamat!"',
     heroColor: "#F8D774",
-    position: "bottom-center",
+    position: "bottom-low",
   },
 
-  // Scene 6: 06-abdurrahman-menahan.png (69.48 -> 78.32)
+  // Scene 6: 06-abdurrahman-menahan.png (69.48 -> 78.32) — langit atas kosong (0–26%)
   {
     id: "s6-01",
     start: 69.95,
     end: 72.8,
     lead: "Abdurrahman bin Auf sempat berusaha",
     hero: "menahannya.",
-    position: "top-left",
+    position: "top-sky",
   },
   {
     id: "s6-02",
@@ -332,7 +353,7 @@ export const BILAL3_SUBTITLE_CUES: ProgressiveSubtitleCue[] = [
     hero: 'dia tawananku,"',
     follow: "ucapnya.",
     heroColor: "#F9DE7E",
-    position: "top-center",
+    position: "top-sky",
   },
   {
     id: "s6-03",
@@ -341,27 +362,35 @@ export const BILAL3_SUBTITLE_CUES: ProgressiveSubtitleCue[] = [
     lead: "Namun Bilal",
     hero: "tidak surut.",
     heroColor: "#F4A261",
-    position: "top-center",
+    position: "top-sky",
   },
 
-  // Scene 7: 07-seruan-ansharullah.png (78.32 -> 91.05)
+  // Scene 7: 07-seruan-ansharullah.png (78.32 -> 91.05) — Bilal berdiri tinggi; taruh SEMUA di bawah!
   {
     id: "s7-01",
     start: 78.5,
     end: 82.65,
-    lead: "Ia kembali berseru dengan suara paling keras memanggil",
+    lead: "Ia berseru paling keras memanggil",
     hero: "pasukan Islam:",
-    position: "top-left",
+    position: "bottom-low",
   },
   {
-    id: "s7-02",
+    id: "s7-02a",
     start: 83.05,
-    end: 87.95,
+    end: 85.0,
     lead: '"Wahai',
     hero: "Ansharullah,",
-    follow: 'inilah gembong kekufuran, Umayyah bin Khalaf!"',
     heroColor: "#F8D774",
-    position: "bottom-center",
+    position: "bottom-low",
+  },
+  {
+    id: "s7-02b",
+    start: 85.1,
+    end: 87.95,
+    lead: "inilah gembong kekufuran,",
+    hero: 'Umayyah bin Khalaf!"',
+    heroColor: "#F8D774",
+    position: "bottom-low",
   },
   {
     id: "s7-03",
@@ -370,49 +399,73 @@ export const BILAL3_SUBTITLE_CUES: ProgressiveSubtitleCue[] = [
     hero: '"Aku tidak akan selamat',
     follow: 'jika ia sampai selamat!"',
     heroColor: "#F8D774",
-    position: "bottom-center",
+    position: "bottom-low",
   },
 
-  // Scene 8: 08-anshar-mengepung.png (91.05 -> 108.98)
+  // Scene 8: 08-anshar-mengepung.png (91.05 -> 108.98) — langit atas kosong (0–25%); cue dipendekkan agar tidak kena kepala Bilal!
   {
     id: "s8-01",
     start: 91.45,
     end: 96.15,
     lead: "Mendengar seruan itu, kaum",
     hero: "Anshar",
-    follow: "segera mengepung mereka dari segala arah.",
-    position: "top-center",
+    follow: "mengepung dari segala arah.",
+    position: "top-sky",
   },
   {
-    id: "s8-02",
+    id: "s8-02a",
     start: 96.4,
-    end: 102.3,
-    lead: "Abdurrahman bin Auf bahkan meminta Umayyah merunduk lalu",
-    hero: "menindihkan tubuhnya",
-    follow: "sendiri untuk melindunginya.",
-    heroColor: "#F7D36C",
-    position: "top-center",
+    end: 99.45,
+    lead: "Abdurrahman meminta Umayyah",
+    hero: "merunduk",
+    position: "top-sky",
   },
   {
-    id: "s8-03",
+    id: "s8-02b",
+    start: 99.55,
+    end: 102.3,
+    lead: "lalu menindihkan tubuhnya untuk",
+    hero: "melindunginya.",
+    heroColor: "#F7D36C",
+    position: "top-sky",
+  },
+  {
+    id: "s8-03a",
     start: 102.6,
+    end: 105.4,
+    lead: "Namun pedang para sahabat tetap",
+    hero: "menembus celah",
+    heroColor: "#F6BE7A",
+    position: "top-sky",
+  },
+  {
+    id: "s8-03b",
+    start: 105.5,
     end: 108.75,
-    lead: "Namun pedang para sahabat tetap menembus celah hingga",
+    lead: "hingga",
     hero: "Umayyah bin Khalaf",
     follow: "dan putranya tewas di tempat.",
     heroColor: "#F6BE7A",
-    position: "top-center",
+    position: "top-sky",
   },
 
-  // Scene 9: 09-abdurrahman-mengenang.png (108.98 -> 121.48)
+  // Scene 9: 09-abdurrahman-mengenang.png (108.98 -> 121.48) — langit kanan atas & tikar bawah kosong!
   {
-    id: "s9-01",
+    id: "s9-01a",
     start: 109.4,
-    end: 114.4,
+    end: 112.0,
     lead: "Kelak,",
     hero: "Abdurrahman bin Auf",
-    follow: "mengenang peristiwa itu dengan penuh haru seraya berkata:",
-    position: "top-center",
+    position: "top-sky",
+  },
+  {
+    id: "s9-01b",
+    start: 112.1,
+    end: 114.4,
+    lead: "mengenang peristiwa itu",
+    hero: "dengan penuh haru:",
+    heroColor: "#F9DE7E",
+    position: "top-sky",
   },
   {
     id: "s9-02",
@@ -421,7 +474,7 @@ export const BILAL3_SUBTITLE_CUES: ProgressiveSubtitleCue[] = [
     lead: '"Semoga Allah merahmati',
     hero: 'Bilal."',
     heroColor: "#B7E4C7",
-    position: "bottom-center",
+    position: "bottom-low",
   },
   {
     id: "s9-03",
@@ -430,10 +483,10 @@ export const BILAL3_SUBTITLE_CUES: ProgressiveSubtitleCue[] = [
     lead: '"Baju-baju besiku hilang, dan ia membuatku kehilangan',
     hero: 'tawananku."',
     heroColor: "#F9DE7E",
-    position: "bottom-center",
+    position: "bottom-low",
   },
 
-  // Scene 10: 10-jembatan-ke-kabah.png (121.48 -> 138.30)
+  // Scene 10: 10-jembatan-ke-kabah.png (121.48 -> 138.30) — langit atas & jalan gurun bawah kosong!
   {
     id: "s10-01",
     start: 121.8,
@@ -441,16 +494,16 @@ export const BILAL3_SUBTITLE_CUES: ProgressiveSubtitleCue[] = [
     lead: "Hari itu, di tanah Badar, kekejaman sang majikan berakhir di hadapan",
     hero: "mantan budaknya sendiri.",
     heroColor: "#F7D36C",
-    position: "bottom-center",
+    position: "bottom-low",
   },
   {
     id: "s10-02",
     start: 128.55,
     end: 133.25,
-    lead: "Namun puncak kemuliaan Bilal masih menunggu",
+    lead: "Namun puncak kemuliaan Bilal menunggu",
     hero: "beberapa tahun lagi—",
     heroColor: "#FCE084",
-    position: "top-center",
+    position: "top-sky",
   },
   {
     id: "s10-03",
@@ -460,7 +513,7 @@ export const BILAL3_SUBTITLE_CUES: ProgressiveSubtitleCue[] = [
     hero: "Ka'bah",
     follow: "saat kota Makkah akhirnya ditaklukkan.",
     heroColor: "#FCE084",
-    position: "top-center",
+    position: "top-sky",
   },
 ];
 

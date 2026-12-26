@@ -346,9 +346,12 @@ const ProgressiveSubtitleOverlay: React.FC<{
   const pos = cue.position ?? "top-left";
   const isCentered =
     pos === "top-center" ||
+    pos === "top-sky" ||
     pos === "upper-mid" ||
     pos === "center" ||
-    pos === "bottom-center";
+    pos === "bottom-center" ||
+    pos === "bottom-low";
+  const isCompactSky = pos === "top-sky" || pos === "top-right";
 
   const wrapperStyle: React.CSSProperties =
     pos === "center"
@@ -370,41 +373,68 @@ const ProgressiveSubtitleOverlay: React.FC<{
             alignItems: "center",
             textAlign: "center",
           }
-        : pos === "top-center"
+        : pos === "top-sky"
           ? {
               position: "absolute",
-              left: 72,
-              right: 72,
-              top: 220,
+              left: 64,
+              right: 64,
+              top: 170,
               alignItems: "center",
               textAlign: "center",
             }
-          : pos === "bottom-center"
+          : pos === "top-right"
             ? {
                 position: "absolute",
-                left: 72,
-                right: 72,
-                bottom: 210,
-                alignItems: "center",
-                textAlign: "center",
+                left: "50%",
+                right: 56,
+                top: 185,
+                alignItems: "flex-end",
+                textAlign: "right",
               }
-            : pos === "bottom-left"
+            : pos === "top-center"
               ? {
                   position: "absolute",
-                  left: 76,
-                  right: 84,
-                  bottom: 210,
-                  alignItems: "flex-start",
-                  textAlign: "left",
+                  left: 72,
+                  right: 72,
+                  top: 220,
+                  alignItems: "center",
+                  textAlign: "center",
                 }
-              : {
-                  position: "absolute",
-                  left: 76,
-                  right: 84,
-                  top: 215,
-                  alignItems: "flex-start",
-                  textAlign: "left",
-                };
+              : pos === "bottom-low"
+                ? {
+                    position: "absolute",
+                    left: 64,
+                    right: 64,
+                    bottom: 168,
+                    alignItems: "center",
+                    textAlign: "center",
+                  }
+                : pos === "bottom-center"
+                  ? {
+                      position: "absolute",
+                      left: 72,
+                      right: 72,
+                      bottom: 210,
+                      alignItems: "center",
+                      textAlign: "center",
+                    }
+                  : pos === "bottom-left"
+                    ? {
+                        position: "absolute",
+                        left: 76,
+                        right: 84,
+                        bottom: 210,
+                        alignItems: "flex-start",
+                        textAlign: "left",
+                      }
+                    : {
+                        position: "absolute",
+                        left: 76,
+                        right: 84,
+                        top: 215,
+                        alignItems: "flex-start",
+                        textAlign: "left",
+                      };
 
   // Hitung alokasi waktu bertahap mengikuti durasi suara cue
   const leadWords = cue.lead ? cue.lead.split(/\s+/).filter(Boolean).length : 0;
@@ -424,7 +454,29 @@ const ProgressiveSubtitleOverlay: React.FC<{
 
   const heroLen = cue.hero?.length ?? 0;
   const heroFontSize =
-    heroLen <= 8 ? 86 : heroLen <= 14 ? 74 : heroLen <= 20 ? 64 : 56;
+    pos === "top-right"
+      ? heroLen <= 12
+        ? 54
+        : heroLen <= 18
+          ? 46
+          : 42
+      : isCompactSky
+        ? heroLen <= 8
+          ? 68
+          : heroLen <= 14
+            ? 58
+            : heroLen <= 20
+              ? 52
+              : 46
+        : heroLen <= 8
+          ? 78
+          : heroLen <= 14
+            ? 66
+            : heroLen <= 20
+              ? 58
+              : 50;
+  const leadFontSize = isCompactSky ? 34 : 36;
+  const followFontSize = isCompactSky ? 32 : 34;
   const heroColor = cue.heroColor ?? "#F7D36C";
 
   return (
@@ -433,7 +485,7 @@ const ProgressiveSubtitleOverlay: React.FC<{
         ...wrapperStyle,
         display: "flex",
         flexDirection: "column",
-        gap: 10,
+        gap: isCompactSky ? 6 : 8,
         opacity: fadeOut,
         pointerEvents: "none",
         zIndex: 16,
@@ -443,9 +495,9 @@ const ProgressiveSubtitleOverlay: React.FC<{
         <div
           style={{
             fontFamily: SANS_FONT,
-            fontSize: 40,
+            fontSize: leadFontSize,
             fontWeight: 600,
-            lineHeight: 1.2,
+            lineHeight: 1.18,
             color: "#FDF9F0",
             textShadow:
               "0 4px 18px rgba(24, 14, 6, 0.88), 0 1px 6px rgba(24, 14, 6, 0.78)",
@@ -480,12 +532,13 @@ const ProgressiveSubtitleOverlay: React.FC<{
         <div
           style={{
             fontFamily: SANS_FONT,
-            fontSize: 36,
+            fontSize: followFontSize,
             fontWeight: 500,
-            lineHeight: 1.28,
+            lineHeight: 1.24,
             color: "rgba(253, 248, 236, 0.96)",
-            marginTop: 4,
-            textAlign: isCentered ? "center" : "left",
+            marginTop: 2,
+            textAlign:
+              pos === "top-right" ? "right" : isCentered ? "center" : "left",
             textShadow:
               "0 4px 18px rgba(22, 13, 5, 0.88), 0 1px 6px rgba(22, 13, 5, 0.78)",
           }}
