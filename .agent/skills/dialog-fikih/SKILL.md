@@ -41,7 +41,12 @@ Gunakan aturan ini setiap kali diminta membuat atau memperbarui video Remotion b
   - `letterSpacing: 0`
 - Jika naskah merujuk kitab fikih, Al-Qur'an, atau hadis, tampilkan **kartu ibarat ringkas** (teks Arab berharakat + terjemahan singkat miring + nama kitab/juz/halaman) tepat saat rujukan tersebut disebutkan.
 
-## 5. Strict TypeScript, CI & Workflow Git
+## 5. Watermark Otomatis Wajib (Semua Video Render)
+- Setiap video yang dibuat atau dirender **wajib** memasang komponen [`WatermarkOverlay`](../../../src/components/WatermarkOverlay.tsx) di layer paling atas `<AbsoluteFill>` komposisi utama.
+- Aset PNG transparan: `public/images/watermark-mn-dark.png` (latar terang/kertas) dan `public/images/watermark-mn-light.png` (latar gelap/mode `auto`).
+- Standar: pojok kanan bawah (`right: 62`, `bottom: 64`, `width: 68`), transparansi **25%** (`opacity: 0.25`), dan warna menyesuaikan background (`tone="light-bg"`, `tone="dark-bg"`, atau default `tone="auto"` dengan `mixBlendMode: "difference"`).
+
+## 6. Strict TypeScript, CI & Workflow Git
 - Untuk komponen `<Composition>` di `src/Root.tsx` dengan `strict: true`, gunakan tipe props `React.FC<Record<string, unknown>>` agar terhindar dari `TS2322`.
 - Pastikan ID komposisi terdaftar di input `choice` pada `.github/workflows/render.yml` (pertahankan flag `--gl=angle` untuk komposisi 3D/WebGL).
 - Sebelum selesai, selalu jalankan `npx tsc --noEmit` (wajib 0 error), validasi YAML workflow bila diubah, commit dan push perubahan ke branch `main`.

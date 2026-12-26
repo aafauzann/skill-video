@@ -35,7 +35,8 @@
     "sync:iltifat": "node scripts/sync-iltifat.mjs",
     "render:iltifat": "remotion render src/index.ts BabIltifat out/bab-iltifat.mp4 --codec=h264 --crf=20",
     "render:hijrah": "remotion render src/index.ts HijrahMadinah out/hijrah_nabi_madinah.mp4 --codec=h264 --crf=20",
-    "render:bilal": "remotion render src/index.ts BilalBinRabah out/bilal_bin_rabah.mp4 --codec=h264 --crf=20"
+    "render:bilal": "remotion render src/index.ts BilalBinRabah out/bilal_bin_rabah.mp4 --codec=h264 --crf=20",
+    "render:rukun-wudhu": "remotion render src/index.ts RukunWudhu out/rukun_wudhu_fathul_qorib.mp4 --codec=h264 --crf=20"
   },
   "allowScripts": {
     "esbuild": false

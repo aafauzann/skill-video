@@ -78,7 +78,44 @@ Gunakan aturan ini setiap kali diminta membuat atau memperbarui video edukasi mo
   - Unggah hasil MP4 via `actions/upload-artifact@v4` dengan `if-no-files-found: error`.
   - Validasi sintaks YAML sebelum commit.
 
-## 8. Validasi, Push & Render Wajib
+## 8. Watermark Otomatis Wajib (Semua Video Render)
+- Setiap video yang dibuat atau dirender **wajib** menyertakan komponen reusable [`WatermarkOverlay`](../../../src/components/WatermarkOverlay.tsx) di layer paling atas `<AbsoluteFill>` komposisi utama.
+- Aset PNG transparan tersedia di:
+  - `public/images/watermark-mn-dark.png` (tinta gelap `#1E2A24` untuk latar terang/kertas krem)
+  - `public/images/watermark-mn-light.png` (tinta terang `#F6F2E9` untuk latar gelap/malam atau mode `auto`)
+- Aturan tampilan standar:
+  - Posisi pojok kanan bawah (`right: 62`, `bottom: 64`, `width: 68`).
+  - Transparansi **25%** (`opacity: 0.25`).
+  - Warna **menyesuaikan background**:
+    - Gunakan `tone="light-bg"` untuk latar kertas/terang.
+    - Gunakan `tone="dark-bg"` untuk latar gelap.
+    - Gunakan `tone="auto"` (default, memakai `mixBlendMode: "difference"`) jika video berganti-ganti latar terang dan gelap.
+
+## 9. Standar Ilustrasi, Subtitle & Penanda Fikih
+1. **Blending ilustrasi di atas kertas kusut (`mixBlendMode: 'multiply'`):**
+   - Gunakan PNG garis `#1E2A24` di atas latar `#FFFFFF` murni (tanpa off-white).
+   - **Wajib** terapkan `opacity` dan `transform` **langsung pada elemen `<Img>`** — jangan membungkusnya di dalam parent `<div>`/`<AbsoluteFill>` yang memiliki `opacity < 1` atau `transform`, agar *stacking context* tidak mengisolasi `mixBlendMode: 'multiply'` dan memunculkan kotak putih.
+2. **Kontras aksen tinggi di atas kertas krem:**
+   - Hindari kuning/emas muda (`#B38B4D`) untuk teks karena kurang terbaca di atas kertas krem. Gunakan **perunggu/tembaga tua (`#7B4C16`)** untuk nomor urut, garis batas, dan kata kunci subtitle.
+3. **Sinkronisasi ketat dengan suara (jangan mendahului narator):**
+   - Pisahkan ilustrasi dasar (`*-base.png`) dan layer garis batas aksen (`*-guide.png`, mis. vertikal & horizontal terpisah).
+   - Munculkan garis batas menggunakan `clipPath` (`top-to-bottom`, `left-to-right`, `right-to-left`, `center-horizontal`, atau `fade`) **tepat saat narator menyebutkannya**.
+   - Lafaz Arab dan arti singkat juga muncul tepat ketika diucapkan.
+4. **Jangan duplikasi teks atas–bawah (*no double subtitle*):**
+   - Jika judul, lafaz Arab, arti singkat, atau poin daftar sudah ditampilkan jelas di bagian atas/tengah, **jangan** mengulangnya lagi di area subtitle bawah. Sembunyikan garis pemisah subtitle saat tidak ada subtitle aktif.
+5. **Subtitle progresif per kata (*word-by-word*):**
+   - Untuk kalimat penjelasan tambahan, tampilkan kata demi kata (`opacity: 0 -> 1` + geser vertikal halus) proporsional sesuai panjang kata di dalam rentang `speakEnd`, dengan ruang kata tetap agar tidak terjadi lompatan *layout*.
+6. **Daftar vertikal untuk contoh/macam-macam:**
+   - Bila narator menyebutkan beberapa contoh/macam (mis. contoh niat, syarat, atau cara), tampilkan sebagai **list vertikal bernomor (`01`, `02`, `03`)** yang muncul bertahap sesuai suara — bukan di subtitle bawah.
+7. **Ilustrasi detail per sub-topik & hindari gambar abstrak:**
+   - Berikan ilustrasi khusus yang *crossfade* mulus untuk setiap sub-topik penting yang disebutkan (mis. janggut tebal/tipis, kotoran di bawah kuku, rambut/kulit kepala, khuf).
+   - Untuk konsep urutan (**tertib**), susun **diagram alur dari ilustrasi asli** poin-poin sebelumnya (bukan ikon/mandala abstrak).
+8. **Penanda centang (`✓`) & silang (`✗`):**
+   - Saat membandingkan **sah vs tidak sah** (atau benar vs salah), tampilkan ikon lingkaran minimalis:
+     - Hijau sage gelap (`#26593C`) untuk **sah / benar (`✓`)**.
+     - Merah bata gelap (`#8B2D26`) untuk **tidak sah / salah (`✗`)**.
+
+## 10. Validasi, Push & Render Wajib
 1. Jalankan `npx tsc --noEmit` dan pastikan lulus **0 error**.
 2. Cek `git status` dan `git check-ignore` (file audio asli root & `*Timing.json` terlacak git; `node_modules/`, `out/`, dan `public/audio/<nama>_full.mp3` terabaikan).
 3. Commit dan push ke branch `main`.

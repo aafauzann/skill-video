@@ -25,6 +25,11 @@ import {
   BILAL_TOTAL_FRAMES,
   BilalBinRabahVideo,
 } from "./scenes/BilalBinRabahVideo";
+import {
+  RUKUN_WUDHU_FPS,
+  RUKUN_WUDHU_TOTAL_FRAMES,
+  RukunWudhuVideo,
+} from "./scenes/RukunWudhuVideo";
 
 const iltifatTiming = iltifatTimingJson as IltifatTiming;
 
@@ -138,6 +143,14 @@ export const RemotionRoot: React.FC = () => {
         component={BilalBinRabahVideo}
         durationInFrames={BILAL_TOTAL_FRAMES}
         fps={BILAL_FPS}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="RukunWudhu"
+        component={RukunWudhuVideo}
+        durationInFrames={RUKUN_WUDHU_TOTAL_FRAMES}
+        fps={RUKUN_WUDHU_FPS}
         width={1080}
         height={1920}
       />
