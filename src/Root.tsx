@@ -31,6 +31,11 @@ import {
   BilalBinRabahPart2Video,
 } from "./scenes/BilalBinRabahPart2Video";
 import {
+  BILAL3_FPS,
+  BILAL3_TOTAL_FRAMES,
+  BilalBinRabahPart3Video,
+} from "./scenes/BilalBinRabahPart3Video";
+import {
   RUKUN_WUDHU_FPS,
   RUKUN_WUDHU_TOTAL_FRAMES,
   RukunWudhuVideo,
@@ -156,6 +161,14 @@ export const RemotionRoot: React.FC = () => {
         component={BilalBinRabahPart2Video}
         durationInFrames={BILAL2_TOTAL_FRAMES}
         fps={BILAL2_FPS}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="BilalBinRabahPart3"
+        component={BilalBinRabahPart3Video}
+        durationInFrames={BILAL3_TOTAL_FRAMES}
+        fps={BILAL3_FPS}
         width={1080}
         height={1920}
       />
