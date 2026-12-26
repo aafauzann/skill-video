@@ -13,6 +13,7 @@ on:
           - BilalBinRabahPart1
           - BilalBinRabahPart2
           - BilalBinRabahPart3
+          - BilalBinRabahPart4
           - HijrahMadinah
           - BabIltifat
           - ShalatGerhana
@@ -84,7 +85,7 @@ jobs:
           EXTRA_FLAGS=""
           if [ "${{ github.event.inputs.composition }}" = "WuduIdzar3D" ]; then
             EXTRA_FLAGS="--gl=angle"
-          elif [ "${{ github.event.inputs.composition }}" = "BabIltifat" ] || [ "${{ github.event.inputs.composition }}" = "HijrahMadinah" ] || [ "${{ github.event.inputs.composition }}" = "BilalBinRabah" ] || [ "${{ github.event.inputs.composition }}" = "BilalBinRabahPart1" ] || [ "${{ github.event.inputs.composition }}" = "BilalBinRabahPart2" ] || [ "${{ github.event.inputs.composition }}" = "BilalBinRabahPart3" ]; then
+          elif [ "${{ github.event.inputs.composition }}" = "BabIltifat" ] || [ "${{ github.event.inputs.composition }}" = "HijrahMadinah" ] || [ "${{ github.event.inputs.composition }}" = "BilalBinRabah" ] || [ "${{ github.event.inputs.composition }}" = "BilalBinRabahPart1" ] || [ "${{ github.event.inputs.composition }}" = "BilalBinRabahPart2" ] || [ "${{ github.event.inputs.composition }}" = "BilalBinRabahPart3" ] || [ "${{ github.event.inputs.composition }}" = "BilalBinRabahPart4" ]; then
             EXTRA_FLAGS="--codec=h264 --crf=20"
           fi
           npx remotion render src/index.ts "${{ github.event.inputs.composition }}" "out/${{ github.event.inputs.output_name }}.mp4" $EXTRA_FLAGS

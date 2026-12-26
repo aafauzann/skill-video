@@ -39,6 +39,7 @@
     "render:bilal-part1": "remotion render src/index.ts BilalBinRabahPart1 out/bilal_bin_rabah_part1.mp4 --codec=h264 --crf=20",
     "render:bilal-part2": "remotion render src/index.ts BilalBinRabahPart2 out/bilal_bin_rabah_part2.mp4 --codec=h264 --crf=20",
     "render:bilal-part3": "remotion render src/index.ts BilalBinRabahPart3 out/bilal_bin_rabah_part3.mp4 --codec=h264 --crf=20",
+    "render:bilal-part4": "remotion render src/index.ts BilalBinRabahPart4 out/bilal_bin_rabah_part4.mp4 --codec=h264 --crf=20",
     "render:rukun-wudhu": "remotion render src/index.ts RukunWudhu out/rukun_wudhu_fathul_qorib.mp4 --codec=h264 --crf=20"
   },
   "allowScripts": {
