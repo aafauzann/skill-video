@@ -1,6 +1,8 @@
 /**
  * Timeline presisi untuk video edukasi vertikal "Bilal bin Rabah — Part 2"
  * Disinkronkan langsung dengan audio: public/audio/bilal-part2-narasi.wav (136.37 detik)
+ * Catatan: Audio hanya berisi narasi & terjemahan Bahasa Indonesia (tanpa pelafalan Arab).
+ * Oleh karena itu teks Arab & terjemahan ditampilkan BERSAMA saat narasi terjemahan dimulai.
  * Total durasi video termasuk end-card rujukan (3.63 detik): 140.00 detik (4200 frame @ 30 FPS).
  */
 
@@ -32,7 +34,7 @@ export type Bilal2SceneId =
   | "musyawarah"
   | "simbol-usulan"
   | "mimpi-abdullah"
-  | "transisi-kota"
+  | "abdullah-bercerita-bilal"
   | "adzan-fajar";
 
 export interface Bilal2Scene {
@@ -76,7 +78,7 @@ export const BILAL2_SCENES: Bilal2Scene[] = [
   {
     id: "idzkhir-jalil",
     start: 16.72,
-    end: 33.68,
+    end: 28.18,
     src: "images/bilal/part2/04-lembah-idzkhir-jalil.png",
     motion: "pan-right",
     objectPosition: "50% 78%",
@@ -85,8 +87,8 @@ export const BILAL2_SCENES: Bilal2Scene[] = [
   },
   {
     id: "majannah-syamah",
-    start: 33.68,
-    end: 49.78,
+    start: 28.18,
+    end: 38.7,
     src: "images/bilal/part2/05-majannah-syamah-thafil.png",
     motion: "zoom-out",
     objectPosition: "50% 35%",
@@ -95,8 +97,8 @@ export const BILAL2_SCENES: Bilal2Scene[] = [
   },
   {
     id: "doa-madinah",
-    start: 49.78,
-    end: 84.5,
+    start: 38.7,
+    end: 65.75,
     src: "images/bilal/part2/06-cahaya-doa-madinah.png",
     motion: "zoom-in",
     objectPosition: "50% 42%",
@@ -104,35 +106,36 @@ export const BILAL2_SCENES: Bilal2Scene[] = [
   },
   {
     id: "musyawarah",
-    start: 84.5,
-    end: 91.0,
+    start: 65.75,
+    end: 75.38,
     src: "images/bilal/part2/07-musyawarah-masjid.png",
     motion: "zoom-in",
     filter: "contrast(1.04) saturate(1.04) brightness(0.94)",
   },
   {
     id: "simbol-usulan",
-    start: 91.0,
-    end: 103.4,
+    start: 75.38,
+    end: 93.95,
     src: "images/bilal/part2/08-simbol-usulan-adzan.png",
     motion: "pan-left",
     filter: "contrast(1.04) saturate(1.05) brightness(0.93)",
   },
   {
     id: "mimpi-abdullah",
-    start: 103.4,
-    end: 114.78,
+    start: 93.95,
+    end: 109.38,
     src: "images/bilal/part2/09-mimpi-abdullah-bin-zaid.png",
     motion: "zoom-in",
-    filter: "contrast(1.04) saturate(1.05) brightness(0.95)",
+    filter: "contrast(1.04) saturate(1.04) brightness(0.9)",
   },
   {
-    id: "transisi-kota",
-    start: 114.78,
+    id: "abdullah-bercerita-bilal",
+    start: 109.38,
     end: 123.98,
-    src: "images/bilal/part2/10-transisi-makkah-madinah.png",
-    motion: "pan-right",
-    filter: "contrast(1.04) saturate(1.07) brightness(0.95)",
+    src: "images/bilal/part2/10-abdullah-bercerita-bilal.png",
+    motion: "zoom-in",
+    objectPosition: "50% 54%",
+    filter: "contrast(1.06) saturate(0.9) brightness(0.82)",
   },
   {
     id: "adzan-fajar",
@@ -144,33 +147,49 @@ export const BILAL2_SCENES: Bilal2Scene[] = [
   },
 ];
 
+export type Bilal2SubtitlePosition =
+  | "top-left"
+  | "top-center"
+  | "upper-mid"
+  | "center"
+  | "bottom-left"
+  | "bottom-center";
+
 export interface ProgressiveSubtitleCue {
   id: string;
   start: number;
   end: number;
-  text: string;
-  /** Kata/frasa yang disorot kuning emas hangat (exact substring match) */
-  highlights?: string[];
-  position?: "top" | "bottom" | "upper-mid";
+  /** Baris pengantar (ukuran sedang, krem terang) */
+  lead?: string;
+  /** Kata/frasa yang ditegaskan (ukuran besar, tebal, warna sorotan) */
+  hero?: string;
+  /** Warna opsional untuk hero (default kuning emas hangat #F7D36C) */
+  heroColor?: string;
+  /** Baris lanjutan di bawah hero */
+  follow?: string;
+  /** Posisi dinamis mengikuti area lapang di setiap ilustrasi */
+  position?: Bilal2SubtitlePosition;
 }
 
 export const BILAL2_SUBTITLE_CUES: ProgressiveSubtitleCue[] = [
   // Scene 1: 01-madinah-pagi.png (0.00 -> 6.15)
+  // 0.00–2.05s ada title overlay "Kisah Bilal — Part 2" di atas, jadi cue pertama mulai di area bawah lalu naik
   {
     id: "s1-01",
     start: 0.15,
     end: 3.05,
-    text: "Setelah merdeka dan berhijrah ke Madinah,",
-    highlights: ["Madinah"],
-    position: "bottom",
+    lead: "Setelah merdeka dan berhijrah ke",
+    hero: "Madinah",
+    position: "bottom-center",
   },
   {
     id: "s1-02",
     start: 3.2,
     end: 6.0,
-    text: "kehidupan Bilal bin Rabah berubah total.",
-    highlights: ["Bilal bin Rabah"],
-    position: "bottom",
+    lead: "Kehidupan",
+    hero: "Bilal bin Rabah",
+    follow: "berubah total.",
+    position: "top-left",
   },
 
   // Scene 2: 02-bilal-abubakar-demam.png (6.15 -> 10.88)
@@ -178,9 +197,9 @@ export const BILAL2_SUBTITLE_CUES: ProgressiveSubtitleCue[] = [
     id: "s2-01",
     start: 6.55,
     end: 10.65,
-    text: "Di kota yang baru itu, ia sempat terserang demam bersama Abu Bakar.",
-    highlights: ["Abu Bakar"],
-    position: "bottom",
+    lead: "Di kota yang baru itu, ia terserang demam bersama",
+    hero: "Abu Bakar",
+    position: "top-left",
   },
 
   // Scene 3: 03-bilal-syair-rindu.png (10.88 -> 16.72)
@@ -188,97 +207,110 @@ export const BILAL2_SUBTITLE_CUES: ProgressiveSubtitleCue[] = [
     id: "s3-01",
     start: 11.3,
     end: 16.45,
-    text: "Saat panas tubuhnya mereda, Bilal melantunkan syair kerinduan pada tanah Makkah:",
-    highlights: ["Bilal", "Makkah"],
-    position: "bottom",
+    lead: "Saat panas tubuhnya mereda, Bilal melantunkan",
+    hero: "syair kerinduan",
+    follow: "pada tanah Makkah:",
+    heroColor: "#F8D774",
+    position: "top-left",
   },
 
-  // Scene 6 intro (before Arabic Doa card starts): 49.78 -> 53.00
+  // Scene 6 intro (sebelum kartu Doa Madinah): 38.70 -> 41.65
   {
     id: "s6-intro",
-    start: 50.05,
-    end: 52.85,
-    text: "Mendengar itu, Rasulullah berdoa:",
-    highlights: ["Rasulullah"],
-    position: "bottom",
+    start: 39.1,
+    end: 41.5,
+    lead: "Mendengar itu,",
+    hero: "Rasulullah berdoa:",
+    position: "top-center",
   },
 
-  // Scene 7: 07-musyawarah-masjid.png (84.50 -> 91.00)
+  // Scene 7: 07-musyawarah-masjid.png (65.75 -> 75.38)
   {
     id: "s7-01",
-    start: 85.0,
-    end: 88.8,
-    text: "Tak lama kemudian, jumlah kaum muslimin semakin bertambah.",
-    position: "bottom",
+    start: 66.15,
+    end: 70.15,
+    lead: "Tak lama kemudian, jumlah kaum muslimin",
+    hero: "semakin bertambah",
+    position: "top-left",
   },
   {
     id: "s7-02",
-    start: 89.0,
-    end: 90.85,
-    text: "Mereka pun bermusyawarah...",
-    highlights: ["bermusyawarah"],
-    position: "bottom",
+    start: 70.45,
+    end: 75.15,
+    lead: "Mereka pun",
+    hero: "bermusyawarah...",
+    heroColor: "#F7D36C",
+    position: "top-center",
   },
 
-  // Scene 8: 08-simbol-usulan-adzan.png (91.00 -> 103.40)
+  // Scene 8: 08-simbol-usulan-adzan.png (75.38 -> 93.95)
   {
     id: "s8-01",
-    start: 91.3,
-    end: 95.9,
-    text: "Ada yang mengusulkan mengibarkan bendera, menyalakan api,",
-    position: "bottom",
+    start: 75.8,
+    end: 84.3,
+    lead: "Ada yang mengusulkan mengibarkan",
+    hero: "bendera & api",
+    follow: "sebagai penanda waktu salat",
+    position: "top-left",
   },
   {
     id: "s8-02",
-    start: 96.05,
-    end: 99.9,
-    text: "meniup terompet seperti Yahudi, hingga membunyikan lonceng seperti Nasrani...",
-    highlights: ["Yahudi", "Nasrani"],
-    position: "bottom",
+    start: 85.0,
+    end: 89.0,
+    lead: "Meniup terompet seperti Yahudi,",
+    hero: "lonceng Nasrani",
+    heroColor: "#F6BE7A",
+    position: "top-center",
   },
   {
     id: "s8-03",
-    start: 100.05,
-    end: 103.2,
-    text: "hingga akhirnya seruan suara dipilih, meski lafaz atau bunyinya belum ditetapkan.",
-    highlights: ["seruan suara"],
-    position: "bottom",
+    start: 89.1,
+    end: 93.7,
+    lead: "Hingga dipilihlah",
+    hero: "seruan suara",
+    follow: "meski lafaznya belum ditetapkan.",
+    heroColor: "#F9DE7E",
+    position: "upper-mid",
   },
 
-  // Scene 9: 09-mimpi-abdullah-bin-zaid.png (103.40 -> 114.78)
+  // Scene 9: 09-mimpi-abdullah-bin-zaid.png (93.95 -> 109.38)
   {
     id: "s9-01",
-    start: 103.85,
-    end: 109.2,
-    text: "Hingga seorang sahabat Anshar, Abdullah bin Zaid, bermimpi diajarkan lafaz adzan.",
-    highlights: ["Anshar", "Abdullah bin Zaid"],
-    position: "bottom",
+    start: 94.4,
+    end: 103.2,
+    lead: "Hingga seorang sahabat Anshar,",
+    hero: "Abdullah bin Zaid",
+    follow: "bermimpi diajarkan lafaz adzan.",
+    position: "top-left",
   },
   {
     id: "s9-02",
-    start: 109.6,
-    end: 114.55,
-    text: "Ketika mimpi itu diceritakan kepada Nabi, beliau membenarkannya.",
-    highlights: ["Nabi"],
-    position: "bottom",
+    start: 103.85,
+    end: 109.15,
+    lead: "Ketika diceritakan kepada Nabi,",
+    hero: "beliau membenarkannya.",
+    heroColor: "#B7E4C7",
+    position: "top-center",
   },
 
-  // Scene 10: 10-transisi-makkah-madinah.png (114.78 -> 123.98)
+  // Scene 10: 10-abdullah-bercerita-bilal.png (109.38 -> 123.98) — suasana Shubuh agak gelap
   {
     id: "s10-01",
-    start: 115.2,
-    end: 120.4,
-    text: "Rasulullah lalu meminta Abdullah mengajarkan kalimat tersebut kepada Bilal bin Rabah,",
-    highlights: ["Rasulullah", "Abdullah", "Bilal bin Rabah"],
-    position: "bottom",
+    start: 109.8,
+    end: 115.0,
+    lead: "Rasulullah lalu meminta Abdullah mengajarkannya kepada",
+    hero: "Bilal bin Rabah",
+    position: "top-left",
   },
   {
     id: "s10-02",
-    start: 120.7,
-    end: 123.75,
-    text: "karena suaranya paling merdu dan paling lantang.",
-    highlights: ["paling merdu", "paling lantang"],
-    position: "bottom",
+    start: 115.2,
+    end: 123.7,
+    lead: "Karena suaranya",
+    hero: "paling merdu",
+    follow: "dan paling lantang.",
+    heroColor: "#F9DE7E",
+    position: "top-center",
   },
 
   // Scene 11: 11-bilal-adzan-fajar.png (123.98 -> 136.37)
@@ -286,17 +318,20 @@ export const BILAL2_SUBTITLE_CUES: ProgressiveSubtitleCue[] = [
     id: "s11-01",
     start: 124.45,
     end: 130.65,
-    text: "Sejak hari itu, suara yang dahulu hanya berucap lirih di bawah tindihan batu besar Makkah,",
-    highlights: ["Makkah"],
-    position: "bottom",
+    lead: "Suara yang dulu berucap lirih di bawah tindihan",
+    hero: "batu besar Makkah",
+    heroColor: "#F6BE7A",
+    position: "top-left",
   },
   {
     id: "s11-02",
     start: 131.0,
     end: 136.15,
-    text: "kini dipercaya menjadi suara pertama yang memanggil umat Islam menuju salat.",
-    highlights: ["suara pertama", "Islam"],
-    position: "bottom",
+    lead: "Kini dipercaya menjadi",
+    hero: "suara pertama",
+    follow: "yang memanggil umat Islam menuju salat.",
+    heroColor: "#FCE084",
+    position: "top-center",
   },
 ];
 
@@ -304,8 +339,7 @@ export interface ArabicCardData {
   id: string;
   start: number;
   end: number;
-  arabicStart: number;
-  arabicEnd: number;
+  /** Awal dan akhir narasi terjemahan Bahasa Indonesia (teks Arab tampil bersamaan) */
   translationStart: number;
   translationEnd: number;
   arabicLines: string[];
@@ -318,11 +352,9 @@ export const BILAL2_ARABIC_CARDS: ArabicCardData[] = [
   {
     id: "bait-1",
     start: 17.0,
-    end: 33.45,
-    arabicStart: 17.25,
-    arabicEnd: 23.4,
-    translationStart: 24.05,
-    translationEnd: 33.2,
+    end: 27.95,
+    translationStart: 17.25,
+    translationEnd: 27.55,
     label: "Bait Pertama Syair Bilal bin Rabah",
     arabicLines: [
       "أَلَا لَيْتَ شِعْرِي هَلْ أَبِيتَنَّ لَيْلَةً",
@@ -334,12 +366,10 @@ export const BILAL2_ARABIC_CARDS: ArabicCardData[] = [
   },
   {
     id: "bait-2",
-    start: 33.9,
-    end: 49.55,
-    arabicStart: 34.0,
-    arabicEnd: 41.25,
-    translationStart: 42.1,
-    translationEnd: 49.3,
+    start: 28.5,
+    end: 38.55,
+    translationStart: 28.8,
+    translationEnd: 38.3,
     label: "Bait Kedua Syair Bilal bin Rabah",
     arabicLines: [
       "وَهَلْ أَرِدَنَّ يَوْمًا مِيَاهَ مَجَنَّةٍ",
@@ -351,12 +381,10 @@ export const BILAL2_ARABIC_CARDS: ArabicCardData[] = [
   },
   {
     id: "doa-madinah",
-    start: 52.85,
-    end: 84.3,
-    arabicStart: 53.1,
-    arabicEnd: 65.35,
-    translationStart: 66.15,
-    translationEnd: 83.8,
+    start: 41.8,
+    end: 65.6,
+    translationStart: 42.1,
+    translationEnd: 65.35,
     label: "Doa Rasulullah ﷺ untuk Madinah",
     arabicLines: [
       "اللَّهُمَّ حَبِّبْ إِلَيْنَا الْمَدِينَةَ كَحُبِّنَا مَكَّةَ أَوْ أَشَدَّ حُبًّا، وَصَحِّحْهَا، وَبَارِكْ فِي صَاعِهَا وَمُدِّهَا، وَانْقُلْ حُمَّاهَا فَاجْعَلْهَا بِالْجُحْفَةِ.",

@@ -225,6 +225,17 @@ const SceneLayer: React.FC<{
           filter: scene.filter,
         }}
       />
+      {scene.id === "abdullah-bercerita-bilal" && (
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            background:
+              "radial-gradient(ellipse at 52% 48%, rgba(28, 38, 62, 0.14) 0%, rgba(16, 22, 38, 0.42) 68%, rgba(10, 14, 24, 0.62) 100%)",
+            pointerEvents: "none",
+          }}
+        />
+      )}
     </AbsoluteFill>
   );
 };
@@ -313,7 +324,7 @@ const ProgressiveSubtitleOverlay: React.FC<{
 }> = ({ cue, currentTimeSec }) => {
   const fadeOut = interpolate(
     currentTimeSec,
-    [Math.max(cue.start + 0.2, cue.end - 0.28), cue.end],
+    [Math.max(cue.start + 0.25, cue.end - 0.3), cue.end],
     [1, 0],
     {
       extrapolateLeft: "clamp",
@@ -322,45 +333,162 @@ const ProgressiveSubtitleOverlay: React.FC<{
     }
   );
 
+  const pos = cue.position ?? "top-left";
+  const isCentered =
+    pos === "top-center" ||
+    pos === "upper-mid" ||
+    pos === "center" ||
+    pos === "bottom-center";
+
+  const wrapperStyle: React.CSSProperties =
+    pos === "center"
+      ? {
+          position: "absolute",
+          left: 72,
+          right: 72,
+          top: "46%",
+          transform: "translateY(-50%)",
+          alignItems: "center",
+          textAlign: "center",
+        }
+      : pos === "upper-mid"
+        ? {
+            position: "absolute",
+            left: 72,
+            right: 72,
+            top: 340,
+            alignItems: "center",
+            textAlign: "center",
+          }
+        : pos === "top-center"
+          ? {
+              position: "absolute",
+              left: 72,
+              right: 72,
+              top: 220,
+              alignItems: "center",
+              textAlign: "center",
+            }
+          : pos === "bottom-center"
+            ? {
+                position: "absolute",
+                left: 72,
+                right: 72,
+                bottom: 210,
+                alignItems: "center",
+                textAlign: "center",
+              }
+            : pos === "bottom-left"
+              ? {
+                  position: "absolute",
+                  left: 76,
+                  right: 84,
+                  bottom: 210,
+                  alignItems: "flex-start",
+                  textAlign: "left",
+                }
+              : {
+                  position: "absolute",
+                  left: 76,
+                  right: 84,
+                  top: 215,
+                  alignItems: "flex-start",
+                  textAlign: "left",
+                };
+
+  // Hitung alokasi waktu bertahap mengikuti durasi suara cue
+  const leadWords = cue.lead ? cue.lead.split(/\s+/).filter(Boolean).length : 0;
+  const heroWords = cue.hero ? cue.hero.split(/\s+/).filter(Boolean).length : 0;
+  const followWords = cue.follow
+    ? cue.follow.split(/\s+/).filter(Boolean).length
+    : 0;
+  const totalWords = Math.max(1, leadWords + heroWords + followWords);
+  const speakSpan = Math.max(0.5, (cue.end - cue.start - 0.35) * 0.78);
+
+  const leadStart = cue.start;
+  const leadEnd = leadStart + (leadWords / totalWords) * speakSpan;
+  const heroStart = leadEnd;
+  const heroEnd = heroStart + (heroWords / totalWords) * speakSpan;
+  const followStart = heroEnd;
+  const followEnd = followStart + (followWords / totalWords) * speakSpan;
+
+  const heroLen = cue.hero?.length ?? 0;
+  const heroFontSize =
+    heroLen <= 8 ? 86 : heroLen <= 14 ? 74 : heroLen <= 20 ? 64 : 56;
+  const heroColor = cue.heroColor ?? "#F7D36C";
+
   return (
     <div
       style={{
-        position: "absolute",
-        left: 72,
-        right: 72,
-        bottom: 205,
+        ...wrapperStyle,
         display: "flex",
-        justifyContent: "center",
-        textAlign: "center",
+        flexDirection: "column",
+        gap: 10,
         opacity: fadeOut,
         pointerEvents: "none",
         zIndex: 16,
       }}
     >
-      <div
-        style={{
-          fontFamily: SANS_FONT,
-          fontSize: 38,
-          fontWeight: 600,
-          lineHeight: 1.38,
-          color: "#FDF8EE",
-          maxWidth: 920,
-          textShadow:
-            "0 4px 18px rgba(18, 11, 5, 0.92), 0 2px 6px rgba(18, 11, 5, 0.88)",
-        }}
-      >
-        {renderProgressiveText(
-          cue.text,
-          currentTimeSec,
-          cue.start,
-          cue.end - 0.3,
-          {
-            highlights: cue.highlights,
-            highlightColor: "#F9D66E",
-            yOffset: 8,
-          }
-        )}
-      </div>
+      {cue.lead && (
+        <div
+          style={{
+            fontFamily: SANS_FONT,
+            fontSize: 40,
+            fontWeight: 600,
+            lineHeight: 1.2,
+            color: "#FDF9F0",
+            textShadow:
+              "0 4px 18px rgba(24, 14, 6, 0.88), 0 1px 6px rgba(24, 14, 6, 0.78)",
+          }}
+        >
+          {renderProgressiveText(cue.lead, currentTimeSec, leadStart, leadEnd, {
+            yOffset: 10,
+          })}
+        </div>
+      )}
+
+      {cue.hero && (
+        <div
+          style={{
+            fontFamily: SANS_FONT,
+            fontSize: heroFontSize,
+            fontWeight: 800,
+            lineHeight: 1.04,
+            letterSpacing: "-0.02em",
+            color: heroColor,
+            textShadow:
+              "0 6px 24px rgba(22, 13, 5, 0.9), 0 0 28px rgba(235, 192, 78, 0.25)",
+          }}
+        >
+          {renderProgressiveText(cue.hero, currentTimeSec, heroStart, heroEnd, {
+            yOffset: 12,
+          })}
+        </div>
+      )}
+
+      {cue.follow && (
+        <div
+          style={{
+            fontFamily: SANS_FONT,
+            fontSize: 36,
+            fontWeight: 500,
+            lineHeight: 1.28,
+            color: "rgba(253, 248, 236, 0.96)",
+            marginTop: 4,
+            textAlign: isCentered ? "center" : "left",
+            textShadow:
+              "0 4px 18px rgba(22, 13, 5, 0.88), 0 1px 6px rgba(22, 13, 5, 0.78)",
+          }}
+        >
+          {renderProgressiveText(
+            cue.follow,
+            currentTimeSec,
+            followStart,
+            followEnd,
+            { yOffset: 8 }
+          )}
+        </div>
+      )}
     </div>
   );
 };
@@ -399,17 +527,6 @@ const ArabicTranslationCard: React.FC<{
   );
   const cardOpacity = Math.min(cardFadeIn, cardFadeOut);
   const cardY = interpolate(cardFadeIn, [0, 1], [16, 0]);
-
-  // Hitung distribusi waktu per baris Arab secara proporsional
-  const totalArabicWords = Math.max(
-    1,
-    card.arabicLines.reduce(
-      (sum, line) => sum + line.split(/\s+/).filter(Boolean).length,
-      0
-    )
-  );
-  const arabicDuration = card.arabicEnd - card.arabicStart;
-  let elapsedWords = 0;
 
   return (
     <div
@@ -453,7 +570,7 @@ const ArabicTranslationCard: React.FC<{
           </div>
         )}
 
-        {/* Teks Arab berharakat jelas */}
+        {/* Teks Arab berharakat jelas — tampil BERSAMAAN dengan kartu & terjemahan */}
         <div
           dir="rtl"
           style={{
@@ -467,28 +584,9 @@ const ArabicTranslationCard: React.FC<{
             width: "100%",
           }}
         >
-          {card.arabicLines.map((line, lineIdx) => {
-            const wordCount = line.split(/\s+/).filter(Boolean).length;
-            const lineStart =
-              card.arabicStart + (elapsedWords / totalArabicWords) * arabicDuration;
-            elapsedWords += wordCount;
-            const lineEnd =
-              card.arabicStart + (elapsedWords / totalArabicWords) * arabicDuration;
-            return (
-              <div key={`${card.id}-ar-${lineIdx}`}>
-                {renderProgressiveText(
-                  line,
-                  currentTimeSec,
-                  lineStart,
-                  lineEnd,
-                  {
-                    dir: "rtl",
-                    yOffset: 10,
-                  }
-                )}
-              </div>
-            );
-          })}
+          {card.arabicLines.map((line, lineIdx) => (
+            <div key={`${card.id}-ar-${lineIdx}`}>{line}</div>
+          ))}
         </div>
 
         {/* Garis tipis pemisah antara Arab dan terjemahan */}
