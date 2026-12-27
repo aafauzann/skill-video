@@ -1,37 +1,24 @@
-name: Render Video Remotion
+name: Render AmmarPart1 Remotion
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/Root.tsx'
+      - 'src/scenes/AmmarPart1Video.tsx'
+      - 'src/data/ammarPart1.ts'
+      - 'src/lib/audioDuration.ts'
+      - 'public/scenes/**'
+      - 'public/audio/amar-1.wav'
+      - '.github/workflows/render.yml'
   workflow_dispatch:
-    inputs:
-      composition:
-        description: 'Nama ID komposisi di src/Root.tsx'
-        required: true
-        type: choice
-        default: 'HijrahMadinah'
-        options:
-          - BilalBinRabah
-          - BilalBinRabahPart1
-          - BilalBinRabahPart2
-          - BilalBinRabahPart3
-          - BilalBinRabahPart4
-          - BilalBinRabahPart5
-          - AmmarBinYasirPart1
-          - HijrahMadinah
-          - BabIltifat
-          - ShalatGerhana
-          - WuduIdzar
-          - WuduIdzar3D
-      output_name:
-        description: 'Nama file output (tanpa .mp4)'
-        required: true
-        type: string
-        default: 'hijrah_nabi_madinah'
 
 jobs:
   render:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repo
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Setup Node.js
@@ -73,29 +60,21 @@ jobs:
             libasound2
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npx tsc --noEmit
 
       - name: Install browser untuk Remotion
         run: npx remotion browser ensure
 
-      - name: Sinkronisasi audio BabIltifat
-        if: ${{ github.event.inputs.composition == 'BabIltifat' }}
-        run: node scripts/sync-iltifat.mjs
+      - name: Render AmmarPart1 ke MP4
+        run: npx remotion render src/Root.tsx AmmarPart1 out/ammar-part1.mp4 --codec=h264 --crf=18
 
-      - name: Render video ke MP4
-        run: |
-          EXTRA_FLAGS=""
-          if [ "${{ github.event.inputs.composition }}" = "WuduIdzar3D" ]; then
-            EXTRA_FLAGS="--gl=angle"
-          elif [ "${{ github.event.inputs.composition }}" = "BabIltifat" ] || [ "${{ github.event.inputs.composition }}" = "HijrahMadinah" ] || [ "${{ github.event.inputs.composition }}" = "BilalBinRabah" ] || [ "${{ github.event.inputs.composition }}" = "BilalBinRabahPart1" ] || [ "${{ github.event.inputs.composition }}" = "BilalBinRabahPart2" ] || [ "${{ github.event.inputs.composition }}" = "BilalBinRabahPart3" ] || [ "${{ github.event.inputs.composition }}" = "BilalBinRabahPart4" ] || [ "${{ github.event.inputs.composition }}" = "BilalBinRabahPart5" ] || [ "${{ github.event.inputs.composition }}" = "AmmarBinYasirPart1" ]; then
-            EXTRA_FLAGS="--codec=h264 --crf=20"
-          fi
-          npx remotion render src/index.ts "${{ github.event.inputs.composition }}" "out/${{ github.event.inputs.output_name }}.mp4" $EXTRA_FLAGS
-
-      - name: Upload hasil video
+      - name: Upload artifact MP4
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ github.event.inputs.output_name }}-mp4
-          path: out/${{ github.event.inputs.output_name }}.mp4
+          name: ammar-part1-mp4
+          path: out/ammar-part1.mp4
           if-no-files-found: error
           retention-days: 7

@@ -1,5 +1,13 @@
 import React from "react";
-import { AbsoluteFill, Audio, Composition, Sequence, staticFile } from "remotion";
+import {
+  AbsoluteFill,
+  Audio,
+  CalculateMetadataFunction,
+  Composition,
+  Sequence,
+  registerRoot,
+  staticFile,
+} from "remotion";
 import { CANVAS, COLORS, SCENES } from "./config/theme";
 import {
   HookScene,
@@ -55,6 +63,15 @@ import {
   AMMAR1_TOTAL_FRAMES,
   AmmarBinYasirPart1Video,
 } from "./scenes/AmmarBinYasirPart1Video";
+import { AmmarPart1Video } from "./scenes/AmmarPart1Video";
+import {
+  AMMAR_PART1_AUDIO_PATH,
+  AMMAR_PART1_DEFAULT_FRAMES,
+  AMMAR_PART1_FPS,
+  AMMAR_PART1_HEIGHT,
+  AMMAR_PART1_WIDTH,
+} from "./data/ammarPart1";
+import { getWavDurationInSeconds } from "./lib/audioDuration";
 import {
   RUKUN_WUDHU_FPS,
   RUKUN_WUDHU_TOTAL_FRAMES,
@@ -62,6 +79,20 @@ import {
 } from "./scenes/RukunWudhuVideo";
 
 const iltifatTiming = iltifatTimingJson as IltifatTiming;
+
+const calculateAmmarPart1Metadata: CalculateMetadataFunction<
+  Record<string, unknown>
+> = async () => {
+  const durationInSeconds = await getWavDurationInSeconds(
+    staticFile(AMMAR_PART1_AUDIO_PATH)
+  );
+  return {
+    durationInFrames: Math.max(1, Math.ceil(durationInSeconds * AMMAR_PART1_FPS)),
+    fps: AMMAR_PART1_FPS,
+    width: AMMAR_PART1_WIDTH,
+    height: AMMAR_PART1_HEIGHT,
+  };
+};
 
 /**
  * Komposisi utama ShalatGerhana (79,00 detik / 2.370 frame @ 30 fps, 1080×1920).
@@ -225,6 +256,15 @@ export const RemotionRoot: React.FC = () => {
         height={1920}
       />
       <Composition
+        id="AmmarPart1"
+        component={AmmarPart1Video}
+        durationInFrames={AMMAR_PART1_DEFAULT_FRAMES}
+        fps={AMMAR_PART1_FPS}
+        width={AMMAR_PART1_WIDTH}
+        height={AMMAR_PART1_HEIGHT}
+        calculateMetadata={calculateAmmarPart1Metadata}
+      />
+      <Composition
         id="RukunWudhu"
         component={RukunWudhuVideo}
         durationInFrames={RUKUN_WUDHU_TOTAL_FRAMES}
@@ -235,3 +275,5 @@ export const RemotionRoot: React.FC = () => {
     </>
   );
 };
+
+registerRoot(RemotionRoot);
