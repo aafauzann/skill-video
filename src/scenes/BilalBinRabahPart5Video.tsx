@@ -312,11 +312,41 @@ const ArabicCalligraphyOverlay: React.FC<{
 };
 
 /**
- * Subtitle 2 Baris bergaya editorial dengan kontras tinggi:
- * - Baris 1 (pengantar): ~38–44px, semibold, putih gading (#F8F4EC)
- * - Baris 2 (kata kunci): ~66–78px (skala responsif jika area samping sempit), extrabold, kuning emas hangat (#E8C15A)
- * - Muncul bertahap (fade-in + slide-up) mengikuti ketukan suara.
- * - Tanpa text-transform (kapitalisasi asli sesuai EYD).
+ * Render kalimat dengan dukungan sorotan kata emas tipis *...* (tanpa mengubah kapitalisasi EYD).
+ */
+const renderInlineAccentText = (
+  text: string,
+  accentColor: string,
+  accentBoostPx: number,
+  baseFontSize: number
+) => {
+  const parts = text.split(/(\*[^*]+\*)/g).filter(Boolean);
+  return parts.map((part, idx) => {
+    const isAccent = part.startsWith("*") && part.endsWith("*") && part.length > 2;
+    const clean = isAccent ? part.slice(1, -1) : part;
+    if (isAccent) {
+      return (
+        <span
+          key={`${idx}-${clean}`}
+          style={{
+            color: accentColor,
+            fontWeight: 800,
+            fontSize: baseFontSize + accentBoostPx,
+          }}
+        >
+          {clean}
+        </span>
+      );
+    }
+    return <React.Fragment key={`${idx}-${clean}`}>{clean}</React.Fragment>;
+  });
+};
+
+/**
+ * Subtitle editorial organik & fleksibel:
+ * - Hanya menonjolkan kata/frasa yang memang perlu ditekankan (tidak semua baris ke-2 besar).
+ * - 5 varian ritme: plain, inline-accent, hero-below, hero-above, hero-only.
+ * - Posisi bebas mengikuti area kosong tiap ilustrasi (atas, kiri/kanan tengah, bawah kiri/kanan/tengah).
  */
 const ProgressiveSubtitleOverlay: React.FC<{
   cue: ProgressiveSubtitleCue;
@@ -325,7 +355,7 @@ const ProgressiveSubtitleOverlay: React.FC<{
   const duration = Math.max(0.6, cue.end - cue.start);
   const fadeOut = interpolate(
     currentTimeSec,
-    [Math.max(cue.start + 0.3, cue.end - 0.28), cue.end],
+    [Math.max(cue.start + 0.28, cue.end - 0.26), cue.end],
     [1, 0],
     {
       extrapolateLeft: "clamp",
@@ -334,163 +364,189 @@ const ProgressiveSubtitleOverlay: React.FC<{
     }
   );
 
-  // Baris 1 muncul lebih dulu
-  const leadProg = interpolate(
-    currentTimeSec,
-    [cue.start, cue.start + Math.min(0.42, duration * 0.32)],
-    [0, 1],
-    {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: Easing.out(Easing.cubic),
-    }
-  );
-
-  // Baris 2 (kata kunci) menyusul dengan jeda halus mengikuti alur suara
-  const heroDelay = duration * (cue.heroDelayRatio ?? 0.26);
-  const heroStart = cue.start + Math.min(0.65, Math.max(0.22, heroDelay));
-  const heroProg = interpolate(
-    currentTimeSec,
-    [heroStart, heroStart + Math.min(0.46, duration * 0.36)],
-    [0, 1],
-    {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: Easing.out(Easing.cubic),
-    }
-  );
-
   const pos = cue.position;
-  const isSideColumn =
+  const accentColor = cue.accentColor ?? "#E8C15A";
+
+  const isNarrowSide =
+    pos === "top-right-abu" ||
+    pos === "mid-left" ||
+    pos === "mid-right" ||
+    pos === "mid-right-low" ||
     pos === "wall-top-left" ||
-    pos === "wall-top-left-low" ||
-    pos === "side-sky-right";
-  const isCompactAboveHead =
-    pos === "top-sky-compact" || pos === "top-sky-above-abu";
-  const isSkyRight = pos === "top-sky-right";
+    pos === "wall-mid-left";
+  const isCompactTop = pos === "top-sky-compact" || pos === "top-right-abu";
 
   const wrapperStyle: React.CSSProperties =
-    pos === "bottom-low"
+    pos === "top-center"
       ? {
           position: "absolute",
           left: 64,
           right: 64,
-          bottom: 168,
+          top: 176,
           alignItems: "center",
           textAlign: "center",
         }
-      : pos === "top-sky-compact"
+      : pos === "top-left"
         ? {
             position: "absolute",
-            left: 56,
-            right: 56,
-            top: 164,
-            alignItems: "center",
-            textAlign: "center",
+            left: 64,
+            right: 220,
+            top: 178,
+            alignItems: "flex-start",
+            textAlign: "left",
           }
-        : pos === "top-sky-above-abu"
+        : pos === "top-right"
           ? {
               position: "absolute",
-              left: "46%",
-              right: 52,
-              top: 148,
+              left: 240,
+              right: 60,
+              top: 176,
               alignItems: "flex-end",
               textAlign: "right",
             }
-          : pos === "top-sky-left"
+          : pos === "top-sky-compact"
             ? {
                 position: "absolute",
-                left: 64,
-                right: 220,
-                top: 185,
-                alignItems: "flex-start",
-                textAlign: "left",
+                left: 56,
+                right: 56,
+                top: 164,
+                alignItems: "center",
+                textAlign: "center",
               }
-            : pos === "top-sky-right"
+            : pos === "top-right-abu"
               ? {
                   position: "absolute",
-                  left: 240,
-                  right: 60,
-                  top: 176,
+                  left: "46%",
+                  right: 52,
+                  top: 148,
                   alignItems: "flex-end",
                   textAlign: "right",
                 }
-              : pos === "side-sky-right"
+              : pos === "mid-left"
                 ? {
                     position: "absolute",
-                    left: "48%",
-                    right: 54,
-                    top: 230,
-                    alignItems: "flex-end",
-                    textAlign: "right",
+                    left: 56,
+                    right: "63%",
+                    top: 420,
+                    alignItems: "flex-start",
+                    textAlign: "left",
                   }
-                : pos === "wall-top-left"
+                : pos === "mid-right"
                   ? {
                       position: "absolute",
-                      left: 64,
-                      right: "46%",
-                      top: 245,
-                      alignItems: "flex-start",
-                      textAlign: "left",
+                      left: "52%",
+                      right: 54,
+                      top: 320,
+                      alignItems: "flex-end",
+                      textAlign: "right",
                     }
-                  : pos === "wall-top-left-low"
+                  : pos === "mid-right-low"
                     ? {
                         position: "absolute",
-                        left: 64,
-                        right: "48%",
-                        top: 340,
-                        alignItems: "flex-start",
-                        textAlign: "left",
+                        left: "54%",
+                        right: 54,
+                        top: 560,
+                        alignItems: "flex-end",
+                        textAlign: "right",
                       }
-                    : {
-                        // top-sky (centered in open upper sky)
-                        position: "absolute",
-                        left: 64,
-                        right: 64,
-                        top: 176,
-                        alignItems: "center",
-                        textAlign: "center",
-                      };
+                    : pos === "wall-top-left"
+                      ? {
+                          position: "absolute",
+                          left: 64,
+                          right: "46%",
+                          top: 235,
+                          alignItems: "flex-start",
+                          textAlign: "left",
+                        }
+                      : pos === "wall-mid-left"
+                        ? {
+                            position: "absolute",
+                            left: 64,
+                            right: "48%",
+                            top: 400,
+                            alignItems: "flex-start",
+                            textAlign: "left",
+                          }
+                        : pos === "bottom-left"
+                          ? {
+                              position: "absolute",
+                              left: 64,
+                              right: 260,
+                              bottom: 182,
+                              alignItems: "flex-start",
+                              textAlign: "left",
+                            }
+                          : pos === "bottom-right"
+                            ? {
+                                position: "absolute",
+                                left: 260,
+                                right: 72,
+                                bottom: 188,
+                                alignItems: "flex-end",
+                                textAlign: "right",
+                              }
+                            : {
+                                // bottom-center
+                                position: "absolute",
+                                left: 68,
+                                right: 68,
+                                bottom: 178,
+                                alignItems: "center",
+                                textAlign: "center",
+                              };
 
-  const heroLen = cue.hero.length;
-  const leadFontSize =
-    pos === "top-sky-above-abu"
-      ? 30
-      : pos === "top-sky-compact"
-        ? 32
-        : isSideColumn
-          ? 36
-          : isSkyRight
-            ? 38
-            : 40;
-  const heroFontSize =
-    pos === "top-sky-above-abu"
-      ? heroLen <= 14
-        ? 48
-        : 42
-      : pos === "top-sky-compact"
-        ? heroLen <= 14
-          ? 54
-          : heroLen <= 20
-            ? 48
-            : 44
-        : isSideColumn
-          ? heroLen <= 14
+  const baseSize = isCompactTop ? 33 : isNarrowSide ? 35 : 38;
+  const lineCount = Math.max(1, cue.lines.length);
+  const stepSec = Math.min(0.45, Math.max(0.2, (duration * 0.56) / lineCount));
+
+  const getLineStyle = (idx: number, text: string): React.CSSProperties => {
+    const cleanLen = text.replace(/\*/g, "").length;
+    const isHeroLine =
+      cue.variant === "hero-only" ||
+      (cue.variant === "hero-below" && idx === cue.lines.length - 1) ||
+      (cue.variant === "hero-above" && idx === 0);
+
+    if (isHeroLine) {
+      const heroSize = isCompactTop
+        ? cleanLen <= 12
+          ? 52
+          : cleanLen <= 18
+            ? 46
+            : 40
+        : isNarrowSide
+          ? cleanLen <= 10
             ? 60
-            : heroLen <= 18
+            : cleanLen <= 15
               ? 52
-              : 46
-          : isSkyRight
-            ? heroLen <= 14
-              ? 64
-              : heroLen <= 20
-                ? 56
-                : 48
-            : heroLen <= 14
-              ? 74
-              : heroLen <= 20
-                ? 66
-                : 56;
+              : 44
+          : cleanLen <= 12
+            ? 68
+            : cleanLen <= 18
+              ? 58
+              : 50;
+
+      return {
+        fontFamily: SANS_FONT,
+        fontSize: heroSize,
+        fontWeight: 800,
+        lineHeight: 1.06,
+        letterSpacing: "-0.02em",
+        color: accentColor,
+        textShadow:
+          "0 6px 26px rgba(18, 10, 4, 0.92), 0 2px 10px rgba(18, 10, 4, 0.82), 0 0 24px rgba(232, 193, 90, 0.24)",
+      };
+    }
+
+    return {
+      fontFamily: SANS_FONT,
+      fontSize: baseSize,
+      fontWeight: cue.variant === "plain" ? 500 : 600,
+      lineHeight: 1.24,
+      color: "#F8F4EC",
+      textShadow:
+        "0 4px 18px rgba(18, 10, 4, 0.9), 0 1px 6px rgba(18, 10, 4, 0.82)",
+    };
+  };
 
   return (
     <div
@@ -498,44 +554,42 @@ const ProgressiveSubtitleOverlay: React.FC<{
         ...wrapperStyle,
         display: "flex",
         flexDirection: "column",
-        gap: isCompactAboveHead ? 3 : 6,
+        gap: isCompactTop ? 3 : 5,
         opacity: fadeOut,
         pointerEvents: "none",
         zIndex: 18,
       }}
     >
-      <div
-        style={{
-          fontFamily: SANS_FONT,
-          fontSize: leadFontSize,
-          fontWeight: 600,
-          lineHeight: 1.18,
-          color: "#F8F4EC",
-          opacity: leadProg,
-          transform: `translateY(${interpolate(leadProg, [0, 1], [12, 0])}px)`,
-          textShadow:
-            "0 4px 18px rgba(20, 12, 5, 0.88), 0 1px 6px rgba(20, 12, 5, 0.8)",
-        }}
-      >
-        {cue.lead}
-      </div>
+      {cue.lines.map((line, idx) => {
+        const lineStart = cue.start + idx * stepSec;
+        const prog = interpolate(
+          currentTimeSec,
+          [lineStart, lineStart + Math.min(0.4, duration * 0.34)],
+          [0, 1],
+          {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+            easing: Easing.out(Easing.cubic),
+          }
+        );
+        const slideY = interpolate(prog, [0, 1], [12, 0]);
+        const style = getLineStyle(idx, line);
 
-      <div
-        style={{
-          fontFamily: SANS_FONT,
-          fontSize: heroFontSize,
-          fontWeight: 800,
-          lineHeight: 1.06,
-          letterSpacing: "-0.02em",
-          color: cue.heroColor ?? "#E8C15A",
-          opacity: heroProg,
-          transform: `translateY(${interpolate(heroProg, [0, 1], [16, 0])}px)`,
-          textShadow:
-            "0 6px 26px rgba(18, 10, 4, 0.92), 0 2px 10px rgba(18, 10, 4, 0.82), 0 0 24px rgba(232, 193, 90, 0.24)",
-        }}
-      >
-        {cue.hero}
-      </div>
+        return (
+          <div
+            key={`${cue.id}-${idx}`}
+            style={{
+              ...style,
+              opacity: prog,
+              transform: `translateY(${slideY}px)`,
+            }}
+          >
+            {cue.variant === "inline-accent"
+              ? renderInlineAccentText(line, accentColor, isNarrowSide ? 4 : 5, baseSize)
+              : line}
+          </div>
+        );
+      })}
     </div>
   );
 };

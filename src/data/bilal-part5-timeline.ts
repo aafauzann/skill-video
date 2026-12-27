@@ -4,6 +4,12 @@
  * Disinkronkan langsung dengan transkripsi word-level Whisper pada:
  * public/audio/bilal-part5-narasi.wav (132.65 detik, 38 segmen kalimat).
  *
+ * Gaya subtitle organik & editorial:
+ * - Tidak semua baris kedua dibesarkan — hanya kata/frasa yang memang perlu ditekankan.
+ * - Menggunakan 5 varian ritme: plain, inline-accent, hero-below, hero-above, hero-only.
+ * - Posisi bebas mengikuti area kosong (negative space) tiap ilustrasi:
+ *   atas, kiri/kanan tengah, dinding samping, hingga bawah kiri/kanan/tengah.
+ *
  * Total durasi video termasuk end-card rujukan (3.85 detik): 136.50 detik (4095 frame @ 30 FPS).
  */
 
@@ -40,7 +46,6 @@ export interface Bilal5ArabicOverlay {
 export const BILAL5_ARABIC_OVERLAYS: Bilal5ArabicOverlay[] = [
   {
     // Whisper: "ashaduanna Muhammata Rasulullah" = 22.00 -> 24.70
-    // Turban Bilal mulai y ≈ 290px, jadi overlay dibuat ringkas di y = 148..248px
     id: "syahadat-rasul",
     start: 21.95,
     fadeOutStart: 24.75,
@@ -52,8 +57,7 @@ export const BILAL5_ARABIC_OVERLAYS: Bilal5ArabicOverlay[] = [
     top: 164,
   },
   {
-    // Whisper: "Allahu Akbar, Allahu Akbar" = 92.86 -> 95.60 ("menggema" -> 96.24)
-    // Turban Bilal mulai y ≈ 350px, jadi overlay aman di y = 176..290px
+    // Whisper: "Allahu Akbar, Allahu Akbar" = 92.86 -> 95.60
     id: "takbir-akhir",
     start: 92.75,
     fadeOutStart: 95.9,
@@ -109,7 +113,6 @@ export const BILAL5_SCENES: Bilal5Scene[] = [
     src: "images/bilal/part5/02-bilal-tercekat-adzan.png",
     motion: "zoom-in",
     objectPosition: "50% 50%",
-    // Anchor di bawah agar kepala/sorban Bilal tidak naik ke zona subtitle langit atas
     transformOrigin: "50% 95%",
     baseScale: 1.0,
     filter: "contrast(1.04) saturate(1.04) brightness(0.95)",
@@ -205,475 +208,438 @@ export const BILAL5_SCENES: Bilal5Scene[] = [
 ];
 
 /**
- * Posisi area kosong (negative space) terukur dari koordinat grid tiap ilustrasi
- * agar teks TIDAK PERNAH menutup wajah, sorban, tubuh tokoh utama, atau Masjid Nabawi.
+ * Varian ritme editorial subtitle:
+ * - "plain"         : kalimat tenang ukuran sedang (tanpa kata dibesarkan)
+ * - "inline-accent" : kalimat normal dengan aksen emas tipis pada kata dalam *...*
+ * - "hero-below"    : pengantar sedang + kata kunci besar di bawah
+ * - "hero-above"    : kata kunci besar di atas + keterangan pendek di bawah
+ * - "hero-only"     : satu kata/frasa pendek yang berdiri sendiri sebagai penekanan
+ */
+export type Bilal5SubtitleVariant =
+  | "plain"
+  | "inline-accent"
+  | "hero-below"
+  | "hero-above"
+  | "hero-only";
+
+/**
+ * Posisi dinamis bebas mengikuti area kosong (negative space) di setiap adegan.
  */
 export type Bilal5SubtitlePosition =
-  | "top-sky" // langit atas luas tengah (Scene 1, 5)
-  | "top-sky-compact" // langit atas ringkas di atas kepala (Scene 2, 8)
-  | "top-sky-above-abu" // langit atas kanan di sebelah kanan kepala Bilal & di atas Abu Bakar (Scene 3)
-  | "top-sky-left" // langit/dinding kiri atas di atas kepala Bilal & cucu Nabi (Scene 7)
-  | "top-sky-right" // langit fajar kanan atas menjauhi pohon kurma kiri (Scene 9)
-  | "side-sky-right" // langit emas kanan (x >= 48%) menjauhi Bilal di sisi kiri (Scene 10)
-  | "wall-top-left" // dinding gelap kiri atas di luar sorotan jendela (Scene 4)
-  | "wall-top-left-low" // sudut dinding kiri atas menjauhi Bilal bersimpuh (Scene 6)
-  | "bottom-low"; // bagian bawah tengah (awal Scene 1 saat Title Overlay aktif)
+  | "top-center"
+  | "top-left"
+  | "top-right"
+  | "top-sky-compact"
+  | "top-right-abu"
+  | "mid-left"
+  | "mid-right"
+  | "mid-right-low"
+  | "wall-top-left"
+  | "wall-mid-left"
+  | "bottom-center"
+  | "bottom-left"
+  | "bottom-right";
 
 export interface ProgressiveSubtitleCue {
   id: string;
   start: number;
   end: number;
-  /** Baris 1: frasa pengantar (krem terang #F8F4EC, semibold) */
-  lead: string;
-  /** Baris 2: kata/frasa kunci (kuning emas #E8C15A, extrabold) */
-  hero: string;
-  /** Warna opsional untuk baris 2 */
-  heroColor?: string;
-  /** Posisi dinamis mengikuti area kosong masing-masing ilustrasi */
+  variant: Bilal5SubtitleVariant;
   position: Bilal5SubtitlePosition;
-  /** Rasio jeda munculnya baris 2 dari total durasi (default 0.28) */
-  heroDelayRatio?: number;
+  /**
+   * Baris teks (setiap elemen array = 1 baris).
+   * Untuk varian "inline-accent", bungkus kata yang ingin disorot emas dengan *...*.
+   * Untuk "hero-below", lines[0] = pengantar, lines[1] = kata kunci besar.
+   * Untuk "hero-above", lines[0] = kata kunci besar, lines[1] = keterangan pendek.
+   */
+  lines: string[];
+  /** Override opsional warna aksen/hero (default kuning emas #E8C15A) */
+  accentColor?: string;
 }
 
 export const BILAL5_SUBTITLE_CUES: ProgressiveSubtitleCue[] = [
   // ── Scene 1: 01-madinah-berduka.png (0.00 -> 14.00) ──
-  // Whisper:
-  //   0.00-2.78: Setelah puncak kemuliaan di atas atap Ka'bah,
-  //   3.60-7.00: Ujian paling berat dalam hidup Bilal bin Rabah akhirnya tiba.
-  //   7.78-9.32: Pada tahun 11 Hijriyah,
-  //   9.82-13.54: Rasulullah wafat meninggalkan Madinah dalam duka yang teramat dalam.
+  // Bebas: langit atas, tengah langit, dan bawah (awal di bawah saat Title Overlay tampil)
   {
     id: "s1-01",
     start: 0.0,
     end: 3.15,
-    lead: "Setelah puncak kemuliaan",
-    hero: "di atas atap Ka'bah",
-    position: "bottom-low",
+    variant: "plain",
+    position: "bottom-center",
+    lines: ["Setelah puncak kemuliaan", "di atas atap Ka'bah"],
   },
   {
     id: "s1-02",
     start: 3.55,
     end: 7.35,
-    lead: "ujian paling berat",
-    hero: "Bilal bin Rabah tiba",
-    position: "top-sky",
+    variant: "inline-accent",
+    position: "top-left",
+    lines: ["ujian *paling berat*", "dalam hidup Bilal bin Rabah", "akhirnya tiba."],
   },
   {
     id: "s1-03",
     start: 7.75,
     end: 9.65,
-    lead: "Pada tahun",
-    hero: "11 Hijriyah",
-    position: "top-sky",
+    variant: "hero-below",
+    position: "top-right",
+    lines: ["Pada tahun", "11 Hijriyah"],
   },
   {
     id: "s1-04",
     start: 9.8,
     end: 13.85,
-    lead: "Rasulullah wafat dalam",
-    hero: "duka yang teramat dalam",
-    position: "top-sky",
+    variant: "inline-accent",
+    position: "bottom-center",
+    lines: ["Rasulullah wafat meninggalkan Madinah", "dalam *duka* yang teramat dalam."],
   },
 
   // ── Scene 2: 02-bilal-tercekat-adzan.png (14.00 -> 32.25) ──
-  // Area kosong: Langit atas ringkas (y=152..250px, 40px+ DI ATAS sorban Bilal y=290px)
-  // Whisper:
-  //   14.30-15.24: Sejak hari itu,
-  //   15.74-19.64: Bilal merasa tidak lagi sanggup mengumandangkan adzan di Masjid Nabawi.
-  //   20.32-22.00: Setiap kali sampai pada kalimat
-  //   22.00-24.70: Asyhadu anna Muhammadar Rasulullah, (ARABIC OVERLAY)
-  //   25.54-26.82: suaranya tercekat
-  //   26.82-28.94: dan air matanya mengalir deras
-  //   28.94-31.94: karena rindu yang tak tertahankan kepada sang kekasih.
+  // Area aman: langit atas ringkas (y=164..265), pojok kanan atas sempit, bawah tengah
   {
     id: "s2-01",
     start: 14.25,
     end: 17.55,
-    lead: "Sejak hari itu, Bilal",
-    hero: "tak lagi sanggup",
-    position: "top-sky-compact",
+    variant: "plain",
+    position: "bottom-left",
+    lines: ["Sejak hari itu,", "Bilal tak lagi sanggup"],
   },
   {
     id: "s2-02",
     start: 17.6,
     end: 19.95,
-    lead: "mengumandangkan adzan",
-    hero: "di Masjid Nabawi",
+    variant: "inline-accent",
     position: "top-sky-compact",
+    lines: ["mengumandangkan adzan di *Masjid Nabawi*"],
   },
   {
     id: "s2-03",
     start: 20.25,
     end: 21.9,
-    lead: "Setiap kali sampai",
-    hero: "pada kalimat",
+    variant: "plain",
     position: "top-sky-compact",
+    lines: ["Setiap kali sampai", "pada kalimat"],
   },
-  // 21.95 -> 25.25: Overlay Arab "أَشْهَدُ أَنَّ مُحَمَّدًا رَسُوْلُ اللهِ" (y=148..248px)
+  // 21.95 -> 25.25: Overlay Arab "أَشْهَدُ أَنَّ مُحَمَّدًا رَسُوْلُ اللهِ"
   {
     id: "s2-04",
     start: 25.45,
     end: 26.85,
-    lead: "suaranya",
-    hero: "tercekat pilu",
+    variant: "hero-only",
     position: "top-sky-compact",
+    lines: ["tercekat"],
   },
   {
     id: "s2-05",
     start: 26.9,
     end: 28.9,
-    lead: "dan air matanya",
-    hero: "mengalir deras",
-    position: "top-sky-compact",
+    variant: "inline-accent",
+    position: "bottom-center",
+    lines: ["dan air matanya", "mengalir *deras*"],
   },
   {
     id: "s2-06",
     start: 28.95,
     end: 32.15,
-    lead: "karena rindu",
-    hero: "kepada sang kekasih",
-    position: "top-sky-compact",
+    variant: "plain",
+    position: "bottom-left",
+    lines: ["karena rindu", "yang tak tertahankan", "kepada sang kekasih."],
   },
 
   // ── Scene 3: 03-izin-ke-syam.png (32.25 -> 45.00) ──
-  // Area kosong: Langit kanan atas (left: 46%, di kanan kepala Bilal & 70px di atas Abu Bakar)
-  // Whisper:
-  //   32.46-33.26: Akhirnya,
-  //   33.80-36.24: Bilal meminta izin kepada Khalifah Abu Bakar
-  //   36.24-39.18: untuk meninggalkan Madinah dan berjihad di negeri Syam.
-  //   39.74-41.38: Ia pun tinggal di sana cukup lama,
-  //   42.12-44.68: jauh dari kota yang menyimpan terlalu banyak kenangan.
+  // Area aman: langit kanan di atas Abu Bakar (left: 46%, y=148), bawah kiri/kanan di bawah jubah
   {
     id: "s3-01",
     start: 32.45,
     end: 36.2,
-    lead: "Akhirnya, Bilal meminta izin",
-    hero: "Khalifah Abu Bakar",
-    position: "top-sky-above-abu",
+    variant: "hero-below",
+    position: "top-right-abu",
+    lines: ["Bilal meminta izin", "Khalifah Abu Bakar"],
   },
   {
     id: "s3-02",
     start: 36.25,
     end: 39.45,
-    lead: "meninggalkan Madinah",
-    hero: "ke negeri Syam",
-    position: "top-sky-above-abu",
+    variant: "inline-accent",
+    position: "bottom-center",
+    lines: ["meninggalkan Madinah", "dan berjihad di *negeri Syam*"],
   },
   {
     id: "s3-03",
     start: 39.7,
     end: 41.8,
-    lead: "tinggal di sana",
-    hero: "cukup lama",
-    position: "top-sky-above-abu",
+    variant: "plain",
+    position: "top-right-abu",
+    lines: ["Ia tinggal di sana", "cukup lama"],
   },
   {
     id: "s3-04",
     start: 42.05,
     end: 44.9,
-    lead: "jauh dari kota",
-    hero: "penuh kenangan",
-    position: "top-sky-above-abu",
+    variant: "inline-accent",
+    position: "bottom-left",
+    lines: ["jauh dari kota", "yang menyimpan *banyak kenangan*"],
   },
 
   // ── Scene 4: 04-mimpi-bertemu-rasul.png (45.00 -> 57.85) ──
-  // Area kosong: Dinding gelap bagian kiri atas di luar sorotan cahaya jendela
-  // Whisper:
-  //   45.24-46.86: Hingga suatu malam,
-  //   47.46-49.48: Bilal bermimpi bertemu Rasulullah.
-  //   50.08-52.58: Dalam mimpi itu, beliau menyapa dengan lembut:
-  //   53.12-54.86: "Ada apa ini wahai Bilal?
-  //   55.38-57.46: Mengapa engkau tidak pernah menziarahiku?"
+  // Area aman: dinding gelap kiri (atas/tengah) & sudut bawah kiri
   {
     id: "s4-01",
     start: 45.2,
     end: 47.2,
-    lead: "Hingga suatu",
-    hero: "malam hening",
+    variant: "plain",
     position: "wall-top-left",
+    lines: ["Hingga suatu", "malam"],
   },
   {
     id: "s4-02",
     start: 47.4,
     end: 49.85,
-    lead: "Bilal bermimpi",
-    hero: "bertemu Rasulullah",
-    position: "wall-top-left",
+    variant: "hero-below",
+    position: "wall-mid-left",
+    lines: ["Bilal bermimpi", "Rasulullah"],
   },
   {
     id: "s4-03",
     start: 50.05,
     end: 52.9,
-    lead: "beliau menyapa",
-    hero: "dengan lembut:",
+    variant: "plain",
     position: "wall-top-left",
+    lines: ["beliau menyapa", "dengan lembut:"],
   },
   {
     id: "s4-04",
     start: 53.1,
     end: 55.15,
-    lead: '"Ada apa ini',
-    hero: 'wahai Bilal?"',
-    position: "wall-top-left",
+    variant: "inline-accent",
+    position: "wall-mid-left",
+    lines: ['"Ada apa ini', 'wahai *Bilal?*"'],
   },
   {
     id: "s4-05",
     start: 55.35,
     end: 57.75,
-    lead: '"Mengapa tak pernah',
-    hero: 'menziarahiku?"',
-    position: "wall-top-left",
+    variant: "hero-below",
+    position: "wall-mid-left",
+    lines: ['"Mengapa tak pernah', 'menziarahiku?"'],
   },
 
   // ── Scene 5: 05-perjalanan-ke-madinah.png (57.85 -> 65.25) ──
-  // Area kosong: Langit fajar luas bagian atas di atas bukit pasir
-  // Whisper:
-  //   58.16-60.68: Bilal terbangun dengan hati yang bergetar hebat.
-  //   61.26-64.88: Keesokan harinya, ia segera memacu tunggangannya menuju Madinah.
+  // Area aman: langit fajar luas atas & padang pasir bawah
   {
     id: "s5-01",
     start: 58.1,
     end: 60.95,
-    lead: "Bilal terbangun dengan",
-    hero: "hati bergetar hebat",
-    position: "top-sky",
+    variant: "inline-accent",
+    position: "top-left",
+    lines: ["Bilal terbangun dengan", "hati yang *bergetar hebat*"],
   },
   {
     id: "s5-02",
     start: 61.2,
     end: 65.1,
-    lead: "segera memacu tunggangan",
-    hero: "menuju Madinah",
-    position: "top-sky",
+    variant: "hero-below",
+    position: "bottom-right",
+    lines: ["segera memacu tunggangan", "Madinah"],
   },
 
   // ── Scene 6: 06-ziarah-makam-nabi.png (65.25 -> 70.10) ──
-  // Area kosong: Sudut dinding atas kiri menjauhi sosok Bilal yang bersimpuh
-  // Whisper:
-  //   65.56-68.52: Setibanya di sana, ia menziarahi makam Nabi
-  //   68.52-69.88: sambil menangis pilu.
+  // Area aman: dinding batu kiri atas/tengah & sudut bawah kanan
   {
     id: "s6-01",
     start: 65.5,
     end: 68.45,
-    lead: "Ia menziarahi",
-    hero: "makam Nabi",
-    position: "wall-top-left-low",
+    variant: "hero-above",
+    position: "wall-mid-left",
+    lines: ["Makam Nabi", "ia ziarahi kembali"],
   },
   {
     id: "s6-02",
     start: 68.5,
     end: 70.0,
-    lead: "sambil",
-    hero: "menangis pilu",
-    position: "wall-top-left-low",
+    variant: "plain",
+    position: "bottom-right",
+    lines: ["sambil menangis", "pilu."],
   },
 
   // ── Scene 7: 07-hasan-husein-memohon.png (70.10 -> 82.60) ──
-  // Area kosong: Ruang langit/dinding kiri atas di atas kepala Bilal & cucu Nabi
-  // Whisper:
-  //   70.34-73.42: Tak lama kemudian, dua cucu kesayangan Rasulullah,
-  //   73.92-74.82: Hasan dan Husein
-  //   74.82-76.80: datang memeluknya dan memohon:
-  //   77.50-78.20: "Wahai paman,
-  //   78.68-82.45: kami sangat rindu mendengar adzanmu seperti dahulu di zaman kakek."
+  // Area aman: langit/dinding atas (y=170..480) & bawah kiri/tengah
   {
     id: "s7-01",
     start: 70.3,
     end: 73.75,
-    lead: "Dua cucu kesayangan",
-    hero: "Rasulullah",
-    position: "top-sky-left",
+    variant: "plain",
+    position: "top-left",
+    lines: ["Tak lama kemudian,", "dua cucu Rasulullah"],
   },
   {
     id: "s7-02",
     start: 73.9,
     end: 75.05,
-    lead: "datanglah",
-    hero: "Hasan dan Husein",
-    position: "top-sky-left",
+    variant: "hero-only",
+    position: "top-center",
+    lines: ["Hasan dan Husein"],
   },
   {
     id: "s7-03",
     start: 75.1,
     end: 77.2,
-    lead: "memeluknya",
-    hero: "dan memohon:",
-    position: "top-sky-left",
+    variant: "plain",
+    position: "top-right",
+    lines: ["datang memeluknya", "dan memohon:"],
   },
   {
     id: "s7-04",
     start: 77.45,
     end: 80.5,
-    lead: '"Wahai paman, kami',
-    hero: "rindu mendengar adzanmu",
-    position: "top-sky-left",
+    variant: "inline-accent",
+    position: "bottom-center",
+    lines: ['"Wahai paman, kami sangat', '*rindu* mendengar adzanmu'],
   },
   {
     id: "s7-05",
     start: 80.55,
     end: 82.5,
-    lead: "seperti dahulu",
-    hero: 'di zaman kakek"',
-    position: "top-sky-left",
+    variant: "plain",
+    position: "top-left",
+    lines: ["seperti dahulu", 'di zaman kakek."'],
   },
 
   // ── Scene 8: 08-takbir-menggema-madinah.png (82.60 -> 104.25) ──
-  // Area kosong: Langit keemasan atas (y=158..270px, 80px DI ATAS sorban Bilal y=350px)
-  // Whisper:
-  //   82.70-84.96: Bilal tak kuasa menolak permintaan itu.
-  //   85.54-89.06: Ia pun naik ke tempat ia biasa berdiri semasa hidup Rasulullah,
-  //   89.50-91.24: lalu mulai mengumandangkan adzan.
-  //   91.82-96.24: Saat lafaz "Allahu Akbar, Allahu Akbar" menggema, (ARABIC OVERLAY 92.75..96.40)
-  //   96.68-98.50: seluruh kota Madinah terhenyak.
-  //   99.12-101.16: Penduduk Madinah berhamburan keluar rumah,
-  //   101.56-104.00: mengira seolah-olah Rasulullah telah kembali hidup.
+  // Area aman: langit atas ringkas, sisi tengah kanan/kiri samping Bilal, bawah kiri/kanan
   {
     id: "s8-01",
     start: 82.7,
     end: 85.25,
-    lead: "Bilal tak kuasa",
-    hero: "menolak permintaan",
-    position: "top-sky-compact",
+    variant: "plain",
+    position: "bottom-left",
+    lines: ["Bilal tak kuasa", "menolak permintaan itu."],
   },
   {
     id: "s8-02",
     start: 85.5,
     end: 89.25,
-    lead: "Ia naik ke",
-    hero: "tempat biasanya",
-    position: "top-sky-compact",
+    variant: "inline-accent",
+    position: "mid-right",
+    lines: ["Ia naik ke", "tempat *biasa berdiri*"],
   },
   {
     id: "s8-03",
     start: 89.45,
     end: 92.6,
-    lead: "mulai mengumandangkan",
-    hero: "adzan terakhir",
-    position: "top-sky-compact",
+    variant: "hero-below",
+    position: "mid-left",
+    lines: ["mulai", "adzan"],
   },
-  // 92.75 -> 96.40: Overlay Arab "اللهُ أَكْبَرُ، اللهُ أَكْبَرُ" (y=156..270px)
+  // 92.75 -> 96.40: Overlay Arab "اللهُ أَكْبَرُ، اللهُ أَكْبَرُ"
   {
     id: "s8-04",
     start: 96.65,
     end: 98.85,
-    lead: "Seluruh kota",
-    hero: "Madinah terhenyak",
-    position: "top-sky-compact",
+    variant: "hero-above",
+    position: "mid-right",
+    lines: ["terhenyak", "seluruh Madinah"],
   },
   {
     id: "s8-05",
     start: 99.1,
     end: 101.35,
-    lead: "penduduk berhamburan",
-    hero: "keluar rumah",
-    position: "top-sky-compact",
+    variant: "plain",
+    position: "bottom-center",
+    lines: ["penduduk berhamburan", "keluar rumah"],
   },
   {
     id: "s8-06",
     start: 101.5,
     end: 104.1,
-    lead: "mengira Rasulullah",
-    hero: "telah kembali hidup",
+    variant: "inline-accent",
     position: "top-sky-compact",
+    lines: ["mengira *Rasulullah* telah kembali hidup."],
   },
 
   // ── Scene 9: 09-tangis-seluruh-kota.png (104.25 -> 118.55) ──
-  // Area kosong: Langit fajar atas di atas Masjid Nabawi (menjauhi pohon kurma kiri)
-  // Whisper:
-  //   104.48-106.32: Dan ketika Bilal tiba pada kalimat
-  //   106.32-108.96: "Asyhadu anna Muhammadar Rasulullah",
-  //   109.60-111.84: tangis seluruh kota pecah.
-  //   111.84-115.38: Tak pernah ada hari yang lebih banyak meneteskan air mata di Madinah
-  //   115.38-118.22: setelah wafatnya Nabi melebihi hari itu.
+  // Area aman: langit fajar luas kanan/tengah atas (di atas Masjid Nabawi)
   {
     id: "s9-01",
     start: 104.45,
     end: 106.3,
-    lead: "Ketika Bilal tiba",
-    hero: "pada kalimat",
-    position: "top-sky-right",
+    variant: "plain",
+    position: "top-right",
+    lines: ["Ketika Bilal tiba", "pada kalimat"],
   },
   {
     id: "s9-02",
     start: 106.35,
     end: 109.35,
-    lead: "Asyhadu anna",
-    hero: "Muhammadar Rasulullah",
-    position: "top-sky-right",
+    variant: "inline-accent",
+    position: "top-center",
+    lines: ['"*Asyhadu anna*', '*Muhammadar Rasulullah*"'],
   },
   {
     id: "s9-03",
     start: 109.55,
     end: 111.8,
-    lead: "tangis seluruh",
-    hero: "kota pecah",
-    position: "top-sky-right",
+    variant: "hero-above",
+    position: "top-right",
+    lines: ["tangis pecah", "di seluruh kota"],
   },
   {
     id: "s9-04",
     start: 111.85,
     end: 115.35,
-    lead: "tak ada hari lebih banyak",
-    hero: "meneteskan air mata",
-    position: "top-sky-right",
+    variant: "plain",
+    position: "top-right",
+    lines: ["tak ada hari lebih banyak", "meneteskan air mata"],
   },
   {
     id: "s9-05",
     start: 115.4,
     end: 118.4,
-    lead: "di Madinah setelah",
-    hero: "wafatnya Nabi",
-    position: "top-sky-right",
+    variant: "inline-accent",
+    position: "top-right",
+    lines: ["di Madinah setelah", "wafatnya *Nabi*"],
   },
 
   // ── Scene 10: 10-penutup-kisah-bilal.png (118.55 -> 132.65) ──
-  // Area kosong: Langit emas sisi kanan (x >= 48%), 100% di luar bahu/sorban Bilal
-  // Whisper:
-  //   118.78-120.80: Itulah kisah hidup Bilal bin Rabah—
-  //   121.28-123.82: budak yang disiksa karena mempertahankan iman,
-  //   124.38-127.36: muadzin pertama yang dipilih karena kemerduan suaranya,
-  //   127.78-130.42: dan sahabat yang kesetiaannya kepada Rasulullah
-  //   130.42-132.62: tak pernah padam hingga akhir hayatnya.
+  // Area aman: langit emas kanan (x >= 48%, y=200..850) & sudut bawah kanan
   {
     id: "s10-01",
     start: 118.75,
     end: 121.05,
-    lead: "Itulah kisah hidup",
-    hero: "Bilal bin Rabah",
-    position: "side-sky-right",
+    variant: "hero-below",
+    position: "mid-right",
+    lines: ["Itulah kisah hidup", "Bilal bin Rabah"],
   },
   {
     id: "s10-02",
     start: 121.25,
     end: 124.1,
-    lead: "budak yang disiksa",
-    hero: "mempertahankan iman",
-    position: "side-sky-right",
+    variant: "inline-accent",
+    position: "mid-right-low",
+    lines: ["budak yang disiksa", "karena *iman*"],
   },
   {
     id: "s10-03",
     start: 124.35,
     end: 127.55,
-    lead: "muadzin pertama",
-    hero: "merdu suaranya",
-    position: "side-sky-right",
+    variant: "hero-above",
+    position: "mid-right",
+    lines: ["muadzin pertama", "merdu suaranya"],
   },
   {
     id: "s10-04",
     start: 127.75,
     end: 130.4,
-    lead: "kesetiaan kepada",
-    hero: "Rasulullah",
-    position: "side-sky-right",
+    variant: "plain",
+    position: "bottom-right",
+    lines: ["sahabat yang setia", "kepada Rasulullah"],
   },
   {
     id: "s10-05",
     start: 130.45,
     end: 132.6,
-    lead: "tak pernah padam",
-    hero: "hingga akhir hayat",
-    position: "side-sky-right",
+    variant: "inline-accent",
+    position: "mid-right",
+    lines: ["*tak pernah padam*", "hingga akhir hayat."],
   },
 ];
 
