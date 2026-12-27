@@ -362,10 +362,11 @@ const ProgressiveSubtitleOverlay: React.FC<{
 
   const pos = cue.position;
   const isSideColumn =
-    pos === "side-top-right" ||
-    pos === "side-top-left" ||
     pos === "wall-top-left" ||
-    pos === "wall-top-left-low";
+    pos === "wall-top-left-low" ||
+    pos === "side-sky-right";
+  const isCompactAboveHead =
+    pos === "top-sky-compact" || pos === "top-sky-above-abu";
   const isSkyRight = pos === "top-sky-right";
 
   const wrapperStyle: React.CSSProperties =
@@ -378,89 +379,118 @@ const ProgressiveSubtitleOverlay: React.FC<{
           alignItems: "center",
           textAlign: "center",
         }
-      : pos === "top-sky-left"
+      : pos === "top-sky-compact"
         ? {
             position: "absolute",
-            left: 64,
-            right: 170,
-            top: 172,
-            alignItems: "flex-start",
-            textAlign: "left",
+            left: 56,
+            right: 56,
+            top: 164,
+            alignItems: "center",
+            textAlign: "center",
           }
-        : pos === "top-sky-right"
+        : pos === "top-sky-above-abu"
           ? {
               position: "absolute",
-              left: 360,
-              right: 58,
-              top: 196,
+              left: "46%",
+              right: 52,
+              top: 148,
               alignItems: "flex-end",
               textAlign: "right",
             }
-          : pos === "side-top-right"
+          : pos === "top-sky-left"
             ? {
                 position: "absolute",
-                left: "60%",
-                right: 48,
-                top: 205,
-                alignItems: "flex-end",
-                textAlign: "right",
+                left: 64,
+                right: 220,
+                top: 185,
+                alignItems: "flex-start",
+                textAlign: "left",
               }
-            : pos === "side-top-left"
+            : pos === "top-sky-right"
               ? {
                   position: "absolute",
-                  left: 52,
-                  right: "60%",
-                  top: 205,
-                  alignItems: "flex-start",
-                  textAlign: "left",
+                  left: 240,
+                  right: 60,
+                  top: 176,
+                  alignItems: "flex-end",
+                  textAlign: "right",
                 }
-              : pos === "wall-top-left"
+              : pos === "side-sky-right"
                 ? {
                     position: "absolute",
-                    left: 64,
-                    right: "46%",
-                    top: 245,
-                    alignItems: "flex-start",
-                    textAlign: "left",
+                    left: "48%",
+                    right: 54,
+                    top: 230,
+                    alignItems: "flex-end",
+                    textAlign: "right",
                   }
-                : pos === "wall-top-left-low"
+                : pos === "wall-top-left"
                   ? {
                       position: "absolute",
                       left: 64,
-                      right: "48%",
-                      top: 345,
+                      right: "46%",
+                      top: 245,
                       alignItems: "flex-start",
                       textAlign: "left",
                     }
-                  : {
-                      // top-sky (centered in open upper sky)
-                      position: "absolute",
-                      left: 64,
-                      right: 64,
-                      top: 176,
-                      alignItems: "center",
-                      textAlign: "center",
-                    };
+                  : pos === "wall-top-left-low"
+                    ? {
+                        position: "absolute",
+                        left: 64,
+                        right: "48%",
+                        top: 340,
+                        alignItems: "flex-start",
+                        textAlign: "left",
+                      }
+                    : {
+                        // top-sky (centered in open upper sky)
+                        position: "absolute",
+                        left: 64,
+                        right: 64,
+                        top: 176,
+                        alignItems: "center",
+                        textAlign: "center",
+                      };
 
   const heroLen = cue.hero.length;
-  const leadFontSize = isSideColumn ? 36 : isSkyRight ? 38 : 40;
-  const heroFontSize = isSideColumn
-    ? heroLen <= 12
-      ? 56
-      : heroLen <= 16
-        ? 50
-        : 44
-    : isSkyRight
+  const leadFontSize =
+    pos === "top-sky-above-abu"
+      ? 30
+      : pos === "top-sky-compact"
+        ? 32
+        : isSideColumn
+          ? 36
+          : isSkyRight
+            ? 38
+            : 40;
+  const heroFontSize =
+    pos === "top-sky-above-abu"
       ? heroLen <= 14
-        ? 64
-        : heroLen <= 20
-          ? 56
-          : 48
-      : heroLen <= 14
-        ? 74
-        : heroLen <= 20
-          ? 66
-          : 56;
+        ? 48
+        : 42
+      : pos === "top-sky-compact"
+        ? heroLen <= 14
+          ? 54
+          : heroLen <= 20
+            ? 48
+            : 44
+        : isSideColumn
+          ? heroLen <= 14
+            ? 60
+            : heroLen <= 18
+              ? 52
+              : 46
+          : isSkyRight
+            ? heroLen <= 14
+              ? 64
+              : heroLen <= 20
+                ? 56
+                : 48
+            : heroLen <= 14
+              ? 74
+              : heroLen <= 20
+                ? 66
+                : 56;
 
   return (
     <div
@@ -468,7 +498,7 @@ const ProgressiveSubtitleOverlay: React.FC<{
         ...wrapperStyle,
         display: "flex",
         flexDirection: "column",
-        gap: 6,
+        gap: isCompactAboveHead ? 3 : 6,
         opacity: fadeOut,
         pointerEvents: "none",
         zIndex: 18,
