@@ -15,6 +15,8 @@ export interface AmmarPart1Scene {
   id: string;
   src: string;
   startSec: number;
+  /** Exact audited duration in seconds (for last scene, matches remaining audio) */
+  durationSec: number;
   /** null means run until the exact end of the audio */
   endSec: number | null;
   /** Vertical antigravity drift direction & amplitude in px */
@@ -31,12 +33,19 @@ export interface AmmarPart1Scene {
   particleMood: "dust" | "ember" | "starlight";
 }
 
+/**
+ * Audited scene timings aligned precisely to silence gaps in public/audio/amar-1.wav (80.91s).
+ * Crossfade is 10 frames (±0.167s), so every transition falls completely inside natural pauses.
+ */
 export const AMMAR_PART1_SCENES: AmmarPart1Scene[] = [
   {
+    // "Mencari satu saudara yang hilang dari Yaman... keluarga syuhada pertama dalam sejarah Islam."
+    // Pause gap: 7.35–8.55s (min RMS @ 7.60s)
     id: "scene-01",
     src: "scenes/scene-01.png",
     startSec: 0.0,
-    endSec: 5.0,
+    durationSec: 7.9,
+    endSec: 7.9,
     driftYFrom: 14,
     driftYTo: -16,
     scaleFrom: 1.0,
@@ -46,10 +55,13 @@ export const AMMAR_PART1_SCENES: AmmarPart1Scene[] = [
     particleMood: "dust",
   },
   {
+    // "Yasir bin Amir pergi ke Makkah bersama dua saudaranya, al-Harits dan Malik, mencari saudara keempat mereka."
+    // Pause gap: 16.00–16.75s (min RMS @ 16.60s)
     id: "scene-02",
     src: "scenes/scene-02.png",
-    startSec: 5.0,
-    endSec: 11.0,
+    startSec: 7.9,
+    durationSec: 8.45,
+    endSec: 16.35,
     driftYFrom: -12,
     driftYTo: 16,
     scaleFrom: 1.02,
@@ -59,10 +71,13 @@ export const AMMAR_PART1_SCENES: AmmarPart1Scene[] = [
     particleMood: "dust",
   },
   {
+    // "Pencarian gagal... tapi Yasir menetap... Abu Hudzaifah... Sumayyah... Lahirlah Ammar yang kemudian dimerdekakan."
+    // Pause gap: 33.25–34.35s (min RMS @ 33.40s)
     id: "scene-03",
     src: "scenes/scene-03.png",
-    startSec: 11.0,
-    endSec: 20.0,
+    startSec: 16.35,
+    durationSec: 17.45,
+    endSec: 33.8,
     driftYFrom: 16,
     driftYTo: -14,
     scaleFrom: 1.0,
@@ -72,10 +87,13 @@ export const AMMAR_PART1_SCENES: AmmarPart1Scene[] = [
     particleMood: "dust",
   },
   {
+    // "Semuanya tenang sampai Abu Hudzaifah wafat. Keluarga Yasir pun tak lagi punya pelindung."
+    // Pause gap: 39.90–40.80s (min RMS @ 40.20s)
     id: "scene-04",
     src: "scenes/scene-04.png",
-    startSec: 20.0,
-    endSec: 26.0,
+    startSec: 33.8,
+    durationSec: 6.55,
+    endSec: 40.35,
     driftYFrom: 12,
     driftYTo: -18,
     scaleFrom: 1.01,
@@ -85,10 +103,13 @@ export const AMMAR_PART1_SCENES: AmmarPart1Scene[] = [
     particleMood: "ember",
   },
   {
+    // "Di masa dakwah rahasia, Ammar bertemu Shuhaib bin Sinan di depan Darul Arqam. Mereka masuk bersama memeluk Islam."
+    // Pause gap: 48.55–49.00s (min RMS @ 48.75s)
     id: "scene-05",
     src: "scenes/scene-05.png",
-    startSec: 26.0,
-    endSec: 33.0,
+    startSec: 40.35,
+    durationSec: 8.4,
+    endSec: 48.75,
     driftYFrom: -14,
     driftYTo: 14,
     scaleFrom: 1.0,
@@ -98,10 +119,14 @@ export const AMMAR_PART1_SCENES: AmmarPart1Scene[] = [
     particleMood: "dust",
   },
   {
+    // "Ammar mengenang: Ra'aitu Rasulallahi ﷺ... lima budak, dua perempuan, dan Abu Bakar."
+    // Continues through "Tak lama kemudian, Yasir, Sumayyah, dan saudaranya Abdullah ikut beriman."
+    // Pause gap: 72.55–73.40s (min RMS @ 72.80s)
     id: "scene-06",
     src: "scenes/scene-06.png",
-    startSec: 33.0,
-    endSec: 46.0,
+    startSec: 48.75,
+    durationSec: 24.2,
+    endSec: 72.95,
     driftYFrom: 16,
     driftYTo: -18,
     scaleFrom: 1.0,
@@ -111,9 +136,11 @@ export const AMMAR_PART1_SCENES: AmmarPart1Scene[] = [
     particleMood: "starlight",
   },
   {
+    // "Iman sudah di dada, tapi pelindung tiada. Apa yang dilakukan Abu Jahal? Simpan video ini dan ikuti Part 2."
     id: "scene-07",
     src: "scenes/scene-07.png",
-    startSec: 46.0,
+    startSec: 72.95,
+    durationSec: 7.96,
     endSec: null,
     driftYFrom: 18,
     driftYTo: -22,
@@ -129,16 +156,18 @@ export const AMMAR_PART1_CHAPTER_LABEL = "PART 1 • KELUARGA SYUHADA";
 
 export const AMMAR_PART1_TITLE_OVERLAY = {
   startSec: 0.0,
-  fadeOutStartSec: 1.9,
-  endSec: 2.5,
+  fadeOutStartSec: 2.1,
+  endSec: 2.75,
   title: "Ammar bin Yasir",
   subtitle: "Part 1 • Keluarga Syuhada Pertama",
 } as const;
 
 export const AMMAR_PART1_HADITH_SCENE_06 = {
-  startSec: 33.3,
-  fadeOutStartSec: 45.2,
-  endSec: 45.95,
+  // Exact Arabic recitation: 50.75–58.80s, translation: 58.90–67.00s
+  // Pause gaps: 50.25–50.90s (before) and 66.75–67.55s (after)
+  startSec: 50.55,
+  fadeOutStartSec: 66.65,
+  endSec: 67.25,
   arabic:
     "رَأَيْتُ رَسُولَ اللَّهِ ﷺ وَمَا مَعَهُ إِلَّا خَمْسَةُ أَعْبُدٍ وَامْرَأَتَانِ وَأَبُو بَكْرٍ",
   translation:
@@ -147,14 +176,14 @@ export const AMMAR_PART1_HADITH_SCENE_06 = {
 } as const;
 
 export const AMMAR_PART1_SCENE_07_SOURCE = {
-  /** Appears in the closing section of Scene 07 before & alongside the Part 2 CTA */
-  startSec: 71.5,
+  /** Appears cleanly throughout Scene 07 before & alongside the Part 2 CTA */
+  startSec: 73.15,
   label:
     "Sumber: HR. Al-Bukhari · As-Sirah an-Nabawiyyah (Ibnu Hisyam) · Ath-Thabaqat al-Kubra (Ibnu Sa'ad)",
 } as const;
 
 export const AMMAR_PART1_CLIFFHANGER_BADGE = {
-  startSec: 76.2,
+  startSec: 76.25,
   label: "BERSAMBUNG KE PART 2",
 } as const;
 
