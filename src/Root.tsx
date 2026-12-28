@@ -83,6 +83,12 @@ import {
   HUSHUN_TOTAL_FRAMES,
 } from "./hushunScenes";
 import { HushunHamidiyyahVideo } from "./scenes/HushunHamidiyyahVideo";
+import {
+  MUKJIZAT_AUDIO_FILE,
+  MUKJIZAT_FPS,
+  MUKJIZAT_TOTAL_FRAMES,
+} from "./data/mukjizat-pangan-air-part1";
+import { MukjizatPanganAirPart1Video } from "./scenes/MukjizatPanganAirPart1Video";
 
 const iltifatTiming = iltifatTimingJson as IltifatTiming;
 
@@ -109,6 +115,20 @@ const calculateHushunMetadata: CalculateMetadataFunction<
   return {
     durationInFrames: Math.max(1, Math.ceil(durationInSeconds * HUSHUN_FPS)),
     fps: HUSHUN_FPS,
+    width: 1080,
+    height: 1920,
+  };
+};
+
+const calculateMukjizatMetadata: CalculateMetadataFunction<
+  Record<string, unknown>
+> = async () => {
+  const durationInSeconds = await getWavDurationInSeconds(
+    staticFile(MUKJIZAT_AUDIO_FILE)
+  );
+  return {
+    durationInFrames: Math.max(1, Math.ceil(durationInSeconds * MUKJIZAT_FPS)),
+    fps: MUKJIZAT_FPS,
     width: 1080,
     height: 1920,
   };
@@ -300,6 +320,15 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1920}
         calculateMetadata={calculateHushunMetadata}
+      />
+      <Composition
+        id="MukjizatPanganAirPart1"
+        component={MukjizatPanganAirPart1Video}
+        durationInFrames={MUKJIZAT_TOTAL_FRAMES}
+        fps={MUKJIZAT_FPS}
+        width={1080}
+        height={1920}
+        calculateMetadata={calculateMukjizatMetadata}
       />
     </>
   );
