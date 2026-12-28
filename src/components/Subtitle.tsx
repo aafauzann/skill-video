@@ -1,51 +1,19 @@
 import React from "react";
-import { Easing, interpolate } from "remotion";
+import { verifiedWords } from "./subtitleTiming";
+import type { TimedWord } from "./subtitleTiming";
 import { HUSHUN_COLORS, HushunSubtitleCue } from "../hushunScenes";
 
 export interface SubtitleProps {
-  cues: HushunSubtitleCue[];
+  cues: (HushunSubtitleCue & { words?: TimedWord[] })[];
   currentTimeSec: number;
   fontFamily: string;
   /** Aktifkan sorotan berjalan per kata mengikuti tempo narator */
   wordByWord?: boolean;
 }
 
-interface WordToken {
-  text: string;
-  highlight: boolean;
-  startSec: number;
-  endSec: number;
-}
-
-function buildWordTimings(cue: HushunSubtitleCue): WordToken[] {
-  const rawWords: { text: string; highlight: boolean; weight: number }[] = [];
-  for (const seg of cue.segments) {
-    const parts = seg.text.split(/\s+/).filter((p) => p.length > 0);
-    for (const part of parts) {
-      let weight = Math.max(2, part.length);
-      if (/[.,!?;:…—–]$/.test(part)) weight += 2.5;
-      rawWords.push({ text: part, highlight: Boolean(seg.highlight), weight });
-    }
-  }
-  const totalWeight = rawWords.reduce((sum, w) => sum + w.weight, 0) || 1;
-  const span = Math.max(0.25, cue.endSec - cue.startSec - 0.12);
-  let cursor = cue.startSec;
-  return rawWords.map((w) => {
-    const dur = (w.weight / totalWeight) * span;
-    const token: WordToken = {
-      text: w.text,
-      highlight: w.highlight,
-      startSec: cursor,
-      endSec: cursor + dur,
-    };
-    cursor += dur;
-    return token;
-  });
-}
-
 /**
  * Komponen <Subtitle /> terpisah di zona aman bawah layar vertikal (Reels/Shorts).
- * Menampilkan teks bersih dengan animasi fade-in/out halus dan aksen terracotta (#B85D43)
+ * Menampilkan teks bersih dengan aksen terracotta (#B85D43)
  * tanpa menutupi ilustrasi utama. Opsional mode `wordByWord` untuk sorotan berjalan per kata.
  */
 export const Subtitle: React.FC<SubtitleProps> = ({
@@ -59,30 +27,7 @@ export const Subtitle: React.FC<SubtitleProps> = ({
   );
   if (!activeCue) return null;
 
-  const fadeIn = interpolate(
-    currentTimeSec,
-    [activeCue.startSec, activeCue.startSec + 0.3],
-    [0, 1],
-    {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: Easing.out(Easing.cubic),
-    }
-  );
-  const fadeOut = interpolate(
-    currentTimeSec,
-    [activeCue.endSec - 0.25, activeCue.endSec],
-    [1, 0],
-    {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: Easing.in(Easing.cubic),
-    }
-  );
-  const opacity = Math.min(fadeIn, fadeOut);
-  const translateY = interpolate(fadeIn, [0, 1], [10, 0]);
-
-  const wordTokens = wordByWord ? buildWordTimings(activeCue) : null;
+  const wordTokens = wordByWord ? verifiedWords(activeCue) : null;
 
   return (
     <div
@@ -94,8 +39,6 @@ export const Subtitle: React.FC<SubtitleProps> = ({
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-        opacity,
-        transform: `translateY(${translateY}px)`,
         pointerEvents: "none",
       }}
     >
@@ -146,7 +89,6 @@ export const Subtitle: React.FC<SubtitleProps> = ({
                         borderRadius: 8,
                         padding: isActive ? "0 6px" : "0 2px",
                         transform: isActive ? "scale(1.04)" : "scale(1)",
-                        transition: "color 60ms linear",
                       }}
                     >
                       {w.text}
