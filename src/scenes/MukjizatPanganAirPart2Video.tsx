@@ -12,6 +12,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
+import { validateCaptions } from "../components/subtitleTiming";
 import { Subtitle } from "../components/Subtitle";
 import { WatermarkOverlay } from "../components/WatermarkOverlay";
 import { MukjizatPart2Visual } from "../components/mukjizat/MukjizatPart2Visuals";
@@ -26,6 +27,9 @@ import {
 } from "../data/mukjizat-pangan-air-part2";
 
 export { MUKJIZAT2_FPS, MUKJIZAT2_TOTAL_FRAMES };
+
+const captions = MUKJIZAT2_SCENES.flatMap((scene) => scene.subtitles);
+validateCaptions(captions, MUKJIZAT2_TOTAL_FRAMES / MUKJIZAT2_FPS);
 
 const { fontFamily: AMIRI_FONT } = loadAmiri("normal", {
   weights: ["400", "700"],
@@ -459,13 +463,6 @@ const Mukjizat2SceneView: React.FC<{ scene: Mukjizat2SceneConfig }> = ({
         </div>
       )}
 
-      {/* Subtitle zona aman bawah dengan sorotan berjalan per kata */}
-      <Subtitle
-        cues={scene.subtitles}
-        currentTimeSec={absTimeSec}
-        fontFamily={INTER_FONT}
-        wordByWord
-      />
     </AbsoluteFill>
   );
 };
@@ -474,7 +471,7 @@ const Mukjizat2SceneView: React.FC<{ scene: Mukjizat2SceneConfig }> = ({
  * Komposisi video edukasi vertikal:
  * "Mukjizat Nabi Muhammad: 4 Syubhat Materialis & Jawaban Syaikh Husain al-Jisr — Bagian 2"
  * (1080×1920, 30 fps, ~149,30 detik) — tanpa awalan "Bagian dua", V2 Profil Besar 968px,
- * animasi kitab tengah -> kiri atas, stabilo RTL, dan subtitle berjalan per kata.
+ * animasi kitab tengah -> kiri atas, stabilo RTL, dan subtitle per frasa.
  */
 export const MukjizatPanganAirPart2Video: React.FC = () => {
   const frame = useCurrentFrame();
@@ -498,6 +495,13 @@ export const MukjizatPanganAirPart2Video: React.FC = () => {
           <Mukjizat2SceneView scene={scene} />
         </Sequence>
       ))}
+
+      {/* Waktu absolut audio, bebas dari fade dan frame lokal Sequence. */}
+      <Subtitle
+        cues={captions}
+        currentTimeSec={frame / MUKJIZAT2_FPS}
+        fontFamily={INTER_FONT}
+      />
 
       {/* Garis progres tipis terracotta di tepi atas */}
       <div
