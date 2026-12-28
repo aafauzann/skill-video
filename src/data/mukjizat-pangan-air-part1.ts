@@ -58,11 +58,19 @@ export interface MukjizatSceneConfig {
   endSec: number;
   startFrame: number;
   durationInFrames: number;
-  /** Opsional: scan kitab asli yang di-crop dari unggahan pengguna */
+  /** Opsional: scan kitab asli yang di-crop rapat & diberi stabilo */
   kitabScan?: {
+    coverSrc?: string;
     src: string;
     caption: string;
     source: string;
+    highlights?: {
+      top: number; // % dari tinggi gambar
+      height: number; // % dari tinggi gambar
+      left: number; // % dari lebar gambar
+      width: number; // % dari lebar gambar
+      delaySec?: number; // detik relatif dari awal scene
+    }[];
   };
   /** Opsional: kutipan Arab dengan harakat & terjemahan */
   arabicQuote?: {
@@ -197,9 +205,15 @@ export const MUKJIZAT_SCENES: MukjizatSceneConfig[] = [
     startSec: 44.3,
     endSec: 66.8,
     kitabScan: {
+      coverSrc: "images/mukjizat/cover-fathul-bari.jpg",
       src: "images/mukjizat/kitab-hudaibiyah-fathulbari.png",
       caption: "Fath al-Bari bi Syarh al-Bukhari — Kitab al-Manaqib",
       source: "Hadis 3576 / 3577 • hal. 452",
+      highlights: [
+        { top: 6, height: 41, left: 0.5, width: 47, delaySec: 2.3 },
+        { top: 49, height: 41, left: 72, width: 27.5, delaySec: 3.1 },
+        { top: 49, height: 41, left: 17, width: 20, delaySec: 3.9 },
+      ],
     },
     subtitles: [
       {
@@ -283,9 +297,13 @@ export const MUKJIZAT_SCENES: MukjizatSceneConfig[] = [
     startSec: 95.8,
     endSec: 107.6,
     kitabScan: {
+      coverSrc: "images/mukjizat/cover-fathul-bari.jpg",
       src: "images/mukjizat/kitab-khandaq-fathulbari.png",
       caption: "Fath al-Bari bi Syarh al-Bukhari — Kitab al-Maghazi",
       source: "Hadis 4101–4102 • hal. 246",
+      highlights: [
+        { top: 76, height: 17, left: 1, width: 87, delaySec: 2.4 },
+      ],
     },
     subtitles: [
       {
@@ -348,9 +366,14 @@ export const MUKJIZAT_SCENES: MukjizatSceneConfig[] = [
     startSec: 120.5,
     endSec: 131.5,
     kitabScan: {
+      coverSrc: "images/mukjizat/cover-syarah-muslim.jpg",
       src: "images/mukjizat/kitab-nawawi-syarah-muslim.png",
       caption: "Al-Minhaj Syarh Shahih Muslim — Imam Nawawi",
       source: "Bab fi Mu'jizat an-Nabi ﷺ • hal. 38",
+      highlights: [
+        { top: 36, height: 14, left: 1, width: 7, delaySec: 2.3 },
+        { top: 50, height: 15, left: 78, width: 21, delaySec: 2.8 },
+      ],
     },
     arabicQuote: {
       arabic: "وَبَلَغَ مَجْمُوعُهَا التَّوَاتُرَ",
