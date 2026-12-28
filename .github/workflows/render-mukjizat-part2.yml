@@ -23,9 +23,13 @@ jobs:
           cache: 'npm'
 
       - name: Install system dependencies (ffmpeg & Chromium libs)
+        timeout-minutes: 5
+        env:
+          DEBIAN_FRONTEND: noninteractive
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq \
+          APT_OPTS="-o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 -o Acquire::Retries=2 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold"
+          sudo -E apt-get $APT_OPTS update -qq
+          sudo -E apt-get $APT_OPTS install -y -qq --no-install-recommends \
             ffmpeg \
             libnss3 \
             libatk1.0-0 \
@@ -39,7 +43,7 @@ jobs:
             libxrandr2 \
             libgbm1 \
             libasound2t64 || \
-          sudo apt-get install -y -qq \
+          sudo -E apt-get $APT_OPTS install -y -qq --no-install-recommends \
             ffmpeg \
             libnss3 \
             libatk1.0-0 \

@@ -44,18 +44,21 @@ export interface Mukjizat2SceneConfig {
   endSec: number;
   startFrame: number;
   durationInFrames: number;
-  /** Opsional: scan kitab asli yang di-crop rapat, tajam & diberi stabilo RTL */
+  /** Opsional: scan kitab asli V2 (bersih tanpa stabilo terbakar) + koordinat stabilo RTL */
   kitabScan?: {
-    coverSrc?: string;
+    coverSrc: string;
+    kitabTitle: string;
     src: string;
+    scanWidth: number;
+    scanHeight: number;
     caption: string;
     source: string;
-    highlights?: {
+    highlights: {
       top: number; // % dari tinggi gambar
       height: number; // % dari tinggi gambar
       left: number; // % dari lebar gambar
       width: number; // % dari lebar gambar
-      delaySec?: number; // detik relatif dari awal scene
+      delaySec: number; // detik relatif dari awal scene
     }[];
   };
   /** Opsional: kutipan Arab dengan harakat & terjemahan */
@@ -324,13 +327,35 @@ export const MUKJIZAT2_SCENES: Mukjizat2SceneConfig[] = [
     endSec: 103.6,
     kitabScan: {
       coverSrc: "images/cover_husun.jpg",
-      src: "images/mukjizat-part2/kitab-hushun-hlm91-air.png",
-      caption: "Hujjah Syaikh Husain al-Jisr tentang mukjizat air & pencairan udara",
-      source: "Al-Hushun al-Hamidiyyah • Scan cetak hlm. 91 (hlm. 100–101 edisi rujukan)",
+      kitabTitle: "Al-Hushun al-Hamidiyyah — hlm. 91",
+      src: "images/mukjizat-part2/kitab-hushun-hlm91-air-v2.png",
+      scanWidth: 968,
+      scanHeight: 196,
+      caption:
+        "“Barangsiapa meyakini wujud Tuhan & kuasa-Nya mencipta dari tiada, tiada penghalang membenarkan dua mukjizat ini.”",
+      source: "Al-Hushun al-Hamidiyyah • Scan cetak hlm. 91",
       highlights: [
-        { top: 11, height: 10, left: 3, width: 94, delaySec: 2.4 },
-        { top: 53, height: 10, left: 3, width: 94, delaySec: 4.5 },
-        { top: 75, height: 10, left: 3, width: 94, delaySec: 6.6 },
+        {
+          left: 0.7497656982193065,
+          top: 2.7777777777777777,
+          width: 26.710402999062794,
+          height: 30.555555555555557,
+          delaySec: 2.0,
+        },
+        {
+          left: 11.715089034676664,
+          top: 35.648148148148145,
+          width: 86.97282099343956,
+          height: 29.62962962962963,
+          delaySec: 4.2,
+        },
+        {
+          left: 3.561387066541706,
+          top: 68.98148148148148,
+          width: 62.6991565135895,
+          height: 29.62962962962963,
+          delaySec: 7.0,
+        },
       ],
     },
     subtitles: [
@@ -418,12 +443,43 @@ export const MUKJIZAT2_SCENES: Mukjizat2SceneConfig[] = [
     startSec: 129.4,
     endSec: 141.6,
     kitabScan: {
-      src: "images/mukjizat-part2/kitab-hushun-hlm91-makanan.png",
-      caption: "Penjelasan mukjizat memperbanyak makanan yang sedikit",
+      coverSrc: "images/cover_husun.jpg",
+      kitabTitle: "Al-Hushun al-Hamidiyyah — hlm. 91",
+      src: "images/mukjizat-part2/kitab-hushun-hlm91-makanan-v2.png",
+      scanWidth: 968,
+      scanHeight: 266,
+      caption:
+        "“Tiada penghalang Allah menciptakan tambahan makanan sejenis... karena semua itu termasuk yang mungkin secara akal.”",
       source: "Al-Hushun al-Hamidiyyah • Scan cetak hlm. 91",
       highlights: [
-        { top: 3, height: 18, left: 3, width: 94, delaySec: 1.0 },
-        { top: 42, height: 18, left: 3, width: 94, delaySec: 3.0 },
+        {
+          left: 0.7525870178739417,
+          top: 2.0547945205479454,
+          width: 23.706491063029162,
+          height: 22.945205479452056,
+          delaySec: 1.6,
+        },
+        {
+          left: 0.7525870178739417,
+          top: 26.71232876712329,
+          width: 98.21260583254939,
+          height: 21.91780821917808,
+          delaySec: 3.4,
+        },
+        {
+          left: 80.620884289746,
+          top: 51.36986301369863,
+          width: 18.344308560677327,
+          height: 21.575342465753426,
+          delaySec: 6.0,
+        },
+        {
+          left: 12.041392285983067,
+          top: 75,
+          width: 58.79586077140169,
+          height: 23.63013698630137,
+          delaySec: 8.0,
+        },
       ],
     },
     arabicQuote: {
