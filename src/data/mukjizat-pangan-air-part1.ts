@@ -94,7 +94,7 @@ export const MUKJIZAT_SCENES: MukjizatSceneConfig[] = [
     label: "Kajian Akidah & Sains • Bagian 1",
     title: "Air & Makanan dari Ketidakmungkinan?",
     visual: "hook",
-    bgImage: "images/hushun/01_bumi_ombak_tenang.jpg",
+    bgImage: "images/hijrah/14-kemah-ummu-mabad.png",
     startSec: 0,
     endSec: 9.8,
     subtitles: [
@@ -124,7 +124,7 @@ export const MUKJIZAT_SCENES: MukjizatSceneConfig[] = [
     label: "Gugatan Materialisme",
     title: "Benarkah Menabrak Akal Sehat?",
     visual: "materialisme",
-    bgImage: "images/hushun/extra_03_pendulum_inersia.jpg",
+    bgImage: "images/bilal/part1/01-padang-pasir-makkah.png",
     startSec: 9.8,
     endSec: 25.8,
     subtitles: [
@@ -163,7 +163,7 @@ export const MUKJIZAT_SCENES: MukjizatSceneConfig[] = [
     label: "Bukti Sejarah Terbuka",
     title: "Tercatat di Kitab Induk Hadis",
     visual: "hadis-list",
-    bgImage: "images/hushun/09_kitab_pena.jpg",
+    bgImage: "images/bilal/part2/07-musyawarah-masjid.png",
     startSec: 25.8,
     endSec: 44.3,
     subtitles: [
@@ -193,7 +193,7 @@ export const MUKJIZAT_SCENES: MukjizatSceneConfig[] = [
     label: "Mukjizat Pertama",
     title: "Air Memancar di Hudaibiyah",
     visual: "hudaibiyah",
-    bgImage: "images/hushun/extra_04_lapisan_samudra.jpg",
+    bgImage: "images/bilal/part4/01-pasukan-fathu-makkah.png",
     startSec: 44.3,
     endSec: 66.8,
     kitabScan: {
@@ -228,7 +228,7 @@ export const MUKJIZAT_SCENES: MukjizatSceneConfig[] = [
     label: "Peristiwa Serupa",
     title: "Zaura, Madinah — 300 Sahabat",
     visual: "zaura",
-    bgImage: "images/hushun/06_baitul_maqdis.jpg",
+    bgImage: "images/bilal/part2/01-madinah-pagi.png",
     startSec: 66.8,
     endSec: 75.5,
     subtitles: [
@@ -249,7 +249,7 @@ export const MUKJIZAT_SCENES: MukjizatSceneConfig[] = [
     label: "Mukjizat Kedua",
     title: "Jamuan Kecil di Perang Khandaq",
     visual: "khandaq",
-    bgImage: "images/hushun/extra_02_jam_matahari.jpg",
+    bgImage: "images/bilal/part3/02-pasukan-badar.png",
     startSec: 75.5,
     endSec: 95.8,
     subtitles: [
@@ -279,7 +279,7 @@ export const MUKJIZAT_SCENES: MukjizatSceneConfig[] = [
     label: "Riwayat Shahih Bukhari",
     title: "Tetap Penuh & Tidak Berkurang",
     visual: "panci-berkah",
-    bgImage: "images/hushun/09_kitab_pena.jpg",
+    bgImage: "images/hijrah/19-rumah-abu-ayyub.png",
     startSec: 95.8,
     endSec: 107.6,
     kitabScan: {
@@ -314,7 +314,7 @@ export const MUKJIZAT_SCENES: MukjizatSceneConfig[] = [
     label: "Pengulangan di Berbagai Tempat",
     title: "Rumah Abu Thalhah & Perang Tabuk",
     visual: "thalhah-tabuk",
-    bgImage: "images/hushun/08_gedung_kokoh.jpg",
+    bgImage: "images/hijrah/11-asma-bekal-unta.png",
     startSec: 107.6,
     endSec: 120.5,
     subtitles: [
@@ -375,7 +375,7 @@ export const MUKJIZAT_SCENES: MukjizatSceneConfig[] = [
     label: "Bersambung ke Bagian 2",
     title: "Al-Hushun al-Hamidiyyah",
     visual: "penutup",
-    bgImage: "images/hushun/11_manusia_cahaya.jpg",
+    bgImage: "images/hijrah/20-penutup-sunrise-oasis.png",
     startSec: 131.5,
     endSec: MUKJIZAT_AUDIO_DURATION_SEC,
     subtitles: [

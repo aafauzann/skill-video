@@ -84,7 +84,7 @@ const MukjizatSceneView: React.FC<{ scene: MukjizatSceneConfig }> = ({
 
   return (
     <AbsoluteFill style={{ opacity: sceneOpacity, overflow: "hidden" }}>
-      {/* Latar belakang ilustrasi kertas krem editorial dengan Ken Burns halus */}
+      {/* Latar belakang ilustrasi editorial dengan Ken Burns halus */}
       <Img
         src={staticFile(scene.bgImage)}
         style={{
@@ -92,7 +92,7 @@ const MukjizatSceneView: React.FC<{ scene: MukjizatSceneConfig }> = ({
           height: "100%",
           objectFit: "cover",
           transform: `scale(${bgScale})`,
-          opacity: scene.kitabScan ? 0.35 : 0.72,
+          opacity: scene.kitabScan ? 0.55 : 0.88,
         }}
       />
 
@@ -100,8 +100,8 @@ const MukjizatSceneView: React.FC<{ scene: MukjizatSceneConfig }> = ({
       <AbsoluteFill
         style={{
           backgroundColor: scene.kitabScan
-            ? "rgba(245, 239, 230, 0.74)"
-            : "rgba(245, 239, 230, 0.38)",
+            ? "rgba(245, 239, 230, 0.52)"
+            : "rgba(245, 239, 230, 0.24)",
         }}
       />
 
