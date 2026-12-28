@@ -45,3 +45,21 @@ assert.match(at(145), /pernah merasakan/);
 assert.equal(at(146.1), undefined);
 assert.match(at(146.7), /^Simak/);
 console.log("OK", cues.length, "frasa,", scenes.length, "adegan");
+
+const {part2Letters} = await load("../src/scenes/mukjizatPart2Letters.ts");
+assert.equal(part2Letters.length, cues.length);
+for (const [i, {text, times}] of part2Letters.entries()) {
+  const c = cues[i];
+  assert.equal(text.replaceAll("\n", " "), c.segments.map(s => s.text).join(""));
+  assert.ok(text.split("\n").length <= 2);
+  assert.equal(times.length, text.match(/[\p{L}\p{N}-]/gu).length);
+  assert.equal(times[0], c.startSec);
+  assert.ok(times.at(-1) < c.endSec);
+  let previous = -1;
+  for (const time of times) {
+    const frame = Math.ceil(time * 30 - 1e-8);
+    assert.ok(frame > previous, "Duplicate or reversed letter at cue " + i);
+    previous = frame;
+  }
+}
+console.log("OK", part2Letters.length, "frasa per huruf");
