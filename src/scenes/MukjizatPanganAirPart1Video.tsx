@@ -1,5 +1,4 @@
 import React from "react";
-import { loadFont as loadAmiri } from "@remotion/google-fonts/Amiri";
 import { loadFont as loadInter } from "@remotion/google-fonts/Inter";
 import {
   AbsoluteFill,
@@ -27,11 +26,6 @@ import {
 
 export { MUKJIZAT_FPS, MUKJIZAT_TOTAL_FRAMES };
 
-const { fontFamily: AMIRI_FONT } = loadAmiri("normal", {
-  weights: ["400", "700"],
-  subsets: ["arabic", "latin"],
-});
-
 const { fontFamily: INTER_FONT } = loadInter("normal", {
   weights: ["400", "500", "600", "700"],
   subsets: ["latin"],
@@ -39,11 +33,55 @@ const { fontFamily: INTER_FONT } = loadInter("normal", {
 
 const SERIF_FONT = 'Georgia, "Times New Roman", serif';
 
+/**
+ * Profil Besar (Full-Width Mobile) untuk layout V2 (kanvas 1080×1920):
+ * - paper: { left: 32, top: 580, width: 1016, height: 800 }
+ * - cover: { left: 68, top: 472, width: 168, height: 246 }
+ * - scan: { left: 56, top: round(978 - h/2), width: 968, height: h }
+ * - caption: { left: 74, top: 1218, width: 932, height: 130 }
+ * - subtitleTop: 1480
+ */
+function getV2Layout(scanWidth: number, scanHeight: number) {
+  const targetWidth = 968;
+  const h = Math.round((scanHeight * targetWidth) / scanWidth);
+  const top = Math.round(978 - h / 2);
+  return {
+    paper: { left: 32, top: 580, width: 1016, height: 800 },
+    cover: { left: 68, top: 472, width: 168, height: 246 },
+    scan: { left: 56, top, width: targetWidth, height: h },
+    caption: { left: 74, top: 1218, width: 932, height: 130 },
+    subtitleTop: 1480,
+  };
+}
+
+function getRtlSweepRect(
+  scan: { left: number; top: number; width: number; height: number },
+  mark: {
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+    delaySec: number;
+  },
+  seconds: number
+) {
+  const duration = Math.min(1.2, mark.width / 75 + 0.18);
+  const progress = Math.max(0, Math.min(1, (seconds - mark.delaySec) / duration));
+  const width = (scan.width * mark.width * progress) / 100;
+  return {
+    left: scan.left + (scan.width * (mark.left + mark.width)) / 100 - width,
+    top: scan.top + (scan.height * mark.top) / 100,
+    width,
+    height: (scan.height * mark.height) / 100,
+  };
+}
+
 const MukjizatSceneView: React.FC<{ scene: MukjizatSceneConfig }> = ({
   scene,
 }) => {
   const localFrame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const localTimeSec = localFrame / fps;
   const absTimeSec = (scene.startFrame + localFrame) / fps;
   const dur = Math.max(1, scene.durationInFrames);
 
@@ -73,63 +111,68 @@ const MukjizatSceneView: React.FC<{ scene: MukjizatSceneConfig }> = ({
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const bgScale = interpolate(progress, [0, 1], [1.0, 1.05]);
+  const bgScale = interpolate(progress, [0, 1], [1.0, 1.04]);
 
-  const cardReveal = interpolate(localFrame, [6, 26], [0, 1], {
+  const headerReveal = interpolate(localFrame, [4, 22], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
-  const cardY = interpolate(cardReveal, [0, 1], [16, 0]);
+  const headerY = interpolate(headerReveal, [0, 1], [14, 0]);
 
   return (
     <AbsoluteFill style={{ opacity: sceneOpacity, overflow: "hidden" }}>
-      {/* Latar belakang kertas krem hangat dengan ilustrasi line-art minimalis (multiply) */}
+      {/* Latar kertas krem editorial */}
       <AbsoluteFill style={{ backgroundColor: MUKJIZAT_COLORS.paper }} />
 
+      {/* Ilustrasi line-art minimalis (multiply blend) */}
       <Img
         src={staticFile(scene.bgImage)}
         style={{
           position: "absolute",
           left: "50%",
-          top: scene.visual === "hadis-list" ? "32%" : scene.kitabScan ? "50%" : "48%",
-          width: scene.visual === "hadis-list" ? 560 : scene.kitabScan ? 820 : 940,
-          height: scene.visual === "hadis-list" ? 560 : scene.kitabScan ? 820 : 940,
+          top: scene.visual === "hadis-list" ? "33%" : "50%",
+          width: scene.visual === "hadis-list" ? 560 : 960,
+          height: scene.visual === "hadis-list" ? 560 : 960,
           objectFit: "contain",
           mixBlendMode: "multiply",
-          opacity: scene.kitabScan ? 0.22 : scene.visual === "penutup" ? 0.45 : 0.96,
+          opacity: scene.kitabScan
+            ? 0.2
+            : scene.visual === "penutup"
+              ? 0.42
+              : 0.96,
           transform: `translate(-50%, -50%) scale(${bgScale})`,
         }}
       />
 
-      {/* Header editorial atas */}
+      {/* Header editorial atas (dijaga di atas y=472) */}
       <div
         style={{
           position: "absolute",
-          top: 108,
-          left: 72,
-          right: 72,
+          top: 104,
+          left: 52,
+          right: 52,
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
           textAlign: "center",
           gap: 16,
-          opacity: cardReveal,
-          transform: `translateY(${cardY}px)`,
+          opacity: headerReveal,
+          transform: `translateY(${headerY}px)`,
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
           <span
             style={{
-              width: 30,
-              height: 1.5,
+              width: 34,
+              height: 2,
               backgroundColor: MUKJIZAT_COLORS.accent,
             }}
           />
           <span
             style={{
               fontFamily: INTER_FONT,
-              fontSize: 22,
+              fontSize: 25,
               fontWeight: 700,
               letterSpacing: "0.2em",
               color: MUKJIZAT_COLORS.secondary,
@@ -140,8 +183,8 @@ const MukjizatSceneView: React.FC<{ scene: MukjizatSceneConfig }> = ({
           </span>
           <span
             style={{
-              width: 30,
-              height: 1.5,
+              width: 34,
+              height: 2,
               backgroundColor: MUKJIZAT_COLORS.accent,
             }}
           />
@@ -151,9 +194,9 @@ const MukjizatSceneView: React.FC<{ scene: MukjizatSceneConfig }> = ({
           style={{
             margin: 0,
             fontFamily: SERIF_FONT,
-            fontSize: scene.title.length > 28 ? 54 : 62,
+            fontSize: scene.title.length > 28 ? 60 : 68,
             fontWeight: 700,
-            lineHeight: 1.18,
+            lineHeight: 1.16,
             color: MUKJIZAT_COLORS.ink,
             letterSpacing: "-0.015em",
           }}
@@ -162,238 +205,202 @@ const MukjizatSceneView: React.FC<{ scene: MukjizatSceneConfig }> = ({
         </h1>
       </div>
 
-      {/* Konten tengah: Cover Kitab (muncul -> mengecil ke atas) -> Ibarot lebar + stabilo */}
-      <div
-        style={{
-          position: "absolute",
-          left: scene.kitabScan ? 44 : 64,
-          right: scene.kitabScan ? 44 : 64,
-          top: scene.kitabScan ? 310 : 380,
-          bottom: 380,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 24,
-        }}
-      >
-        {scene.kitabScan ? (
-          (() => {
-            const hasCover = Boolean(scene.kitabScan.coverSrc);
-            // Animasi cover: 0..14 masuk, 38..62 mengecil ke atas
-            const coverIn = interpolate(localFrame, [0, 14], [0, 1], {
-              extrapolateLeft: "clamp",
-              extrapolateRight: "clamp",
-              easing: Easing.out(Easing.cubic),
-            });
-            const coverShrink = hasCover
-              ? interpolate(localFrame, [38, 62], [0, 1], {
-                  extrapolateLeft: "clamp",
-                  extrapolateRight: "clamp",
-                  easing: Easing.inOut(Easing.cubic),
-                })
-              : 1;
-            const coverScale = interpolate(coverIn, [0, 1], [0.82, 1.0]) *
-              interpolate(coverShrink, [0, 1], [1.0, 0.34]);
-            const coverTranslateY = interpolate(
-              coverShrink,
-              [0, 1],
-              [0, scene.arabicQuote ? -395 : -360]
-            );
-            const coverOpacity = coverIn * interpolate(coverShrink, [0.75, 1], [1, 0.92]);
+      {/* Konten utama */}
+      {scene.kitabScan ? (
+        (() => {
+          const ks = scene.kitabScan;
+          const pos = getV2Layout(ks.scanWidth, ks.scanHeight);
+          const reveal = interpolate(localFrame, [6, 26], [0, 1], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+            easing: Easing.out(Easing.cubic),
+          });
+          const liftY = interpolate(reveal, [0, 1], [18, 0]);
 
-            // Animasi ibarot keluar setelah cover mulai mengecil ke atas
-            const ibarotReveal = hasCover
-              ? interpolate(localFrame, [48, 68], [0, 1], {
-                  extrapolateLeft: "clamp",
-                  extrapolateRight: "clamp",
-                  easing: Easing.out(Easing.cubic),
-                })
-              : cardReveal;
-            const ibarotY = interpolate(ibarotReveal, [0, 1], [44, 0]);
-            const ibarotScale = interpolate(ibarotReveal, [0, 1], [0.92, 1.0]);
-
-            return (
-              <>
-                {scene.kitabScan.coverSrc && (
-                  <div
-                    style={{
-                      position: "absolute",
-                      top: "50%",
-                      left: "50%",
-                      marginLeft: -220,
-                      marginTop: -315,
-                      width: 440,
-                      height: 630,
-                      borderRadius: 16,
-                      overflow: "hidden",
-                      boxShadow: "0 24px 60px rgba(20, 15, 10, 0.34)",
-                      border: "3px solid #D4B475",
-                      backgroundColor: "#14110D",
-                      opacity: coverOpacity,
-                      transform: `translateY(${coverTranslateY}px) scale(${coverScale})`,
-                      transformOrigin: "center center",
-                      zIndex: 4,
-                      pointerEvents: "none",
-                    }}
-                  >
-                    <Img
-                      src={staticFile(scene.kitabScan.coverSrc)}
-                      style={{
-                        width: "100%",
-                        height: "100%",
-                        objectFit: "cover",
-                      }}
-                    />
-                  </div>
-                )}
-
+          return (
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                opacity: reveal,
+                transform: `translateY(${liftY}px)`,
+              }}
+            >
+              {/* Bingkai ganda krem (positions.paper) */}
+              <div
+                style={{
+                  position: "absolute",
+                  left: pos.paper.left,
+                  top: pos.paper.top,
+                  width: pos.paper.width,
+                  height: pos.paper.height,
+                  backgroundColor: "#FFFDF8",
+                  borderRadius: 24,
+                  border: `2px solid ${MUKJIZAT_COLORS.paperBorder}`,
+                  boxShadow:
+                    "0 28px 64px rgba(30, 22, 14, 0.2), 0 8px 20px rgba(30, 22, 14, 0.1)",
+                }}
+              >
                 <div
                   style={{
-                    backgroundColor: "#FFFDF8",
-                    border: `2px solid ${MUKJIZAT_COLORS.paperBorder}`,
-                    borderTop: `5px solid ${MUKJIZAT_COLORS.accent}`,
-                    borderRadius: 18,
-                    padding: "22px 18px 18px",
-                    boxShadow: "0 18px 46px rgba(30, 30, 30, 0.14)",
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    gap: 16,
-                    width: "100%",
-                    maxWidth: 988,
-                    marginTop: hasCover ? 62 : 0,
-                    opacity: ibarotReveal,
-                    transform: `translateY(${ibarotY}px) scale(${ibarotScale})`,
-                    zIndex: 2,
+                    position: "absolute",
+                    inset: 11,
+                    borderRadius: 16,
+                    border: "1.5px solid rgba(184, 93, 67, 0.28)",
+                    pointerEvents: "none",
                   }}
-                >
-                  <div
-                    style={{
-                      position: "relative",
-                      width: "100%",
-                      borderRadius: 8,
-                      overflow: "hidden",
-                      backgroundColor: "#FFFFFF",
-                    }}
-                  >
-                    <Img
-                      src={staticFile(scene.kitabScan.src)}
+                />
+              </div>
+
+              {/* Sampul kitab menggantung di kiri atas bingkai ganda (positions.cover) */}
+              <div
+                style={{
+                  position: "absolute",
+                  left: pos.cover.left,
+                  top: pos.cover.top,
+                  width: pos.cover.width,
+                  height: pos.cover.height,
+                  borderRadius: 12,
+                  overflow: "hidden",
+                  border: "3px solid #D4B475",
+                  boxShadow: "0 20px 42px rgba(20, 15, 10, 0.32)",
+                  backgroundColor: "#14110D",
+                  zIndex: 5,
+                }}
+              >
+                <Img
+                  src={staticFile(ks.coverSrc)}
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "contain",
+                  }}
+                />
+              </div>
+
+              {/* Nama kitab di samping kanan sampul */}
+              <div
+                style={{
+                  position: "absolute",
+                  left: 266,
+                  top: 618,
+                  right: 64,
+                  fontFamily: SERIF_FONT,
+                  fontSize: 34,
+                  fontWeight: 700,
+                  lineHeight: 1.24,
+                  color: MUKJIZAT_COLORS.ink,
+                  zIndex: 5,
+                }}
+              >
+                {ks.kitabTitle}
+              </div>
+
+              {/* Scan ibarot bersih (tanpa stabilo terbakar) */}
+              <div
+                style={{
+                  position: "absolute",
+                  left: pos.scan.left,
+                  top: pos.scan.top,
+                  width: pos.scan.width,
+                  height: pos.scan.height,
+                  backgroundColor: "#FFFFFF",
+                  borderRadius: 8,
+                  overflow: "hidden",
+                  zIndex: 3,
+                }}
+              >
+                <Img
+                  src={staticFile(ks.src)}
+                  style={{
+                    display: "block",
+                    width: "100%",
+                    height: "100%",
+                  }}
+                />
+              </div>
+
+              {/* Satu lapisan stabilo #FFDC36 RTL tepat di atas scan (koordinat absolut kanvas) */}
+              <div
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  pointerEvents: "none",
+                  mixBlendMode: "multiply",
+                  zIndex: 4,
+                }}
+              >
+                {ks.highlights.map((hl, idx) => {
+                  const rect = getRtlSweepRect(pos.scan, hl, localTimeSec);
+                  if (rect.width <= 0.5) return null;
+                  return (
+                    <div
+                      key={idx}
                       style={{
-                        display: "block",
-                        width: "100%",
-                        height: "auto",
+                        position: "absolute",
+                        left: rect.left,
+                        top: rect.top,
+                        width: rect.width,
+                        height: rect.height,
+                        backgroundColor: "#FFDC36",
+                        borderRadius: 4,
                       }}
                     />
-                    {scene.kitabScan.highlights?.map((hl, idx) => {
-                      const startFrame = Math.round((hl.delaySec ?? 2.3) * fps);
-                      const sweep = interpolate(
-                        localFrame,
-                        [startFrame, startFrame + 18],
-                        [0, 1],
-                        {
-                          extrapolateLeft: "clamp",
-                          extrapolateRight: "clamp",
-                          easing: Easing.out(Easing.cubic),
-                        }
-                      );
-                      return (
-                        <div
-                          key={idx}
-                          style={{
-                            position: "absolute",
-                            top: `${hl.top}%`,
-                            height: `${hl.height}%`,
-                            left: `${hl.left + hl.width * (1 - sweep)}%`,
-                            width: `${hl.width * sweep}%`,
-                            backgroundColor: "rgba(255, 224, 61, 0.56)",
-                            borderRadius: 4,
-                            mixBlendMode: "multiply",
-                            pointerEvents: "none",
-                          }}
-                        />
-                      );
-                    })}
-                  </div>
+                  );
+                })}
+              </div>
 
-                  <div
-                    style={{
-                      width: "100%",
-                      borderTop: `1px solid ${MUKJIZAT_COLORS.paperBorder}`,
-                      paddingTop: 12,
-                      textAlign: "center",
-                    }}
-                  >
-                    <div
-                      style={{
-                        fontFamily: INTER_FONT,
-                        fontSize: 25,
-                        fontWeight: 700,
-                        color: MUKJIZAT_COLORS.ink,
-                      }}
-                    >
-                      {scene.kitabScan.caption}
-                    </div>
-                    <div
-                      style={{
-                        fontFamily: INTER_FONT,
-                        fontSize: 22,
-                        fontWeight: 600,
-                        color: MUKJIZAT_COLORS.accent,
-                        marginTop: 4,
-                      }}
-                    >
-                      {scene.kitabScan.source}
-                    </div>
-                  </div>
-                </div>
-
-                {scene.arabicQuote && (
-                  <div
-                    style={{
-                      backgroundColor: MUKJIZAT_COLORS.paperCard,
-                      border: `1.5px solid ${MUKJIZAT_COLORS.paperBorder}`,
-                      borderLeft: `5px solid ${MUKJIZAT_COLORS.accent}`,
-                      borderRadius: 16,
-                      padding: "20px 32px",
-                      maxWidth: 860,
-                      textAlign: "center",
-                      boxShadow: "0 10px 26px rgba(30, 30, 30, 0.08)",
-                      opacity: ibarotReveal,
-                      transform: `translateY(${ibarotY}px)`,
-                      zIndex: 2,
-                    }}
-                  >
-                    <div
-                      style={{
-                        fontFamily: AMIRI_FONT,
-                        fontSize: 48,
-                        fontWeight: 700,
-                        lineHeight: 1.85,
-                        color: MUKJIZAT_COLORS.ink,
-                        direction: "rtl",
-                        unicodeBidi: "isolate",
-                      }}
-                    >
-                      {scene.arabicQuote.arabic}
-                    </div>
-                    <div
-                      style={{
-                        fontFamily: SERIF_FONT,
-                        fontSize: 27,
-                        fontStyle: "italic",
-                        color: MUKJIZAT_COLORS.inkMuted,
-                        marginTop: 6,
-                      }}
-                    >
-                      {scene.arabicQuote.translation}
-                    </div>
-                  </div>
-                )}
-              </>
-            );
-          })()
-        ) : (
+              {/* Kapsul terjemahan ringkas di tepi bawah bingkai (positions.caption) */}
+              <div
+                style={{
+                  position: "absolute",
+                  left: pos.caption.left,
+                  top: pos.caption.top,
+                  width: pos.caption.width,
+                  height: pos.caption.height,
+                  backgroundColor: "#F5EFE6",
+                  border: `1.5px solid ${MUKJIZAT_COLORS.paperBorder}`,
+                  borderLeft: `6px solid ${MUKJIZAT_COLORS.accent}`,
+                  borderRadius: 18,
+                  padding: "16px 30px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  textAlign: "center",
+                  boxShadow: "0 10px 24px rgba(30, 22, 14, 0.12)",
+                  zIndex: 6,
+                }}
+              >
+                <span
+                  style={{
+                    fontFamily: SERIF_FONT,
+                    fontSize: 27,
+                    fontStyle: "italic",
+                    lineHeight: 1.32,
+                    color: MUKJIZAT_COLORS.ink,
+                  }}
+                >
+                  {ks.caption}
+                </span>
+              </div>
+            </div>
+          );
+        })()
+      ) : (
+        <div
+          style={{
+            position: "absolute",
+            left: 44,
+            right: 44,
+            top: 320,
+            bottom: 340,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 24,
+          }}
+        >
           <MukjizatVisual
             visual={scene.visual}
             localFrame={localFrame}
@@ -401,8 +408,8 @@ const MukjizatSceneView: React.FC<{ scene: MukjizatSceneConfig }> = ({
             fontFamily={INTER_FONT}
             serifFont={SERIF_FONT}
           />
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Subtitle zona aman bawah */}
       <Subtitle
@@ -416,13 +423,16 @@ const MukjizatSceneView: React.FC<{ scene: MukjizatSceneConfig }> = ({
 
 /**
  * Komposisi video edukasi vertikal:
- * "Mukjizat Nabi Muhammad: Air dari Sela Jari & Memperbanyak Makanan — Bagian 1"
- * (1080×1920, 30 fps, ~147,94 detik).
+ * "Mukjizat Nabi Muhammad: Air dari Sela Jari & Makanan untuk Ribuan Orang — Bagian 1"
+ * (1080×1920, 30 fps, ~147,94 detik) — Layout V2 Profil Besar Mobile 968px + Stabilo RTL.
  */
 export const MukjizatPanganAirPart1Video: React.FC = () => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
-  const totalProgress = Math.min(1, Math.max(0, frame / Math.max(1, durationInFrames)));
+  const totalProgress = Math.min(
+    1,
+    Math.max(0, frame / Math.max(1, durationInFrames))
+  );
 
   return (
     <AbsoluteFill style={{ backgroundColor: MUKJIZAT_COLORS.paper }}>

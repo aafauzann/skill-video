@@ -58,18 +58,21 @@ export interface MukjizatSceneConfig {
   endSec: number;
   startFrame: number;
   durationInFrames: number;
-  /** Opsional: scan kitab asli yang di-crop rapat, tajam & diberi stabilo RTL */
+  /** Opsional: scan kitab asli V2 (bersih tanpa stabilo terbakar) + koordinat stabilo RTL */
   kitabScan?: {
-    coverSrc?: string;
+    coverSrc: string;
+    kitabTitle: string;
     src: string;
+    scanWidth: number;
+    scanHeight: number;
     caption: string;
     source: string;
-    highlights?: {
+    highlights: {
       top: number; // % dari tinggi gambar
       height: number; // % dari tinggi gambar
       left: number; // % dari lebar gambar
       width: number; // % dari lebar gambar
-      delaySec?: number; // detik relatif dari awal scene
+      delaySec: number; // detik relatif dari awal scene
     }[];
   };
   /** Opsional: kutipan Arab dengan harakat & terjemahan */
@@ -251,13 +254,35 @@ export const MUKJIZAT_SCENES: MukjizatSceneConfig[] = [
     endSec: 66.8,
     kitabScan: {
       coverSrc: "images/mukjizat/cover-fathul-bari.jpg",
-      src: "images/mukjizat/kitab-hudaibiyah-fathulbari.png",
-      caption: "Fath al-Bari bi Syarh al-Bukhari — Kitab al-Manaqib",
-      source: "Hadis 3576 / 3577 • hal. 452",
+      kitabTitle: "Fath al-Bari bi Syarh al-Bukhari — Hadis 3576/3577",
+      src: "images/mukjizat/kitab-hudaibiyah-fathulbari-v2.png",
+      scanWidth: 968,
+      scanHeight: 145,
+      caption:
+        "“Maka air memancar dari sela jarinya seperti mata air... jumlah kami 1.500 orang.”",
+      source: "Fath al-Bari • Hadis 3576 / 3577 • hal. 452",
       highlights: [
-        { top: 10, height: 37, left: 1, width: 47, delaySec: 2.3 },
-        { top: 53, height: 37, left: 72, width: 27, delaySec: 3.1 },
-        { top: 53, height: 37, left: 16.5, width: 20, delaySec: 3.9 },
+        {
+          left: 0.8771929824561403,
+          top: 1.948051948051948,
+          width: 37.42690058479532,
+          height: 42.857142857142854,
+          delaySec: 1.6,
+        },
+        {
+          left: 90.44834307992203,
+          top: 50,
+          width: 8.674463937621832,
+          height: 40.25974025974026,
+          delaySec: 3.4,
+        },
+        {
+          left: 8.382066276803119,
+          top: 50,
+          width: 17.056530214424953,
+          height: 40.25974025974026,
+          delaySec: 5.0,
+        },
       ],
     },
     subtitles: [
@@ -388,12 +413,28 @@ export const MUKJIZAT_SCENES: MukjizatSceneConfig[] = [
     endSec: 107.6,
     kitabScan: {
       coverSrc: "images/mukjizat/cover-fathul-bari.jpg",
-      src: "images/mukjizat/kitab-khandaq-fathulbari.png",
-      caption: "Fath al-Bari bi Syarh al-Bukhari — Kitab al-Maghazi",
-      source: "Hadis 4101–4102 • hal. 246",
+      kitabTitle: "Fath al-Bari bi Syarh al-Bukhari — Hadis 4101–4102",
+      src: "images/mukjizat/kitab-khandaq-fathulbari-v2.png",
+      scanWidth: 968,
+      scanHeight: 191,
+      caption:
+        "“Mereka 1.000 orang makan hingga kenyang, dan panci daging kami tetap penuh mendidih seperti semula.”",
+      source: "Fath al-Bari • Hadis 4101–4102 • hal. 246",
       highlights: [
-        { top: 72, height: 14, left: 0.5, width: 88, delaySec: 2.0 },
-        { top: 86, height: 13, left: 68, width: 31, delaySec: 2.8 },
+        {
+          left: 0.6903353057199211,
+          top: 32.5,
+          width: 88.26429980276134,
+          height: 33.5,
+          delaySec: 1.4,
+        },
+        {
+          left: 71.10453648915187,
+          top: 68,
+          width: 28.007889546351084,
+          height: 25.5,
+          delaySec: 3.6,
+        },
       ],
     },
     subtitles: [
@@ -461,12 +502,28 @@ export const MUKJIZAT_SCENES: MukjizatSceneConfig[] = [
     endSec: 131.5,
     kitabScan: {
       coverSrc: "images/mukjizat/cover-syarah-muslim.jpg",
-      src: "images/mukjizat/kitab-nawawi-syarah-muslim.png",
-      caption: "Al-Minhaj Syarh Shahih Muslim — Imam Nawawi",
-      source: "Bab fi Mu'jizat an-Nabi ﷺ • hal. 38",
+      kitabTitle: "Al-Minhaj Syarh Shahih Muslim — hal. 38",
+      src: "images/mukjizat/kitab-nawawi-syarah-muslim-v2.png",
+      scanWidth: 968,
+      scanHeight: 268,
+      caption:
+        "“...terjadi di berbagai tempat dan keadaan berbeda, dan keseluruhannya mencapai derajat mutawatir.”",
+      source: "Syarh Shahih Muslim • Imam Nawawi • hal. 38",
       highlights: [
-        { top: 36, height: 14, left: 1, width: 7.5, delaySec: 2.3 },
-        { top: 50, height: 14, left: 78, width: 21, delaySec: 2.8 },
+        {
+          left: 0.6615214994487321,
+          top: 55.776892430278885,
+          width: 6.725468577728776,
+          height: 21.115537848605577,
+          delaySec: 2.0,
+        },
+        {
+          left: 81.91841234840132,
+          top: 76.89243027888446,
+          width: 17.420066152149946,
+          height: 20.717131474103585,
+          delaySec: 2.8,
+        },
       ],
     },
     arabicQuote: {
