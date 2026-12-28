@@ -5,11 +5,7 @@ export { MUKJIZAT_COLORS };
 export const MUKJIZAT2_FPS = 30;
 export const MUKJIZAT2_AUDIO_FILE = "audio/mukjizat-pangan-air-part2-cut.wav";
 
-/**
- * Durasi asli Generated Audio December 28, 2026 - 8_05PM.wav
- * (3.628.800 sampel / 24.000 Hz = 151,20 detik = 4.536 frame @ 30 fps).
- * Durasi komposisi juga dihitung otomatis lewat calculateMetadata + getWavDurationInSeconds.
- */
+// Durasi audio final setelah pemotongan, dalam detik.
 export const MUKJIZAT2_AUDIO_DURATION_SEC = 149.3;
 export const MUKJIZAT2_TOTAL_FRAMES = Math.ceil(
   MUKJIZAT2_AUDIO_DURATION_SEC * MUKJIZAT2_FPS
@@ -81,7 +77,7 @@ const makeScene = (
 });
 
 /**
- * 12 adegan terstruktur selaras dengan transkrip audio 151,20 detik:
+ * 13 adegan dengan subtitle per frasa dari audio final 149,30 detik:
  * menggabungkan tasyjir/bagan editorial, ilustrasi line-art minimalis (repo + unggahan baru),
  * animasi cover kitab Al-Hushun al-Hamidiyyah mengecil ke atas, dan scan ibarot hlm. 91 + stabilo RTL.
  */
@@ -95,25 +91,22 @@ export const MUKJIZAT2_SCENES: Mukjizat2SceneConfig[] = [
     bgImage: "images/1798453772177.jpg",
     bgOpacity: 0.22,
     startSec: 0,
-    endSec: 9.5,
+    endSec: 9.98,
     subtitles: [
       {
-        startSec: 0.12,
-        endSec: 3.3,
-        segments: [
-          { text: "Riwayat mukjizat Nabi " },
-          { text: "sudah sekuat itu", highlight: true },
-          { text: "." },
-        ],
+        startSec: 0.17,
+        endSec: 3.08,
+        segments: [{ text: "Riwayat mukjizat Nabi sudah sekuat itu." }],
       },
       {
-        startSec: 3.3,
-        endSec: 9.3,
-        segments: [
-          { text: "Namun kalangan materialis dan pengkritik luar tetap melayangkan " },
-          { text: "empat syubhat", highlight: true },
-          { text: "." },
-        ],
+        startSec: 3.76,
+        endSec: 6.98,
+        segments: [{ text: "Namun kalangan materialis dan pengkritik luar" }],
+      },
+      {
+        startSec: 7.24,
+        endSec: 9.67,
+        segments: [{ text: "tetap melayangkan empat syubhat." }],
       },
     ],
   }),
@@ -125,35 +118,33 @@ export const MUKJIZAT2_SCENES: Mukjizat2SceneConfig[] = [
     visual: "syubhat-1",
     bgImage: "images/1798453793039.jpg",
     bgOpacity: 0.34,
-    startSec: 9.5,
+    startSec: 9.98,
     endSec: 25.7,
     subtitles: [
       {
-        startSec: 9.6,
-        endSec: 14.6,
-        segments: [
-          { text: "Pertama, mereka berpegang pada " },
-          { text: "hukum kekekalan materi", highlight: true },
-          { text: "." },
-        ],
+        startSec: 10.55,
+        endSec: 14.11,
+        segments: [{ text: "Pertama, mereka berpegang pada hukum kekekalan materi." }],
       },
       {
-        startSec: 14.6,
-        endSec: 20.9,
-        segments: [
-          { text: "Benda tak bisa muncul dari ketiadaan, sehingga dianggap mustahil " },
-          { text: "sepanci daging kenyangkan 1.000 orang", highlight: true },
-          { text: "," },
-        ],
+        startSec: 14.85,
+        endSec: 17.04,
+        segments: [{ text: "Benda tidak bisa muncul dari ketiadaan," }],
       },
       {
-        startSec: 20.9,
-        endSec: 25.5,
-        segments: [
-          { text: "atau jari manusia memancarkan " },
-          { text: "ratusan liter air", highlight: true },
-          { text: "." },
-        ],
+        startSec: 17.41,
+        endSec: 19.02,
+        segments: [{ text: "sehingga dianggap mustahil" }],
+      },
+      {
+        startSec: 19.02,
+        endSec: 21.87,
+        segments: [{ text: "sepanci kecil daging mengenyangkan seribu orang," }],
+      },
+      {
+        startSec: 22.11,
+        endSec: 25.19,
+        segments: [{ text: "atau jari manusia memancarkan ratusan liter air." }],
       },
     ],
   }),
@@ -169,13 +160,14 @@ export const MUKJIZAT2_SCENES: Mukjizat2SceneConfig[] = [
     endSec: 32.5,
     subtitles: [
       {
-        startSec: 25.8,
-        endSec: 32.3,
-        segments: [
-          { text: "Kedua, mereka menganggap " },
-          { text: "hukum sebab akibat bersifat mutlak", highlight: true },
-          { text: " dan tidak boleh dilanggar." },
-        ],
+        startSec: 26.08,
+        endSec: 29.35,
+        segments: [{ text: "Kedua, mereka menganggap hukum sebab akibat" }],
+      },
+      {
+        startSec: 29.48,
+        endSec: 31.97,
+        segments: [{ text: "bersifat mutlak dan tidak boleh dilanggar." }],
       },
     ],
   }),
@@ -188,16 +180,17 @@ export const MUKJIZAT2_SCENES: Mukjizat2SceneConfig[] = [
     bgImage: "images/1798454416891.jpg",
     bgOpacity: 0.16,
     startSec: 32.5,
-    endSec: 38.9,
+    endSec: 38.44,
     subtitles: [
       {
-        startSec: 32.6,
-        endSec: 38.7,
-        segments: [
-          { text: "Ketiga, sebagian menuduh kejadian itu hanyalah " },
-          { text: "trik sulap atau ilusi massal", highlight: true },
-          { text: "." },
-        ],
+        startSec: 32.75,
+        endSec: 35.85,
+        segments: [{ text: "Ketiga, sebagian menuduh kejadian itu hanyalah" }],
+      },
+      {
+        startSec: 35.95,
+        endSec: 38.03,
+        segments: [{ text: "trik sulap atau ilusi massal." }],
       },
     ],
   }),
@@ -209,16 +202,23 @@ export const MUKJIZAT2_SCENES: Mukjizat2SceneConfig[] = [
     visual: "syubhat-4",
     bgImage: "images/1798454495708.jpg",
     bgOpacity: 0.28,
-    startSec: 38.9,
+    startSec: 38.44,
     endSec: 46.3,
     subtitles: [
       {
-        startSec: 39.0,
-        endSec: 46.1,
-        segments: [
-          { text: "Keempat, muncul sindiran: jika Nabi mampu memperbanyak makanan, " },
-          { text: "mengapa beliau tetap sering lapar?", highlight: true },
-        ],
+        startSec: 38.81,
+        endSec: 40.58,
+        segments: [{ text: "Keempat, muncul sindiran." }],
+      },
+      {
+        startSec: 41.04,
+        endSec: 43.52,
+        segments: [{ text: "Jika Nabi mampu memperbanyak makanan," }],
+      },
+      {
+        startSec: 43.85,
+        endSec: 45.91,
+        segments: [{ text: "mengapa beliau tetap sering merasakan lapar?" }],
       },
     ],
   }),
@@ -234,13 +234,19 @@ export const MUKJIZAT2_SCENES: Mukjizat2SceneConfig[] = [
     endSec: 55.1,
     subtitles: [
       {
-        startSec: 46.4,
-        endSec: 54.9,
-        segments: [
-          { text: "Semua keberatan ini dijawab tuntas oleh " },
-          { text: "Syaikh Husain al-Jisr", highlight: true },
-          { text: " dalam kitab Al-Hushun al-Hamidiyyah." },
-        ],
+        startSec: 46.76,
+        endSec: 50.01,
+        segments: [{ text: "Semua keberatan ini dijawab tuntas dan rasional" }],
+      },
+      {
+        startSec: 50.01,
+        endSec: 51.78,
+        segments: [{ text: "oleh Syaikh Husain al-Jisr" }],
+      },
+      {
+        startSec: 51.98,
+        endSec: 54.19,
+        segments: [{ text: "dalam kitab Al-Hushun al-Hamidiyyah." }],
       },
     ],
   }),
@@ -256,40 +262,44 @@ export const MUKJIZAT2_SCENES: Mukjizat2SceneConfig[] = [
     endSec: 79.9,
     subtitles: [
       {
-        startSec: 55.2,
-        endSec: 61.3,
-        segments: [
-          { text: "Pertama, beliau memisahkan " },
-          { text: "mustahil secara akal", highlight: true },
-          { text: " dari mustahil secara kebiasaan alam." },
-        ],
+        startSec: 55.24,
+        endSec: 58.88,
+        segments: [{ text: "Pertama, beliau memisahkan mustahil secara akal" }],
       },
       {
-        startSec: 61.3,
-        endSec: 69.3,
-        segments: [
-          { text: "Mustahil secara akal itu kontradiktif, seperti " },
-          { text: "satu benda di dua tempat sekaligus", highlight: true },
-          { text: "." },
-        ],
+        startSec: 59.03,
+        endSec: 61.41,
+        segments: [{ text: "dari mustahil secara kebiasaan alam." }],
       },
       {
-        startSec: 69.3,
-        endSec: 76.7,
-        segments: [
-          { text: "Sedangkan air dari jari dan makanan berlipat ganda " },
-          { text: "tidak mengandung kontradiksi logika", highlight: true },
-          { text: "." },
-        ],
+        startSec: 62.24,
+        endSec: 65.33,
+        segments: [{ text: "Mustahil secara akal adalah sesuatu yang kontradiktif," }],
       },
       {
-        startSec: 76.7,
-        endSec: 79.8,
-        segments: [
-          { text: "Ia hanya menyalahi " },
-          { text: "kebiasaan alam", highlight: true },
-          { text: "." },
-        ],
+        startSec: 65.65,
+        endSec: 69.23,
+        segments: [{ text: "seperti satu benda berada di dua tempat pada waktu yang sama." }],
+      },
+      {
+        startSec: 70.02,
+        endSec: 72.72,
+        segments: [{ text: "Sedangkan air memancar dari jari" }],
+      },
+      {
+        startSec: 72.72,
+        endSec: 74.25,
+        segments: [{ text: "dan makanan yang berlipat ganda" }],
+      },
+      {
+        startSec: 74.49,
+        endSec: 76.87,
+        segments: [{ text: "tidak mengandung kontradiksi logika sedikit pun." }],
+      },
+      {
+        startSec: 77.46,
+        endSec: 79.64,
+        segments: [{ text: "Ia hanya menyalahi kebiasaan alam." }],
       },
     ],
   }),
@@ -305,13 +315,19 @@ export const MUKJIZAT2_SCENES: Mukjizat2SceneConfig[] = [
     endSec: 87.5,
     subtitles: [
       {
-        startSec: 80.0,
-        endSec: 87.3,
-        segments: [
-          { text: "Dalam akidah Ahlussunnah, sebab akibat adalah " },
-          { text: "kebiasaan yang Allah tetapkan", highlight: true },
-          { text: ", bukan hukum yang mengikat Tuhan." },
-        ],
+        startSec: 80.36,
+        endSec: 81.82,
+        segments: [{ text: "Dalam akidah Ahlussunnah," }],
+      },
+      {
+        startSec: 81.98,
+        endSec: 84.92,
+        segments: [{ text: "sebab akibat adalah kebiasaan yang Allah tetapkan," }],
+      },
+      {
+        startSec: 85.26,
+        endSec: 87.03,
+        segments: [{ text: "bukan hukum yang mengikat Tuhan." }],
       },
     ],
   }),
@@ -360,22 +376,34 @@ export const MUKJIZAT2_SCENES: Mukjizat2SceneConfig[] = [
     },
     subtitles: [
       {
-        startSec: 87.6,
-        endSec: 94.5,
-        segments: [
-          { text: "Kedua, dalam kitab " },
-          { text: "Al-Hushun al-Hamidiyyah", highlight: true },
-          { text: ", Syaikh Husain al-Jisr menegaskan:" },
-        ],
+        startSec: 87.95,
+        endSec: 90.52,
+        segments: [{ text: "Kedua, pada halaman seratus hingga seratus satu" }],
       },
       {
-        startSec: 94.5,
-        endSec: 101.5,
-        segments: [
-          { text: "Siapa yang percaya Tuhan menciptakan alam dari tiada, " },
-          { text: "tak punya alasan menolak dua mukjizat ini", highlight: true },
-          { text: "." },
-        ],
+        startSec: 90.52,
+        endSec: 92.07,
+        segments: [{ text: "kitab Al-Hushun al-Hamidiyyah," }],
+      },
+      {
+        startSec: 92.45,
+        endSec: 94.43,
+        segments: [{ text: "Syaikh Husain al-Jisr menegaskan bahwa" }],
+      },
+      {
+        startSec: 94.75,
+        endSec: 96.39,
+        segments: [{ text: "siapa pun yang percaya Tuhan" }],
+      },
+      {
+        startSec: 96.39,
+        endSec: 98.66,
+        segments: [{ text: "menciptakan jagat raya dari ketiadaan," }],
+      },
+      {
+        startSec: 98.95,
+        endSec: 101.22,
+        segments: [{ text: "tidak punya alasan menolak dua mukjizat ini." }],
       },
     ],
   }),
@@ -391,13 +419,24 @@ export const MUKJIZAT2_SCENES: Mukjizat2SceneConfig[] = [
     endSec: 111.3,
     subtitles: [
       {
-        startSec: 101.8,
-        endSec: 111.1,
-        segments: [
-          { text: "Allah Mahakuasa menciptakan air langsung, atau " },
-          { text: "mengubah udara menjadi air", highlight: true },
-          { text: " dari sela jari Nabi." },
-        ],
+        startSec: 102.03,
+        endSec: 103.24,
+        segments: [{ text: "Untuk mukjizat air," }],
+      },
+      {
+        startSec: 103.24,
+        endSec: 106.01,
+        segments: [{ text: "Allah Mahakuasa menciptakan air secara langsung," }],
+      },
+      {
+        startSec: 106.39,
+        endSec: 108.65,
+        segments: [{ text: "atau mengubah udara sekitar menjadi air," }],
+      },
+      {
+        startSec: 108.65,
+        endSec: 110.65,
+        segments: [{ text: "lalu mengalirkannya dari sela jari Nabi." }],
       },
     ],
   }),
@@ -413,22 +452,34 @@ export const MUKJIZAT2_SCENES: Mukjizat2SceneConfig[] = [
     endSec: 127.5,
     subtitles: [
       {
-        startSec: 111.4,
-        endSec: 118.6,
-        segments: [
-          { text: "Beliau mengutip majalah ilmiah bahwa " },
-          { text: "ahli kimia saja mampu mencairkan udara", highlight: true },
-          { text: "." },
-        ],
+        startSec: 111.56,
+        endSec: 114.34,
+        segments: [{ text: "Beliau bahkan mengutip berita majalah ilmiah di zamannya," }],
       },
       {
-        startSec: 118.6,
-        endSec: 127.3,
-        segments: [
-          { text: "Jika manusia terbatas sanggup melakukannya, " },
-          { text: "apalagi Sang Pencipta udara, air, dan ahli kimia", highlight: true },
-          { text: "?" },
-        ],
+        startSec: 114.51,
+        endSec: 116.23,
+        segments: [{ text: "bahwa para ahli kimia saja" }],
+      },
+      {
+        startSec: 116.23,
+        endSec: 118.31,
+        segments: [{ text: "berhasil mengubah udara menjadi cairan." }],
+      },
+      {
+        startSec: 119,
+        endSec: 122.23,
+        segments: [{ text: "Jika manusia dengan ilmu terbatas sanggup melakukannya," }],
+      },
+      {
+        startSec: 122.48,
+        endSec: 124.7,
+        segments: [{ text: "apalagi kuasa Sang Pencipta udara," }],
+      },
+      {
+        startSec: 124.99,
+        endSec: 127.19,
+        segments: [{ text: "air, dan para ahli kimia itu sendiri." }],
       },
     ],
   }),
@@ -441,7 +492,7 @@ export const MUKJIZAT2_SCENES: Mukjizat2SceneConfig[] = [
     bgImage: "images/mukjizat-part2/lineart-ganda-roti.jpg",
     bgOpacity: 0.22,
     startSec: 127.5,
-    endSec: 139.7,
+    endSec: 136.7,
     kitabScan: {
       coverSrc: "images/cover_husun.jpg",
       kitabTitle: "Al-Hushun al-Hamidiyyah — hlm. 91",
@@ -489,21 +540,24 @@ export const MUKJIZAT2_SCENES: Mukjizat2SceneConfig[] = [
     },
     subtitles: [
       {
-        startSec: 127.6,
-        endSec: 134.1,
-        segments: [
-          { text: "Begitu pula pada makanan. Tak ada penghalang akal jika Allah " },
-          { text: "menciptakan tambahan makanan sejenis", highlight: true },
-        ],
+        startSec: 128.18,
+        endSec: 129.42,
+        segments: [{ text: "Begitu pula pada makanan." }],
       },
       {
-        startSec: 134.1,
-        endSec: 139.5,
-        segments: [
-          { text: "dan menyatukannya dengan " },
-          { text: "hidangan yang sedikit itu", highlight: true },
-          { text: "." },
-        ],
+        startSec: 129.87,
+        endSec: 131.22,
+        segments: [{ text: "Tidak ada penghalang akal" }],
+      },
+      {
+        startSec: 131.3,
+        endSec: 134.02,
+        segments: [{ text: "jika Allah menciptakan tambahan makanan sejenis" }],
+      },
+      {
+        startSec: 134.02,
+        endSec: 136.48,
+        segments: [{ text: "dan menyatukannya dengan hidangan yang sedikit itu." }],
       },
     ],
   }),
@@ -515,26 +569,28 @@ export const MUKJIZAT2_SCENES: Mukjizat2SceneConfig[] = [
     visual: "teaser-part3",
     bgImage: "images/1798453782948.jpg",
     bgOpacity: 0.22,
-    startSec: 139.7,
+    startSec: 136.7,
     endSec: 149.3,
     subtitles: [
       {
-        startSec: 139.8,
-        endSec: 144.7,
-        segments: [
-          { text: "Lalu bagaimana membantah " },
-          { text: "tuduhan sulap massal", highlight: true },
-          { text: " dan mengapa Nabi tetap lapar?" },
-        ],
+        startSec: 136.94,
+        endSec: 140.34,
+        segments: [{ text: "Lalu, bagaimana cara membantah" }],
       },
       {
-        startSec: 144.7,
-        endSec: 149.1,
-        segments: [
-          { text: "Simak penutupnya di " },
-          { text: "bagian tiga", highlight: true },
-          { text: "." },
-        ],
+        startSec: 140.34,
+        endSec: 142.18,
+        segments: [{ text: "tuduhan sulap massal" }],
+      },
+      {
+        startSec: 142.84,
+        endSec: 145.93,
+        segments: [{ text: "dan mengapa Nabi tetap pernah merasakan lapar?" }],
+      },
+      {
+        startSec: 146.62,
+        endSec: 149.04,
+        segments: [{ text: "Simak penutupnya di bagian tiga." }],
       },
     ],
   }),
