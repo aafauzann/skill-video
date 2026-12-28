@@ -77,6 +77,20 @@ Untuk keterbacaan optimal di layar HP vertikal (`1080×1920`), gunakan profil be
 - **Progress bar**: Garis tipis `height: 8` warna `#B85D43` di tepi atas.
 - **Watermark wajib**: `<WatermarkOverlay tone="light-bg" opacity={0.35} />` di layer paling atas `<AbsoluteFill>`.
 
+## Sinkronisasi subtitle dengan narasi
+
+1. Kunci audio final setelah semua potongan, perubahan tempo dan jeda. Transkripsikan ulang file yang benar-benar diputar. Jika audio berubah, ukur ulang. Durasi total tidak menentukan letak kata.
+2. Dengarkan per frasa dan gunakan waktu mulai serta akhir ucapan dalam detik absolut. Pertahankan kata yang terucap, termasuk pengulangan dan angka. Pisahkan ringkasan visual dari subtitle. Sisakan jeda hening tanpa teks. Periksa nama Arab dengan sumber dan catat perbedaan rujukan tanpa mengubah ucapan.
+3. Letakkan satu Subtitle di luar Sequence visual, dengan currentTimeSec={frame / fps} dari komposisi induk. Masukkan offset audio jika ada. Hindari fade adegan pada teks. Panggil validateCaptions(cues, durasiAudioFinal) dari src/components/subtitleTiming.ts sebelum render.
+4. Gunakan wordByWord hanya bila tersedia waktu per kata dari penyelarasan transkrip ke audio final yang sudah diperiksa. Contoh satu cue:
+
+```json
+{"startSec":1,"endSec":2,"segments":[{"text":"Air mengalir."}],"words":[{"text":"Air","startSec":1,"endSec":1.3},{"text":"mengalir.","startSec":1.45,"endSec":2}]}
+```
+
+   Gabungkan tanda baca ke kata. Jika waktu kata tidak lengkap atau berbeda dari teks, hapus words pada cue itu dan tampilkan frasa utuh. Jangan membagi waktu berdasarkan panjang kata. Jika waktu frasa belum tersedia, ukur manual sebelum render.
+5. Jalankan `node scripts/test-subtitle-sync.mjs` (Node 22.13+). Dengarkan MP4 sambil membaca teks pada kecepatan normal, terutama sesudah jeda, di setiap pergantian adegan dan menjelang akhir. Koreksi setiap frasa yang mendahului atau tertinggal lebih dari 0,15 detik. Tes struktur tidak dapat menilai kecocokan ucapan.
+
 ## 6. Alur Audio, Validasi & Render
 1. Dengarkan/transkripsi audio asli (jangan hapus atau ubah file audio asli; salin ke nama bersih bila perlu).
 2. Hitung durasi otomatis di `src/Root.tsx` menggunakan `calculateMetadata` + `getWavDurationInSeconds`.
