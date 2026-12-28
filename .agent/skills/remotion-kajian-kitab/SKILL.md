@@ -47,6 +47,16 @@ const marks = report.highlights.map(m => sweep(positions.scan, m, localFrame / f
 
 Semua koordinat di atas absolut terhadap kanvas. Gunakan positions.paper sebagai bingkai, positions.cover untuk sampul, positions.scan untuk gambar tanpa stabilo dan positions.caption untuk terjemahan. Mulai subtitle di positions.subtitleTop. Terapkan marks langsung pada kanvas dalam lapisan yang sama dengan scan. Jika wadah relatif terhadap scan, kurangi koordinat asal scan dari posisi marks. Hindari menggambar dua lapisan stabilo.
 
+**Profil Besar (Full-Width Mobile `968px`) — Seri Mukjizat Part 3+:**
+Untuk keterbacaan optimal di layar HP vertikal (`1080×1920`), gunakan profil besar (dan jalankan `scan.cjs` dengan `"width": 968` agar hanya satu kali resize Lanczos):
+- `paper`: `{ left: 32, top: 580, width: 1016, height: 800 }` (bingkai ganda krem)
+- `cover`: `{ left: 68, top: 472, width: 168, height: 246 }` (sampul menggantung kiri atas)
+- `kitabTitle`: `left: 266, top: 618, fontSize: 34`
+- `scan`: `{ left: 56, top: Math.round(978 - h / 2), width: 968, height: h }` (jarak aman di bawah sampul)
+- `caption`: `{ left: 74, top: 1218, width: 932, height: 130 }` (font italic `27px`)
+- Kartu Tasyjir/bagan: `maxWidth: 940–970`, label `22–25px`, judul kartu `38–54px`, isi `24–30px`, header atas `60–68px`, line-art `860–960px`.
+- Stabilo kuning RTL: `#FFDC36`, `mixBlendMode: "multiply"`.
+
 ## 4. Efek Stabilo Kuning Kanan-ke-Kiri (`RTL`)
 - Bungkus `<Img>` *ibarot* dalam `<div style={{ position: "relative", width: "100%", overflow: "hidden", backgroundColor: "#FFFFFF" }}>`.
 - Tambahkan layer highlight per baris/frasa target dengan posisi persentase (`top`, `height`, `left`, `width`):

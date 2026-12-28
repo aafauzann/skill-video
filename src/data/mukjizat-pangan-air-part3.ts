@@ -341,8 +341,8 @@ export const MUKJIZAT3_SCENES: Mukjizat3SceneConfig[] = [
     kitabScan: {
       coverSrc: "images/cover_husun.jpg",
       src: "images/mukjizat-part3/kitab-hushun-hlm91-penutup.png",
-      scanWidth: 884,
-      scanHeight: 300,
+      scanWidth: 968,
+      scanHeight: 329,
       kitabTitle: "Al-Hushun al-Hamidiyyah • Syekh Husain al-Jisr",
       caption:
         "“Karena semua itu mungkin secara akal dan Allah Mahakuasa menampakkannya, maka kami mengimani dan membenarkannya.”",

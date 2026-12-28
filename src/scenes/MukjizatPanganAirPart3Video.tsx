@@ -34,21 +34,22 @@ const { fontFamily: INTER_FONT } = loadInter("normal", {
 const SERIF_FONT = 'Georgia, "Times New Roman", serif';
 
 /**
- * Mengikuti layout.cjs V2 (kanvas 1080×1920):
- * - paper: { left: 70, top: 680, width: 940, height: 690 }
- * - cover: { left: 114, top: 574, width: 144, height: 211 }
- * - scan: { left: 98, top: round(1050 - h/2), width: 884, height: h }
- * - caption: { left: 134, top: 1316, width: 812, height: 102 }
+ * Profil Besar (Full-Width Mobile) untuk layout V2 (kanvas 1080×1920):
+ * - paper: { left: 32, top: 580, width: 1016, height: 800 }
+ * - cover: { left: 68, top: 472, width: 168, height: 246 }
+ * - scan: { left: 56, top: round(978 - h/2), width: 968, height: h }
+ * - caption: { left: 74, top: 1218, width: 932, height: 130 }
  * - subtitleTop: 1480
  */
 function getV2Layout(scanWidth: number, scanHeight: number) {
-  const h = Math.round((scanHeight * 884) / scanWidth);
-  const top = Math.round(1050 - h / 2);
+  const targetWidth = 968;
+  const h = Math.round((scanHeight * targetWidth) / scanWidth);
+  const top = Math.round(978 - h / 2);
   return {
-    paper: { left: 70, top: 680, width: 940, height: 690 },
-    cover: { left: 114, top: 574, width: 144, height: 211 },
-    scan: { left: 98, top, width: 884, height: h },
-    caption: { left: 134, top: 1316, width: 812, height: 102 },
+    paper: { left: 32, top: 580, width: 1016, height: 800 },
+    cover: { left: 68, top: 472, width: 168, height: 246 },
+    scan: { left: 56, top, width: targetWidth, height: h },
+    caption: { left: 74, top: 1218, width: 932, height: 130 },
     subtitleTop: 1480,
   };
 }
@@ -131,8 +132,8 @@ const Mukjizat3SceneView: React.FC<{ scene: Mukjizat3SceneConfig }> = ({
           position: "absolute",
           left: "50%",
           top: isTopBgIllustration ? "39%" : "50%",
-          width: isTopBgIllustration ? 780 : 880,
-          height: isTopBgIllustration ? 780 : 880,
+          width: isTopBgIllustration ? 860 : 960,
+          height: isTopBgIllustration ? 860 : 960,
           objectFit: "contain",
           mixBlendMode: "multiply",
           opacity: scene.bgOpacity ?? 0.24,
@@ -140,13 +141,13 @@ const Mukjizat3SceneView: React.FC<{ scene: Mukjizat3SceneConfig }> = ({
         }}
       />
 
-      {/* Header editorial atas (dijaga di atas y=510) */}
+      {/* Header editorial atas (dijaga di atas y=472) */}
       <div
         style={{
           position: "absolute",
-          top: 112,
-          left: 72,
-          right: 72,
+          top: 104,
+          left: 52,
+          right: 52,
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
@@ -159,15 +160,15 @@ const Mukjizat3SceneView: React.FC<{ scene: Mukjizat3SceneConfig }> = ({
         <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
           <span
             style={{
-              width: 30,
-              height: 1.5,
+              width: 34,
+              height: 2,
               backgroundColor: MUKJIZAT_COLORS.accent,
             }}
           />
           <span
             style={{
               fontFamily: INTER_FONT,
-              fontSize: 22,
+              fontSize: 25,
               fontWeight: 700,
               letterSpacing: "0.2em",
               color: MUKJIZAT_COLORS.secondary,
@@ -178,8 +179,8 @@ const Mukjizat3SceneView: React.FC<{ scene: Mukjizat3SceneConfig }> = ({
           </span>
           <span
             style={{
-              width: 30,
-              height: 1.5,
+              width: 34,
+              height: 2,
               backgroundColor: MUKJIZAT_COLORS.accent,
             }}
           />
@@ -189,9 +190,9 @@ const Mukjizat3SceneView: React.FC<{ scene: Mukjizat3SceneConfig }> = ({
           style={{
             margin: 0,
             fontFamily: SERIF_FONT,
-            fontSize: scene.title.length > 28 ? 54 : 60,
+            fontSize: scene.title.length > 28 ? 60 : 68,
             fontWeight: 700,
-            lineHeight: 1.18,
+            lineHeight: 1.16,
             color: MUKJIZAT_COLORS.ink,
             letterSpacing: "-0.015em",
           }}
@@ -230,7 +231,7 @@ const Mukjizat3SceneView: React.FC<{ scene: Mukjizat3SceneConfig }> = ({
                   width: pos.paper.width,
                   height: pos.paper.height,
                   backgroundColor: "#FFFDF8",
-                  borderRadius: 22,
+                  borderRadius: 24,
                   border: `2px solid ${MUKJIZAT_COLORS.paperBorder}`,
                   boxShadow:
                     "0 28px 64px rgba(30, 22, 14, 0.2), 0 8px 20px rgba(30, 22, 14, 0.1)",
@@ -239,9 +240,9 @@ const Mukjizat3SceneView: React.FC<{ scene: Mukjizat3SceneConfig }> = ({
                 <div
                   style={{
                     position: "absolute",
-                    inset: 10,
-                    borderRadius: 14,
-                    border: `1px solid rgba(184, 93, 67, 0.28)`,
+                    inset: 11,
+                    borderRadius: 16,
+                    border: `1.5px solid rgba(184, 93, 67, 0.28)`,
                     pointerEvents: "none",
                   }}
                 />
@@ -255,10 +256,10 @@ const Mukjizat3SceneView: React.FC<{ scene: Mukjizat3SceneConfig }> = ({
                   top: pos.cover.top,
                   width: pos.cover.width,
                   height: pos.cover.height,
-                  borderRadius: 10,
+                  borderRadius: 12,
                   overflow: "hidden",
-                  border: "2.5px solid #D4B475",
-                  boxShadow: "0 18px 36px rgba(20, 15, 10, 0.3)",
+                  border: "3px solid #D4B475",
+                  boxShadow: "0 20px 42px rgba(20, 15, 10, 0.32)",
                   backgroundColor: "#14110D",
                   zIndex: 5,
                 }}
@@ -273,17 +274,17 @@ const Mukjizat3SceneView: React.FC<{ scene: Mukjizat3SceneConfig }> = ({
                 />
               </div>
 
-              {/* Nama kitab mulai x=304 dengan baseline y=757 */}
+              {/* Nama kitab di samping kanan sampul */}
               <div
                 style={{
                   position: "absolute",
-                  left: 304,
-                  top: 726,
-                  right: 110,
+                  left: 266,
+                  top: 618,
+                  right: 64,
                   fontFamily: SERIF_FONT,
-                  fontSize: 28,
+                  fontSize: 34,
                   fontWeight: 700,
-                  lineHeight: "31px",
+                  lineHeight: 1.24,
                   color: MUKJIZAT_COLORS.ink,
                   zIndex: 5,
                 }}
@@ -300,7 +301,7 @@ const Mukjizat3SceneView: React.FC<{ scene: Mukjizat3SceneConfig }> = ({
                   width: pos.scan.width,
                   height: pos.scan.height,
                   backgroundColor: "#FFFFFF",
-                  borderRadius: 6,
+                  borderRadius: 8,
                   overflow: "hidden",
                   zIndex: 3,
                 }}
@@ -355,9 +356,9 @@ const Mukjizat3SceneView: React.FC<{ scene: Mukjizat3SceneConfig }> = ({
                   height: pos.caption.height,
                   backgroundColor: "#F5EFE6",
                   border: `1.5px solid ${MUKJIZAT_COLORS.paperBorder}`,
-                  borderLeft: `5px solid ${MUKJIZAT_COLORS.accent}`,
-                  borderRadius: 16,
-                  padding: "14px 26px",
+                  borderLeft: `6px solid ${MUKJIZAT_COLORS.accent}`,
+                  borderRadius: 18,
+                  padding: "16px 30px",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -369,7 +370,7 @@ const Mukjizat3SceneView: React.FC<{ scene: Mukjizat3SceneConfig }> = ({
                 <span
                   style={{
                     fontFamily: SERIF_FONT,
-                    fontSize: 23,
+                    fontSize: 27,
                     fontStyle: "italic",
                     lineHeight: 1.32,
                     color: MUKJIZAT_COLORS.ink,
@@ -385,10 +386,10 @@ const Mukjizat3SceneView: React.FC<{ scene: Mukjizat3SceneConfig }> = ({
         <div
           style={{
             position: "absolute",
-            left: 64,
-            right: 64,
-            top: 340,
-            bottom: 360,
+            left: 44,
+            right: 44,
+            top: 320,
+            bottom: 340,
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
