@@ -11,11 +11,11 @@ export const MUKJIZAT_TOTAL_FRAMES = Math.ceil(
   MUKJIZAT_AUDIO_DURATION_SEC * MUKJIZAT_FPS
 );
 
-export const MUKJIZAT_TRANSITION_FRAMES = 14;
+export const MUKJIZAT_TRANSITION_FRAMES = 12;
 
 export const MUKJIZAT_COLORS = {
   paper: "#F5EFE6",
-  paperCard: "rgba(248, 243, 235, 0.92)",
+  paperCard: "rgba(249, 244, 236, 0.94)",
   paperBorder: "rgba(30, 30, 30, 0.14)",
   ink: "#1E1E1E",
   inkMuted: "#544D44",
@@ -36,13 +36,12 @@ export interface MukjizatSubtitleCue {
 }
 
 export type MukjizatVisualType =
+  | "none"
   | "hook"
   | "materialisme"
   | "hadis-list"
-  | "hudaibiyah"
   | "zaura"
   | "khandaq"
-  | "panci-berkah"
   | "thalhah-tabuk"
   | "nawawi-mutawatir"
   | "penutup";
@@ -53,12 +52,13 @@ export interface MukjizatSceneConfig {
   label: string;
   title: string;
   visual: MukjizatVisualType;
+  /** Ilustrasi line-art minimalis berlatar putih (diblend multiply di atas kertas krem) */
   bgImage: string;
   startSec: number;
   endSec: number;
   startFrame: number;
   durationInFrames: number;
-  /** Opsional: scan kitab asli yang di-crop rapat & diberi stabilo */
+  /** Opsional: scan kitab asli yang di-crop rapat, tajam & diberi stabilo RTL */
   kitabScan?: {
     coverSrc?: string;
     src: string;
@@ -92,8 +92,8 @@ const makeScene = (
 });
 
 /**
- * 10 adegan editorial sinkron presisi dengan transkrip audio
- * Generated Audio December 28, 2026 - 5_49PM.wav (147,94 detik).
+ * 16 adegan dinamis dengan ilustrasi line-art minimalis dari public/images/1798*.jpg
+ * (termasuk pergantian gambar di bagian Khandaq & sinkronisasi eksak 5 kitab hadis).
  */
 export const MUKJIZAT_SCENES: MukjizatSceneConfig[] = [
   makeScene({
@@ -101,8 +101,8 @@ export const MUKJIZAT_SCENES: MukjizatSceneConfig[] = [
     sceneNumber: "01",
     label: "Kajian Akidah & Sains • Bagian 1",
     title: "Air & Makanan dari Ketidakmungkinan?",
-    visual: "hook",
-    bgImage: "images/hijrah/14-kemah-ummu-mabad.png",
+    visual: "none",
+    bgImage: "images/1798453772177.jpg",
     startSec: 0,
     endSec: 9.8,
     subtitles: [
@@ -127,14 +127,14 @@ export const MUKJIZAT_SCENES: MukjizatSceneConfig[] = [
     ],
   }),
   makeScene({
-    id: "scene-02-materialisme",
+    id: "scene-02a-materialisme",
     sceneNumber: "02",
     label: "Gugatan Materialisme",
-    title: "Benarkah Menabrak Akal Sehat?",
-    visual: "materialisme",
-    bgImage: "images/bilal/part1/01-padang-pasir-makkah.png",
+    title: "Hukum Kekekalan Materi",
+    visual: "none",
+    bgImage: "images/1798453793039.jpg",
     startSec: 9.8,
-    endSec: 25.8,
+    endSec: 19.6,
     subtitles: [
       {
         startSec: 10.1,
@@ -147,15 +147,27 @@ export const MUKJIZAT_SCENES: MukjizatSceneConfig[] = [
       },
       {
         startSec: 14.3,
-        endSec: 19.6,
+        endSec: 19.4,
         segments: [
           { text: "Menurut " },
           { text: "hukum kekekalan materi", highlight: true },
           { text: ", benda tak mungkin muncul dari ketiadaan." },
         ],
       },
+    ],
+  }),
+  makeScene({
+    id: "scene-02b-kritis",
+    sceneNumber: "03",
+    label: "Tinjauan Kritis",
+    title: "Benarkah Menabrak Akal Sehat?",
+    visual: "none",
+    bgImage: "images/1798454463055.jpg",
+    startSec: 19.6,
+    endSec: 25.8,
+    subtitles: [
       {
-        startSec: 19.6,
+        startSec: 19.8,
         endSec: 25.5,
         segments: [
           { text: "Benarkah mukjizat menabrak akal — atau " },
@@ -166,14 +178,14 @@ export const MUKJIZAT_SCENES: MukjizatSceneConfig[] = [
     ],
   }),
   makeScene({
-    id: "scene-03-hadis-list",
-    sceneNumber: "03",
+    id: "scene-03a-terbuka",
+    sceneNumber: "04",
     label: "Bukti Sejarah Terbuka",
-    title: "Tercatat di Kitab Induk Hadis",
-    visual: "hadis-list",
-    bgImage: "images/bilal/part2/07-musyawarah-masjid.png",
+    title: "Disaksikan Ratusan hingga Ribuan Orang",
+    visual: "none",
+    bgImage: "images/1798454473056.jpg",
     startSec: 25.8,
-    endSec: 44.3,
+    endSec: 33.6,
     subtitles: [
       {
         startSec: 26.2,
@@ -184,25 +196,58 @@ export const MUKJIZAT_SCENES: MukjizatSceneConfig[] = [
           { text: " di hadapan ratusan hingga ribuan saksi." },
         ],
       },
+    ],
+  }),
+  makeScene({
+    id: "scene-03b-hadis-list",
+    sceneNumber: "05",
+    label: "Tercatat Kuat",
+    title: "5 Kitab Induk Hadis",
+    visual: "hadis-list",
+    bgImage: "images/1798453782948.jpg",
+    startSec: 33.6,
+    endSec: 44.3,
+    subtitles: [
       {
-        startSec: 33.4,
-        endSec: 44.0,
+        startSec: 33.8,
+        endSec: 36.8,
         segments: [
-          { text: "Tercatat kuat di " },
-          { text: "lima kitab induk hadis", highlight: true },
-          { text: " rujukan umat Islam." },
+          { text: "Kisahnya tercatat kuat di " },
+          { text: "kitab-kitab induk hadis", highlight: true },
+          { text: ":" },
         ],
       },
     ],
   }),
   makeScene({
-    id: "scene-04-hudaibiyah",
-    sceneNumber: "04",
-    label: "Mukjizat Pertama",
-    title: "Air Memancar di Hudaibiyah",
-    visual: "hudaibiyah",
-    bgImage: "images/bilal/part4/01-pasukan-fathu-makkah.png",
+    id: "scene-04a-hudaibiyah-haus",
+    sceneNumber: "06",
+    label: "Mukjizat Pertama • Hudaibiyah",
+    title: "Kehausan Hebat di Gurun",
+    visual: "none",
+    bgImage: "images/1798454495708.jpg",
     startSec: 44.3,
+    endSec: 54.8,
+    subtitles: [
+      {
+        startSec: 44.7,
+        endSec: 54.5,
+        segments: [
+          { text: "Pasukan dilanda kehausan hebat; air tersisa sedikit di " },
+          { text: "wadah kulit kecil", highlight: true },
+          { text: " milik Nabi." },
+        ],
+      },
+    ],
+  }),
+  makeScene({
+    id: "scene-04b-hudaibiyah-kitab",
+    sceneNumber: "07",
+    label: "Riwayat Fath al-Bari",
+    title: "Air Memancar — 1.500 Orang",
+    visual: "none",
+    bgImage: "images/1798454702685.jpg",
+    startSec: 54.8,
     endSec: 66.8,
     kitabScan: {
       coverSrc: "images/mukjizat/cover-fathul-bari.jpg",
@@ -210,21 +255,12 @@ export const MUKJIZAT_SCENES: MukjizatSceneConfig[] = [
       caption: "Fath al-Bari bi Syarh al-Bukhari — Kitab al-Manaqib",
       source: "Hadis 3576 / 3577 • hal. 452",
       highlights: [
-        { top: 6, height: 41, left: 0.5, width: 47, delaySec: 2.3 },
-        { top: 49, height: 41, left: 72, width: 27.5, delaySec: 3.1 },
-        { top: 49, height: 41, left: 17, width: 20, delaySec: 3.9 },
+        { top: 10, height: 37, left: 1, width: 47, delaySec: 2.3 },
+        { top: 53, height: 37, left: 72, width: 27, delaySec: 3.1 },
+        { top: 53, height: 37, left: 16.5, width: 20, delaySec: 3.9 },
       ],
     },
     subtitles: [
-      {
-        startSec: 44.7,
-        endSec: 55.2,
-        segments: [
-          { text: "Saat pasukan kehausan di Hudaibiyah, air tersisa sedikit di " },
-          { text: "wadah kulit kecil", highlight: true },
-          { text: " milik Nabi." },
-        ],
-      },
       {
         startSec: 55.2,
         endSec: 66.4,
@@ -238,11 +274,11 @@ export const MUKJIZAT_SCENES: MukjizatSceneConfig[] = [
   }),
   makeScene({
     id: "scene-05-zaura",
-    sceneNumber: "05",
+    sceneNumber: "08",
     label: "Peristiwa Serupa",
     title: "Zaura, Madinah — 300 Sahabat",
-    visual: "zaura",
-    bgImage: "images/bilal/part2/01-madinah-pagi.png",
+    visual: "none",
+    bgImage: "images/1798454710573.jpg",
     startSec: 66.8,
     endSec: 75.5,
     subtitles: [
@@ -258,27 +294,60 @@ export const MUKJIZAT_SCENES: MukjizatSceneConfig[] = [
     ],
   }),
   makeScene({
-    id: "scene-06-khandaq",
-    sceneNumber: "06",
-    label: "Mukjizat Kedua",
-    title: "Jamuan Kecil di Perang Khandaq",
-    visual: "khandaq",
-    bgImage: "images/bilal/part3/02-pasukan-badar.png",
+    id: "scene-06a-khandaq-gali",
+    sceneNumber: "09",
+    label: "Mukjizat Kedua • Perang Khandaq",
+    title: "Menggali Parit dalam Kelaparan",
+    visual: "none",
+    bgImage: "images/1798454721647.jpg",
     startSec: 75.5,
-    endSec: 95.8,
+    endSec: 81.8,
     subtitles: [
       {
         startSec: 75.9,
-        endSec: 89.2,
+        endSec: 81.6,
         segments: [
-          { text: "Jabir bin Abdillah menyembelih " },
+          { text: "Kedua, memperbanyak makanan. Saat " },
+          { text: "menggali parit Khandaq", highlight: true },
+          { text: " dalam kelaparan…" },
+        ],
+      },
+    ],
+  }),
+  makeScene({
+    id: "scene-06b-khandaq-jabir",
+    sceneNumber: "10",
+    label: "Persiapan Jabir bin Abdillah",
+    title: "1 Anak Kambing & ±2,5 kg Gandum",
+    visual: "none",
+    bgImage: "images/1798454394203.jpg",
+    startSec: 81.8,
+    endSec: 89.2,
+    subtitles: [
+      {
+        startSec: 82.0,
+        endSec: 89.0,
+        segments: [
+          { text: "Jabir menyembelih " },
           { text: "seekor anak kambing kecil", highlight: true },
           { text: " dan menumbuk ±2,5 kg gandum." },
         ],
       },
+    ],
+  }),
+  makeScene({
+    id: "scene-06c-khandaq-panggil",
+    sceneNumber: "11",
+    label: "Doa Keberkahan",
+    title: "1.000 Pasukan Dipanggil",
+    visual: "none",
+    bgImage: "images/1798454526120.jpg",
+    startSec: 89.2,
+    endSec: 95.8,
+    subtitles: [
       {
-        startSec: 89.2,
-        endSec: 95.4,
+        startSec: 89.4,
+        endSec: 95.5,
         segments: [
           { text: "Namun Nabi memanggil seluruh pasukan Khandaq — sekitar " },
           { text: "1.000 orang", highlight: true },
@@ -288,13 +357,34 @@ export const MUKJIZAT_SCENES: MukjizatSceneConfig[] = [
     ],
   }),
   makeScene({
-    id: "scene-07-panci-berkah",
-    sceneNumber: "07",
-    label: "Riwayat Shahih Bukhari",
-    title: "Tetap Penuh & Tidak Berkurang",
-    visual: "panci-berkah",
-    bgImage: "images/hijrah/19-rumah-abu-ayyub.png",
+    id: "scene-07a-khandaq-kenyang",
+    sceneNumber: "12",
+    label: "Makan Bersama",
+    title: "Semua Makan Sampai Kenyang",
+    visual: "none",
+    bgImage: "images/1798454731928.jpg",
     startSec: 95.8,
+    endSec: 100.8,
+    subtitles: [
+      {
+        startSec: 96.1,
+        endSec: 100.6,
+        segments: [
+          { text: "Setelah didoakan keberkahan, " },
+          { text: "semua makan sampai kenyang", highlight: true },
+          { text: "." },
+        ],
+      },
+    ],
+  }),
+  makeScene({
+    id: "scene-07b-khandaq-kitab",
+    sceneNumber: "13",
+    label: "Riwayat Fath al-Bari",
+    title: "Tetap Penuh & Tidak Berkurang",
+    visual: "none",
+    bgImage: "images/1798454539289.jpg",
+    startSec: 100.8,
     endSec: 107.6,
     kitabScan: {
       coverSrc: "images/mukjizat/cover-fathul-bari.jpg",
@@ -302,21 +392,13 @@ export const MUKJIZAT_SCENES: MukjizatSceneConfig[] = [
       caption: "Fath al-Bari bi Syarh al-Bukhari — Kitab al-Maghazi",
       source: "Hadis 4101–4102 • hal. 246",
       highlights: [
-        { top: 76, height: 17, left: 1, width: 87, delaySec: 2.4 },
+        { top: 72, height: 14, left: 0.5, width: 88, delaySec: 2.0 },
+        { top: 86, height: 13, left: 68, width: 31, delaySec: 2.8 },
       ],
     },
     subtitles: [
       {
-        startSec: 96.2,
-        endSec: 102.2,
-        segments: [
-          { text: "Setelah didoakan keberkahan, " },
-          { text: "semua makan sampai kenyang", highlight: true },
-          { text: "." },
-        ],
-      },
-      {
-        startSec: 102.2,
+        startSec: 101.2,
         endSec: 107.3,
         segments: [
           { text: "Daging di panci " },
@@ -327,24 +409,36 @@ export const MUKJIZAT_SCENES: MukjizatSceneConfig[] = [
     ],
   }),
   makeScene({
-    id: "scene-08-thalhah-tabuk",
-    sceneNumber: "08",
-    label: "Pengulangan di Berbagai Tempat",
-    title: "Rumah Abu Thalhah & Perang Tabuk",
-    visual: "thalhah-tabuk",
-    bgImage: "images/hijrah/11-asma-bekal-unta.png",
+    id: "scene-08a-abu-thalhah",
+    sceneNumber: "14",
+    label: "Rumah Abu Thalhah",
+    title: "70–80 Sahabat dari Beberapa Roti",
+    visual: "none",
+    bgImage: "images/1798454404629.jpg",
     startSec: 107.6,
-    endSec: 120.5,
+    endSec: 114.4,
     subtitles: [
       {
         startSec: 108.0,
-        endSec: 114.6,
+        endSec: 114.2,
         segments: [
           { text: "Di rumah Abu Thalhah: " },
           { text: "70–80 sahabat kenyang", highlight: true },
           { text: " dari beberapa potong roti." },
         ],
       },
+    ],
+  }),
+  makeScene({
+    id: "scene-08b-tabuk",
+    sceneNumber: "15",
+    label: "Perang Tabuk",
+    title: "Seluruh Wadah Pasukan Terisi Penuh",
+    visual: "none",
+    bgImage: "images/1798454752749.jpg",
+    startSec: 114.4,
+    endSec: 120.5,
+    subtitles: [
       {
         startSec: 114.6,
         endSec: 120.2,
@@ -358,11 +452,11 @@ export const MUKJIZAT_SCENES: MukjizatSceneConfig[] = [
   }),
   makeScene({
     id: "scene-09-nawawi",
-    sceneNumber: "09",
-    label: "Penilaian Ulama Ahli Hadis",
+    sceneNumber: "16",
+    label: "Penilaian Imam Nawawi",
     title: "Derajat Mutawatir Maknawi",
-    visual: "nawawi-mutawatir",
-    bgImage: "images/hushun/05_quran_rehal.jpg",
+    visual: "none",
+    bgImage: "images/1798454485185.jpg",
     startSec: 120.5,
     endSec: 131.5,
     kitabScan: {
@@ -371,8 +465,8 @@ export const MUKJIZAT_SCENES: MukjizatSceneConfig[] = [
       caption: "Al-Minhaj Syarh Shahih Muslim — Imam Nawawi",
       source: "Bab fi Mu'jizat an-Nabi ﷺ • hal. 38",
       highlights: [
-        { top: 36, height: 14, left: 1, width: 7, delaySec: 2.3 },
-        { top: 50, height: 15, left: 78, width: 21, delaySec: 2.8 },
+        { top: 36, height: 14, left: 1, width: 7.5, delaySec: 2.3 },
+        { top: 50, height: 14, left: 78, width: 21, delaySec: 2.8 },
       ],
     },
     arabicQuote: {
@@ -393,25 +487,37 @@ export const MUKJIZAT_SCENES: MukjizatSceneConfig[] = [
     ],
   }),
   makeScene({
-    id: "scene-10-penutup",
-    sceneNumber: "10",
-    label: "Bersambung ke Bagian 2",
-    title: "Al-Hushun al-Hamidiyyah",
-    visual: "penutup",
-    bgImage: "images/hijrah/20-penutup-sunrise-oasis.png",
+    id: "scene-10a-mengapa-menolak",
+    sceneNumber: "17",
+    label: "Pertanyaan Kunci",
+    title: "Mengapa Materialis Tetap Menolak?",
+    visual: "none",
+    bgImage: "images/1798454416891.jpg",
     startSec: 131.5,
-    endSec: MUKJIZAT_AUDIO_DURATION_SEC,
+    endSec: 138.8,
     subtitles: [
       {
         startSec: 131.9,
-        endSec: 138.8,
+        endSec: 138.6,
         segments: [
           { text: "Riwayatnya sekuat itu dan disaksikan ribuan orang. " },
           { text: "Mengapa materialis tetap menolak?", highlight: true },
         ],
       },
+    ],
+  }),
+  makeScene({
+    id: "scene-10b-penutup",
+    sceneNumber: "18",
+    label: "Bersambung ke Bagian 2",
+    title: "Al-Hushun al-Hamidiyyah",
+    visual: "penutup",
+    bgImage: "images/1798453803083.jpg",
+    startSec: 138.8,
+    endSec: MUKJIZAT_AUDIO_DURATION_SEC,
+    subtitles: [
       {
-        startSec: 138.8,
+        startSec: 139.0,
         endSec: 147.2,
         segments: [
           { text: "Bagaimana " },

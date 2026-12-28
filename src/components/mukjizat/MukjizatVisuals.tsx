@@ -2,12 +2,12 @@ import React from "react";
 import { Easing, interpolate, spring, useVideoConfig } from "remotion";
 import { MUKJIZAT_COLORS, MukjizatVisualType } from "../../data/mukjizat-pangan-air-part1";
 
-const HADIS_BOOKS = [
-  "Shahih al-Bukhari",
-  "Shahih Muslim",
-  "Sunan Abi Daud",
-  "Sunan at-Tirmidzi",
-  "Sunan an-Nasa'i",
+const HADIS_BOOKS_TIMED = [
+  { name: "Shahih al-Bukhari", triggerSec: 37.0 },
+  { name: "Shahih Muslim", triggerSec: 38.2 },
+  { name: "Sunan Abi Daud", triggerSec: 39.4 },
+  { name: "Sunan at-Tirmidzi", triggerSec: 40.7 },
+  { name: "Sunan an-Nasa'i", triggerSec: 42.1 },
 ];
 
 interface MukjizatVisualProps {
@@ -210,44 +210,49 @@ export const MukjizatVisual: React.FC<MukjizatVisualProps> = ({
         style={{
           display: "flex",
           flexDirection: "column",
-          gap: 18,
+          gap: 16,
           width: 780,
+          marginTop: 220,
         }}
       >
-        {HADIS_BOOKS.map((book, idx) => {
-          // Munculkan tiap kitab berurutan saat narator menyebutkannya (~33.5 - 43.0s)
-          const triggerSec = 33.4 + idx * 1.75;
-          const reveal = interpolate(absTimeSec, [triggerSec - 0.1, triggerSec + 0.45], [0, 1], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-            easing: Easing.out(Easing.cubic),
-          });
-          // Sebelum detik 33, tampilkan versi samar sebagai kerangka
-          const itemOpacity = absTimeSec < 33.4 ? 0.28 + idx * 0.04 : Math.max(0.28, reveal);
+        {HADIS_BOOKS_TIMED.map((item, idx) => {
+          const reveal = interpolate(
+            absTimeSec,
+            [item.triggerSec - 0.12, item.triggerSec + 0.3],
+            [0, 1],
+            {
+              extrapolateLeft: "clamp",
+              extrapolateRight: "clamp",
+              easing: Easing.out(Easing.cubic),
+            }
+          );
+          const isActive = absTimeSec >= item.triggerSec - 0.12;
           return (
             <div
-              key={book}
+              key={item.name}
               style={{
                 display: "flex",
                 alignItems: "center",
                 gap: 24,
                 backgroundColor: MUKJIZAT_COLORS.paperCard,
-                border: `1.5px solid ${reveal > 0.5 ? MUKJIZAT_COLORS.accent : MUKJIZAT_COLORS.paperBorder}`,
-                borderLeft: `6px solid ${reveal > 0.5 ? MUKJIZAT_COLORS.accent : MUKJIZAT_COLORS.secondary}`,
+                border: `1.5px solid ${isActive ? MUKJIZAT_COLORS.accent : MUKJIZAT_COLORS.paperBorder}`,
+                borderLeft: `6px solid ${isActive ? MUKJIZAT_COLORS.accent : MUKJIZAT_COLORS.secondary}`,
                 borderRadius: 16,
-                padding: "22px 32px",
-                boxShadow: reveal > 0.5 ? "0 10px 26px rgba(184,93,67,0.12)" : "0 6px 18px rgba(30,30,30,0.04)",
-                opacity: itemOpacity,
-                transform: `translateX(${interpolate(reveal, [0, 1], [18, 0])}px)`,
+                padding: "18px 30px",
+                boxShadow: isActive
+                  ? "0 10px 26px rgba(184,93,67,0.14)"
+                  : "0 4px 12px rgba(30,30,30,0.03)",
+                opacity: Math.max(0.22, reveal),
+                transform: `translateX(${interpolate(reveal, [0, 1], [16, 0])}px)`,
               }}
             >
               <span
                 style={{
                   fontFamily: serifFont,
-                  fontSize: 32,
+                  fontSize: 30,
                   fontWeight: 700,
                   color: MUKJIZAT_COLORS.accent,
-                  minWidth: 48,
+                  minWidth: 46,
                 }}
               >
                 0{idx + 1}
@@ -255,12 +260,12 @@ export const MukjizatVisual: React.FC<MukjizatVisualProps> = ({
               <span
                 style={{
                   fontFamily,
-                  fontSize: 32,
+                  fontSize: 30,
                   fontWeight: 700,
                   color: MUKJIZAT_COLORS.ink,
                 }}
               >
-                {book}
+                {item.name}
               </span>
             </div>
           );
