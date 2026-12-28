@@ -96,8 +96,8 @@ const Mukjizat2SceneView: React.FC<{ scene: Mukjizat2SceneConfig }> = ({
           position: "absolute",
           left: "50%",
           top: isHeroLineArt ? "43%" : scene.visual === "syubhat-1" || scene.visual === "syubhat-2" || scene.visual === "syubhat-4" ? "39%" : "50%",
-          width: isHeroLineArt ? 760 : scene.kitabScan ? 860 : 880,
-          height: isHeroLineArt ? 760 : scene.kitabScan ? 860 : 880,
+          width: isHeroLineArt ? 880 : scene.kitabScan ? 920 : 940,
+          height: isHeroLineArt ? 880 : scene.kitabScan ? 920 : 940,
           objectFit: "contain",
           mixBlendMode: "multiply",
           opacity: scene.bgOpacity ?? 0.28,
@@ -109,14 +109,14 @@ const Mukjizat2SceneView: React.FC<{ scene: Mukjizat2SceneConfig }> = ({
       <div
         style={{
           position: "absolute",
-          top: 108,
-          left: 72,
-          right: 72,
+          top: 96,
+          left: 44,
+          right: 44,
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
           textAlign: "center",
-          gap: 16,
+          gap: 18,
           opacity: cardReveal,
           transform: `translateY(${cardY}px)`,
         }}
@@ -124,17 +124,17 @@ const Mukjizat2SceneView: React.FC<{ scene: Mukjizat2SceneConfig }> = ({
         <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
           <span
             style={{
-              width: 30,
-              height: 1.5,
+              width: 34,
+              height: 2,
               backgroundColor: MUKJIZAT_COLORS.accent,
             }}
           />
           <span
             style={{
               fontFamily: INTER_FONT,
-              fontSize: 22,
+              fontSize: 26,
               fontWeight: 700,
-              letterSpacing: "0.2em",
+              letterSpacing: "0.18em",
               color: MUKJIZAT_COLORS.secondary,
               textTransform: "uppercase",
             }}
@@ -143,8 +143,8 @@ const Mukjizat2SceneView: React.FC<{ scene: Mukjizat2SceneConfig }> = ({
           </span>
           <span
             style={{
-              width: 30,
-              height: 1.5,
+              width: 34,
+              height: 2,
               backgroundColor: MUKJIZAT_COLORS.accent,
             }}
           />
@@ -154,9 +154,9 @@ const Mukjizat2SceneView: React.FC<{ scene: Mukjizat2SceneConfig }> = ({
           style={{
             margin: 0,
             fontFamily: SERIF_FONT,
-            fontSize: scene.title.length > 28 ? 54 : 60,
+            fontSize: scene.title.length > 28 ? 62 : 70,
             fontWeight: 700,
-            lineHeight: 1.18,
+            lineHeight: 1.15,
             color: MUKJIZAT_COLORS.ink,
             letterSpacing: "-0.015em",
           }}
@@ -169,15 +169,15 @@ const Mukjizat2SceneView: React.FC<{ scene: Mukjizat2SceneConfig }> = ({
       <div
         style={{
           position: "absolute",
-          left: scene.kitabScan ? 44 : 64,
-          right: scene.kitabScan ? 44 : 64,
-          top: scene.kitabScan ? 310 : 350,
-          bottom: 360,
+          left: scene.kitabScan ? 28 : 36,
+          right: scene.kitabScan ? 28 : 36,
+          top: scene.kitabScan ? 290 : 330,
+          bottom: 340,
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          gap: 24,
+          gap: 28,
         }}
       >
         {scene.kitabScan ? (
@@ -198,11 +198,11 @@ const Mukjizat2SceneView: React.FC<{ scene: Mukjizat2SceneConfig }> = ({
               : 1;
             const coverScale =
               interpolate(coverIn, [0, 1], [0.82, 1.0]) *
-              interpolate(coverShrink, [0, 1], [1.0, 0.34]);
+              interpolate(coverShrink, [0, 1], [1.0, 0.32]);
             const coverTranslateY = interpolate(
               coverShrink,
               [0, 1],
-              [0, scene.arabicQuote ? -415 : -390]
+              [0, scene.arabicQuote ? -430 : -405]
             );
             const coverOpacity =
               coverIn * interpolate(coverShrink, [0.75, 1], [1, 0.92]);
@@ -226,10 +226,10 @@ const Mukjizat2SceneView: React.FC<{ scene: Mukjizat2SceneConfig }> = ({
                       position: "absolute",
                       top: "50%",
                       left: "50%",
-                      marginLeft: -220,
-                      marginTop: -315,
-                      width: 440,
-                      height: 630,
+                      marginLeft: -240,
+                      marginTop: -345,
+                      width: 480,
+                      height: 690,
                       borderRadius: 16,
                       overflow: "hidden",
                       boxShadow: "0 24px 60px rgba(20, 15, 10, 0.34)",
@@ -256,12 +256,12 @@ const Mukjizat2SceneView: React.FC<{ scene: Mukjizat2SceneConfig }> = ({
                 <div
                   style={{
                     width: "100%",
-                    maxWidth: 988,
+                    maxWidth: 1024,
                     marginTop: hasCover ? 116 : 0,
                     display: "flex",
                     flexDirection: "column",
                     alignItems: "stretch",
-                    gap: 10,
+                    gap: 12,
                     opacity: ibarotReveal,
                     transform: `translateY(${ibarotY}px) scale(${ibarotScale})`,
                     zIndex: 2,
@@ -273,19 +273,19 @@ const Mukjizat2SceneView: React.FC<{ scene: Mukjizat2SceneConfig }> = ({
                       alignSelf: "flex-start",
                       display: "inline-flex",
                       alignItems: "center",
-                      gap: 10,
-                      padding: "8px 18px",
+                      gap: 12,
+                      padding: "10px 22px",
                       borderRadius: 999,
                       backgroundColor: "#FFFDF8",
                       border: `1.5px solid ${MUKJIZAT_COLORS.paperBorder}`,
-                      borderLeft: `4px solid ${MUKJIZAT_COLORS.accent}`,
-                      boxShadow: "0 8px 20px rgba(30, 22, 14, 0.1)",
+                      borderLeft: `5px solid ${MUKJIZAT_COLORS.accent}`,
+                      boxShadow: "0 10px 24px rgba(30, 22, 14, 0.12)",
                     }}
                   >
                     <span
                       style={{
-                        width: 8,
-                        height: 8,
+                        width: 10,
+                        height: 10,
                         borderRadius: "50%",
                         backgroundColor: MUKJIZAT_COLORS.accent,
                         flexShrink: 0,
@@ -294,7 +294,7 @@ const Mukjizat2SceneView: React.FC<{ scene: Mukjizat2SceneConfig }> = ({
                     <span
                       style={{
                         fontFamily: INTER_FONT,
-                        fontSize: 21,
+                        fontSize: 25,
                         fontWeight: 700,
                         color: MUKJIZAT_COLORS.ink,
                         letterSpacing: "0.01em",
@@ -309,11 +309,11 @@ const Mukjizat2SceneView: React.FC<{ scene: Mukjizat2SceneConfig }> = ({
                     style={{
                       backgroundColor: "#FFFDF8",
                       border: `1.5px solid rgba(30, 22, 14, 0.12)`,
-                      borderTop: `4px solid ${MUKJIZAT_COLORS.accent}`,
+                      borderTop: `5px solid ${MUKJIZAT_COLORS.accent}`,
                       borderRadius: 18,
-                      padding: "22px 20px 18px",
+                      padding: "22px 18px 20px",
                       boxShadow:
-                        "0 26px 58px rgba(30, 22, 14, 0.22), 0 8px 20px rgba(30, 22, 14, 0.12)",
+                        "0 28px 64px rgba(30, 22, 14, 0.24), 0 10px 24px rgba(30, 22, 14, 0.14)",
                       display: "flex",
                       flexDirection: "column",
                       alignItems: "center",
@@ -373,14 +373,14 @@ const Mukjizat2SceneView: React.FC<{ scene: Mukjizat2SceneConfig }> = ({
                       style={{
                         width: "100%",
                         borderTop: `1px solid ${MUKJIZAT_COLORS.paperBorder}`,
-                        paddingTop: 12,
+                        paddingTop: 14,
                         textAlign: "center",
                       }}
                     >
                       <div
                         style={{
                           fontFamily: INTER_FONT,
-                          fontSize: 24,
+                          fontSize: 28,
                           fontWeight: 600,
                           color: MUKJIZAT_COLORS.inkMuted,
                         }}
@@ -396,12 +396,13 @@ const Mukjizat2SceneView: React.FC<{ scene: Mukjizat2SceneConfig }> = ({
                     style={{
                       backgroundColor: MUKJIZAT_COLORS.paperCard,
                       border: `1.5px solid ${MUKJIZAT_COLORS.paperBorder}`,
-                      borderLeft: `5px solid ${MUKJIZAT_COLORS.accent}`,
-                      borderRadius: 16,
-                      padding: "20px 32px",
-                      maxWidth: 920,
+                      borderLeft: `6px solid ${MUKJIZAT_COLORS.accent}`,
+                      borderRadius: 18,
+                      padding: "24px 36px",
+                      width: "100%",
+                      maxWidth: 980,
                       textAlign: "center",
-                      boxShadow: "0 10px 26px rgba(30, 30, 30, 0.08)",
+                      boxShadow: "0 14px 34px rgba(30, 30, 30, 0.12)",
                       opacity: ibarotReveal,
                       transform: `translateY(${ibarotY}px)`,
                       zIndex: 2,
@@ -410,7 +411,7 @@ const Mukjizat2SceneView: React.FC<{ scene: Mukjizat2SceneConfig }> = ({
                     <div
                       style={{
                         fontFamily: AMIRI_FONT,
-                        fontSize: 44,
+                        fontSize: 54,
                         fontWeight: 700,
                         lineHeight: 1.85,
                         color: MUKJIZAT_COLORS.ink,
@@ -423,10 +424,10 @@ const Mukjizat2SceneView: React.FC<{ scene: Mukjizat2SceneConfig }> = ({
                     <div
                       style={{
                         fontFamily: SERIF_FONT,
-                        fontSize: 26,
+                        fontSize: 30,
                         fontStyle: "italic",
                         color: MUKJIZAT_COLORS.inkMuted,
-                        marginTop: 6,
+                        marginTop: 8,
                       }}
                     >
                       {scene.arabicQuote.translation}

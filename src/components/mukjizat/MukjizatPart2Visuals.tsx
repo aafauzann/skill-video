@@ -54,7 +54,7 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
       <div
         style={{
           width: "100%",
-          maxWidth: 920,
+          maxWidth: 1000,
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
@@ -65,8 +65,8 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
         <div
           style={{
             ...cardBase,
-            borderTop: `5px solid ${MUKJIZAT_COLORS.accent}`,
-            padding: "20px 44px",
+            borderTop: `6px solid ${MUKJIZAT_COLORS.accent}`,
+            padding: "26px 52px",
             textAlign: "center",
             opacity: rootP,
             transform: `scale(${0.92 + 0.08 * rootP})`,
@@ -75,7 +75,7 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
           <div
             style={{
               fontFamily,
-              fontSize: 20,
+              fontSize: 24,
               fontWeight: 700,
               letterSpacing: "0.14em",
               color: MUKJIZAT_COLORS.accent,
@@ -87,10 +87,10 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
           <div
             style={{
               fontFamily: serifFont,
-              fontSize: 38,
+              fontSize: 46,
               fontWeight: 700,
               color: MUKJIZAT_COLORS.ink,
-              marginTop: 4,
+              marginTop: 6,
             }}
           >
             4 Syubhat terhadap Mukjizat
@@ -98,41 +98,41 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
         </div>
 
         {/* Garis cabang SVG */}
-        <svg width="820" height="72" viewBox="0 0 820 72" style={{ overflow: "visible" }}>
+        <svg width="880" height="80" viewBox="0 0 880 80" style={{ overflow: "visible" }}>
           <line
-            x1="410"
+            x1="440"
             y1="0"
-            x2="410"
-            y2="34"
+            x2="440"
+            y2="38"
             stroke={MUKJIZAT_COLORS.accent}
-            strokeWidth="3"
+            strokeWidth="3.5"
             opacity={rootP}
           />
           <line
-            x1="205"
-            y1="34"
-            x2="615"
-            y2="34"
+            x1="220"
+            y1="38"
+            x2="660"
+            y2="38"
             stroke={MUKJIZAT_COLORS.accent}
-            strokeWidth="3"
+            strokeWidth="3.5"
             opacity={rootP}
           />
           <line
-            x1="205"
-            y1="34"
-            x2="205"
-            y2="72"
+            x1="220"
+            y1="38"
+            x2="220"
+            y2="80"
             stroke={MUKJIZAT_COLORS.accent}
-            strokeWidth="3"
+            strokeWidth="3.5"
             opacity={enter(14)}
           />
           <line
-            x1="615"
-            y1="34"
-            x2="615"
-            y2="72"
+            x1="660"
+            y1="38"
+            x2="660"
+            y2="80"
             stroke={MUKJIZAT_COLORS.accent}
-            strokeWidth="3"
+            strokeWidth="3.5"
             opacity={enter(18)}
           />
         </svg>
@@ -142,7 +142,7 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
           style={{
             display: "grid",
             gridTemplateColumns: "1fr 1fr",
-            gap: 24,
+            gap: 26,
             width: "100%",
           }}
         >
@@ -154,22 +154,22 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
                 key={it.no}
                 style={{
                   ...cardBase,
-                  borderLeft: `5px solid ${
+                  borderLeft: `6px solid ${
                     isOdd ? MUKJIZAT_COLORS.secondary : MUKJIZAT_COLORS.accent
                   }`,
-                  padding: "24px 26px",
+                  padding: "30px 28px",
                   display: "flex",
                   alignItems: "center",
-                  gap: 18,
+                  gap: 20,
                   opacity: p,
                   transform: `translateY(${(1 - p) * 20}px)`,
                 }}
               >
                 <div
                   style={{
-                    width: 56,
-                    height: 56,
-                    borderRadius: 14,
+                    width: 66,
+                    height: 66,
+                    borderRadius: 16,
                     backgroundColor: isOdd
                       ? "rgba(74, 93, 110, 0.14)"
                       : "rgba(184, 93, 67, 0.14)",
@@ -177,7 +177,7 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
                     alignItems: "center",
                     justifyContent: "center",
                     fontFamily: serifFont,
-                    fontSize: 28,
+                    fontSize: 34,
                     fontWeight: 700,
                     color: isOdd
                       ? MUKJIZAT_COLORS.secondary
@@ -191,7 +191,7 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
                   <div
                     style={{
                       fontFamily,
-                      fontSize: 26,
+                      fontSize: 31,
                       fontWeight: 700,
                       color: MUKJIZAT_COLORS.ink,
                       lineHeight: 1.2,
@@ -202,9 +202,9 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
                   <div
                     style={{
                       fontFamily,
-                      fontSize: 20,
+                      fontSize: 25,
                       color: MUKJIZAT_COLORS.inkMuted,
-                      marginTop: 4,
+                      marginTop: 6,
                     }}
                   >
                     {it.sub}
@@ -574,7 +574,7 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
       <div
         style={{
           width: "100%",
-          maxWidth: 940,
+          maxWidth: 1000,
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
@@ -585,8 +585,8 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
         <div
           style={{
             ...cardBase,
-            borderTop: `5px solid ${MUKJIZAT_COLORS.accent}`,
-            padding: "22px 48px 18px",
+            borderTop: `6px solid ${MUKJIZAT_COLORS.accent}`,
+            padding: "26px 56px 20px",
             textAlign: "center",
             opacity: pRoot,
             transform: `scale(${0.92 + 0.08 * pRoot})`,
@@ -595,11 +595,11 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
           <div
             style={{
               fontFamily,
-              fontSize: 20,
+              fontSize: 24,
               fontWeight: 700,
               letterSpacing: "0.16em",
               color: MUKJIZAT_COLORS.accent,
-              marginBottom: 14,
+              marginBottom: 16,
             }}
           >
             PEMBAGIAN MUSTAHIL
@@ -607,7 +607,7 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
           <div
             style={{
               fontFamily: arabicFont,
-              fontSize: 44,
+              fontSize: 54,
               fontWeight: 700,
               color: MUKJIZAT_COLORS.ink,
               direction: "rtl",
@@ -620,11 +620,11 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
         </div>
 
         {/* Konektor cabang */}
-        <svg width="780" height="72" viewBox="0 0 780 72">
-          <line x1="390" y1="0" x2="390" y2="34" stroke={MUKJIZAT_COLORS.ink} strokeWidth="3" opacity={pRoot} />
-          <line x1="190" y1="34" x2="590" y2="34" stroke={MUKJIZAT_COLORS.ink} strokeWidth="3" opacity={pRoot} />
-          <line x1="190" y1="34" x2="190" y2="72" stroke={MUKJIZAT_COLORS.secondary} strokeWidth="3.5" opacity={pLeft} />
-          <line x1="590" y1="34" x2="590" y2="72" stroke={MUKJIZAT_COLORS.accent} strokeWidth="3.5" opacity={pRight} />
+        <svg width="860" height="80" viewBox="0 0 860 80">
+          <line x1="430" y1="0" x2="430" y2="38" stroke={MUKJIZAT_COLORS.ink} strokeWidth="3.5" opacity={pRoot} />
+          <line x1="210" y1="38" x2="650" y2="38" stroke={MUKJIZAT_COLORS.ink} strokeWidth="3.5" opacity={pRoot} />
+          <line x1="210" y1="38" x2="210" y2="80" stroke={MUKJIZAT_COLORS.secondary} strokeWidth="4" opacity={pLeft} />
+          <line x1="650" y1="38" x2="650" y2="80" stroke={MUKJIZAT_COLORS.accent} strokeWidth="4" opacity={pRight} />
         </svg>
 
         {/* Dua Kolom Tasyjir */}
@@ -632,7 +632,7 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
           style={{
             display: "grid",
             gridTemplateColumns: "1fr 1fr",
-            gap: 24,
+            gap: 26,
             width: "100%",
             alignItems: "stretch",
           }}
@@ -642,44 +642,44 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
             style={{
               ...cardBase,
               border: highlightLeft
-                ? `3px solid ${MUKJIZAT_COLORS.secondary}`
+                ? `3.5px solid ${MUKJIZAT_COLORS.secondary}`
                 : `1.5px solid ${MUKJIZAT_COLORS.paperBorder}`,
-              borderTop: `6px solid ${MUKJIZAT_COLORS.secondary}`,
-              padding: "26px 24px",
+              borderTop: `7px solid ${MUKJIZAT_COLORS.secondary}`,
+              padding: "32px 28px",
               display: "flex",
               flexDirection: "column",
               justifyContent: "space-between",
-              gap: 14,
+              gap: 16,
               opacity: pLeft,
               boxShadow: highlightLeft
-                ? "0 20px 44px rgba(74, 93, 110, 0.22), 0 6px 16px rgba(30, 30, 30, 0.1)"
+                ? "0 22px 48px rgba(74, 93, 110, 0.24), 0 8px 18px rgba(30, 30, 30, 0.1)"
                 : "0 14px 36px rgba(30, 30, 30, 0.08)",
               transform: `translateY(${(1 - pLeft) * 20}px) scale(${highlightLeft ? 1.02 : 1})`,
             }}
           >
-            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-              <div style={{ fontFamily, fontSize: 19, fontWeight: 700, color: MUKJIZAT_COLORS.secondary, letterSpacing: "0.08em" }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+              <div style={{ fontFamily, fontSize: 22, fontWeight: 700, color: MUKJIZAT_COLORS.secondary, letterSpacing: "0.06em" }}>
                 1. MUSTAHIL SECARA AKAL
               </div>
-              <div style={{ fontFamily: arabicFont, fontSize: 36, fontWeight: 700, color: MUKJIZAT_COLORS.ink, direction: "rtl", unicodeBidi: "isolate", textAlign: "right", lineHeight: 1.7 }}>
+              <div style={{ fontFamily: arabicFont, fontSize: 44, fontWeight: 700, color: MUKJIZAT_COLORS.ink, direction: "rtl", unicodeBidi: "isolate", textAlign: "right", lineHeight: 1.75 }}>
                 المستحيل العقلي
               </div>
               <div style={{ height: 1.5, backgroundColor: MUKJIZAT_COLORS.paperBorder }} />
-              <div style={{ fontFamily, fontSize: 22, fontWeight: 700, color: MUKJIZAT_COLORS.ink }}>
+              <div style={{ fontFamily, fontSize: 27, fontWeight: 700, color: MUKJIZAT_COLORS.ink, lineHeight: 1.25 }}>
                 Mengandung kontradiksi logika
               </div>
-              <div style={{ fontFamily, fontSize: 20, color: MUKJIZAT_COLORS.inkMuted, lineHeight: 1.45 }}>
+              <div style={{ fontFamily, fontSize: 25, color: MUKJIZAT_COLORS.inkMuted, lineHeight: 1.45 }}>
                 Contoh: <strong style={{ color: MUKJIZAT_COLORS.ink }}>1 benda</strong> berada di <strong style={{ color: MUKJIZAT_COLORS.ink }}>2 tempat</strong> pada waktu yang sama.
               </div>
             </div>
             <div
               style={{
-                marginTop: 8,
-                padding: "12px 14px",
-                borderRadius: 12,
+                marginTop: 10,
+                padding: "16px 18px",
+                borderRadius: 14,
                 backgroundColor: "rgba(74,93,110,0.14)",
                 fontFamily,
-                fontSize: 20,
+                fontSize: 24,
                 fontWeight: 700,
                 color: MUKJIZAT_COLORS.secondary,
                 textAlign: "center",
@@ -694,44 +694,44 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
             style={{
               ...cardBase,
               border: highlightRight
-                ? `3px solid ${MUKJIZAT_COLORS.accent}`
+                ? `3.5px solid ${MUKJIZAT_COLORS.accent}`
                 : `1.5px solid ${MUKJIZAT_COLORS.paperBorder}`,
-              borderTop: `6px solid ${MUKJIZAT_COLORS.accent}`,
-              padding: "26px 24px",
+              borderTop: `7px solid ${MUKJIZAT_COLORS.accent}`,
+              padding: "32px 28px",
               display: "flex",
               flexDirection: "column",
               justifyContent: "space-between",
-              gap: 14,
+              gap: 16,
               opacity: pRight,
               boxShadow: highlightRight
-                ? "0 20px 44px rgba(184, 93, 67, 0.22), 0 6px 16px rgba(30, 30, 30, 0.1)"
+                ? "0 22px 48px rgba(184, 93, 67, 0.24), 0 8px 18px rgba(30, 30, 30, 0.1)"
                 : "0 14px 36px rgba(30, 30, 30, 0.08)",
               transform: `translateY(${(1 - pRight) * 20}px) scale(${highlightRight ? 1.02 : 1})`,
             }}
           >
-            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-              <div style={{ fontFamily, fontSize: 19, fontWeight: 700, color: MUKJIZAT_COLORS.accent, letterSpacing: "0.08em" }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+              <div style={{ fontFamily, fontSize: 22, fontWeight: 700, color: MUKJIZAT_COLORS.accent, letterSpacing: "0.06em" }}>
                 2. MUSTAHIL KEBIASAAN
               </div>
-              <div style={{ fontFamily: arabicFont, fontSize: 36, fontWeight: 700, color: MUKJIZAT_COLORS.ink, direction: "rtl", unicodeBidi: "isolate", textAlign: "right", lineHeight: 1.7 }}>
+              <div style={{ fontFamily: arabicFont, fontSize: 44, fontWeight: 700, color: MUKJIZAT_COLORS.ink, direction: "rtl", unicodeBidi: "isolate", textAlign: "right", lineHeight: 1.75 }}>
                 المستحيل العادي
               </div>
               <div style={{ height: 1.5, backgroundColor: MUKJIZAT_COLORS.paperBorder }} />
-              <div style={{ fontFamily, fontSize: 22, fontWeight: 700, color: MUKJIZAT_COLORS.ink }}>
+              <div style={{ fontFamily, fontSize: 27, fontWeight: 700, color: MUKJIZAT_COLORS.ink, lineHeight: 1.25 }}>
                 Tanpa kontradiksi logika
               </div>
-              <div style={{ fontFamily, fontSize: 20, color: MUKJIZAT_COLORS.inkMuted, lineHeight: 1.45 }}>
+              <div style={{ fontFamily, fontSize: 25, color: MUKJIZAT_COLORS.inkMuted, lineHeight: 1.45 }}>
                 Contoh: <strong style={{ color: MUKJIZAT_COLORS.ink }}>air dari jari</strong> & <strong style={{ color: MUKJIZAT_COLORS.ink }}>makanan berlipat</strong>.
               </div>
             </div>
             <div
               style={{
-                marginTop: 8,
-                padding: "12px 14px",
-                borderRadius: 12,
+                marginTop: 10,
+                padding: "16px 18px",
+                borderRadius: 14,
                 backgroundColor: "rgba(184,93,67,0.16)",
                 fontFamily,
-                fontSize: 20,
+                fontSize: 24,
                 fontWeight: 700,
                 color: MUKJIZAT_COLORS.accent,
                 textAlign: "center",
@@ -755,30 +755,30 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          gap: 24,
+          gap: 28,
           width: "100%",
-          maxWidth: 880,
+          maxWidth: 980,
         }}
       >
         <div
           style={{
             ...cardBase,
             width: "100%",
-            padding: "28px 36px",
-            borderLeft: `6px solid ${MUKJIZAT_COLORS.secondary}`,
+            padding: "36px 42px",
+            borderLeft: `7px solid ${MUKJIZAT_COLORS.secondary}`,
             opacity: p1,
             transform: `translateX(${(1 - p1) * -22}px)`,
           }}
         >
-          <div style={{ fontFamily, fontSize: 20, fontWeight: 700, color: MUKJIZAT_COLORS.secondary }}>
+          <div style={{ fontFamily, fontSize: 24, fontWeight: 700, color: MUKJIZAT_COLORS.secondary }}>
             SEBAB–AKIBAT (SUNNATULLAH)
           </div>
-          <div style={{ fontFamily: serifFont, fontSize: 34, fontWeight: 700, color: MUKJIZAT_COLORS.ink, marginTop: 6 }}>
+          <div style={{ fontFamily: serifFont, fontSize: 42, fontWeight: 700, color: MUKJIZAT_COLORS.ink, marginTop: 8 }}>
             Kebiasaan yang Allah Tetapkan
           </div>
         </div>
 
-        <div style={{ fontFamily: serifFont, fontSize: 40, color: MUKJIZAT_COLORS.accent, opacity: p2 }}>
+        <div style={{ fontFamily: serifFont, fontSize: 50, color: MUKJIZAT_COLORS.accent, opacity: p2 }}>
           ↓
         </div>
 
@@ -786,17 +786,17 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
           style={{
             ...cardBase,
             width: "100%",
-            padding: "28px 36px",
-            borderLeft: `6px solid ${MUKJIZAT_COLORS.accent}`,
+            padding: "36px 42px",
+            borderLeft: `7px solid ${MUKJIZAT_COLORS.accent}`,
             backgroundColor: "#FFFDF8",
             opacity: p2,
             transform: `translateX(${(1 - p2) * 22}px)`,
           }}
         >
-          <div style={{ fontFamily, fontSize: 20, fontWeight: 700, color: MUKJIZAT_COLORS.accent }}>
+          <div style={{ fontFamily, fontSize: 24, fontWeight: 700, color: MUKJIZAT_COLORS.accent }}>
             BUKAN HUKUM YANG MENGIKAT TUHAN
           </div>
-          <div style={{ fontFamily: serifFont, fontSize: 34, fontWeight: 700, color: MUKJIZAT_COLORS.ink, marginTop: 6 }}>
+          <div style={{ fontFamily: serifFont, fontSize: 42, fontWeight: 700, color: MUKJIZAT_COLORS.ink, marginTop: 8 }}>
             Allah Berkuasa Menyelisihi Kebiasaan
           </div>
         </div>
@@ -816,10 +816,10 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
       <div
         style={{
           ...cardBase,
-          padding: "24px 36px",
+          padding: "30px 42px",
           width: "100%",
-          maxWidth: 880,
-          marginTop: 420,
+          maxWidth: 980,
+          marginTop: 460,
           opacity: p,
           transform: `translateY(${(1 - p) * 24}px)`,
         }}
@@ -829,38 +829,38 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            gap: 18,
+            gap: 20,
           }}
         >
           <div style={{ textAlign: "center", flex: 1 }}>
-            <div style={{ fontFamily: serifFont, fontSize: 34, fontWeight: 700, color: MUKJIZAT_COLORS.ink }}>
+            <div style={{ fontFamily: serifFont, fontSize: 42, fontWeight: 700, color: MUKJIZAT_COLORS.ink }}>
               Udara (Gas)
             </div>
-            <div style={{ fontFamily: arabicFont, fontSize: 28, color: MUKJIZAT_COLORS.secondary, direction: "rtl" }}>
+            <div style={{ fontFamily: arabicFont, fontSize: 36, color: MUKJIZAT_COLORS.secondary, direction: "rtl", lineHeight: 1.7 }}>
               الْهَوَاء
             </div>
           </div>
 
-          <svg width="170" height="40" viewBox="0 0 170 40">
+          <svg width="190" height="44" viewBox="0 0 190 44">
             <line
               x1="8"
-              y1="20"
-              x2={8 + 140 * arrowDraw}
-              y2="20"
+              y1="22"
+              x2={8 + 158 * arrowDraw}
+              y2="22"
               stroke={MUKJIZAT_COLORS.accent}
-              strokeWidth="4"
+              strokeWidth="4.5"
               strokeLinecap="round"
             />
             {arrowDraw > 0.85 && (
-              <polygon points="142,8 164,20 142,32" fill={MUKJIZAT_COLORS.accent} />
+              <polygon points="158,8 184,22 158,36" fill={MUKJIZAT_COLORS.accent} />
             )}
           </svg>
 
           <div style={{ textAlign: "center", flex: 1 }}>
-            <div style={{ fontFamily: serifFont, fontSize: 34, fontWeight: 700, color: MUKJIZAT_COLORS.secondary }}>
+            <div style={{ fontFamily: serifFont, fontSize: 42, fontWeight: 700, color: MUKJIZAT_COLORS.secondary }}>
               Air (Cair)
             </div>
-            <div style={{ fontFamily: arabicFont, fontSize: 28, color: MUKJIZAT_COLORS.accent, direction: "rtl" }}>
+            <div style={{ fontFamily: arabicFont, fontSize: 36, color: MUKJIZAT_COLORS.accent, direction: "rtl", lineHeight: 1.7 }}>
               الْمَاءُ
             </div>
           </div>
@@ -879,25 +879,25 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          gap: 24,
+          gap: 26,
           width: "100%",
-          maxWidth: 880,
+          maxWidth: 980,
         }}
       >
         <div
           style={{
             ...cardBase,
             width: "100%",
-            padding: "28px 34px",
-            borderTop: `5px solid ${MUKJIZAT_COLORS.secondary}`,
+            padding: "36px 40px",
+            borderTop: `6px solid ${MUKJIZAT_COLORS.secondary}`,
             opacity: p1,
             transform: `translateY(${(1 - p1) * 18}px)`,
           }}
         >
-          <div style={{ fontFamily, fontSize: 20, fontWeight: 700, color: MUKJIZAT_COLORS.secondary }}>
+          <div style={{ fontFamily, fontSize: 24, fontWeight: 700, color: MUKJIZAT_COLORS.secondary }}>
             MANUSIA (ILMU TERBATAS)
           </div>
-          <div style={{ fontFamily: serifFont, fontSize: 33, fontWeight: 700, color: MUKJIZAT_COLORS.ink, marginTop: 8 }}>
+          <div style={{ fontFamily: serifFont, fontSize: 40, fontWeight: 700, color: MUKJIZAT_COLORS.ink, marginTop: 10 }}>
             Ahli Kimia Mampu Mencairkan Udara
           </div>
         </div>
@@ -905,7 +905,7 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
         <div
           style={{
             fontFamily,
-            fontSize: 24,
+            fontSize: 28,
             fontWeight: 700,
             color: MUKJIZAT_COLORS.accent,
             letterSpacing: "0.08em",
@@ -919,21 +919,21 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
           style={{
             ...cardBase,
             width: "100%",
-            padding: "32px 34px",
-            borderTop: `6px solid ${MUKJIZAT_COLORS.accent}`,
+            padding: "38px 40px",
+            borderTop: `7px solid ${MUKJIZAT_COLORS.accent}`,
             backgroundColor: "#FFFDF8",
             textAlign: "center",
             opacity: p2,
             transform: `scale(${0.92 + 0.08 * p2})`,
           }}
         >
-          <div style={{ fontFamily, fontSize: 20, fontWeight: 700, color: MUKJIZAT_COLORS.accent }}>
+          <div style={{ fontFamily, fontSize: 24, fontWeight: 700, color: MUKJIZAT_COLORS.accent }}>
             QUDRAH MUTLAK
           </div>
-          <div style={{ fontFamily: serifFont, fontSize: 36, fontWeight: 700, color: MUKJIZAT_COLORS.ink, marginTop: 8 }}>
+          <div style={{ fontFamily: serifFont, fontSize: 44, fontWeight: 700, color: MUKJIZAT_COLORS.ink, marginTop: 10 }}>
             Sang Pencipta Udara, Air & Ahli Kimia
           </div>
-          <div style={{ fontFamily: arabicFont, fontSize: 36, fontWeight: 700, color: MUKJIZAT_COLORS.secondary, direction: "rtl", unicodeBidi: "isolate", marginTop: 10 }}>
+          <div style={{ fontFamily: arabicFont, fontSize: 46, fontWeight: 700, color: MUKJIZAT_COLORS.secondary, direction: "rtl", unicodeBidi: "isolate", marginTop: 14, lineHeight: 1.8 }}>
             فَمَا بَالُكَ بِقُدْرَةِ خَالِقِ الْهَوَاءِ وَالْمَاءِ؟
           </div>
         </div>
@@ -951,22 +951,22 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          gap: 24,
+          gap: 28,
           width: "100%",
-          maxWidth: 880,
+          maxWidth: 980,
         }}
       >
         <div
           style={{
             ...cardBase,
             width: "100%",
-            padding: "26px 34px",
-            borderLeft: `6px solid ${MUKJIZAT_COLORS.secondary}`,
+            padding: "32px 40px",
+            borderLeft: `7px solid ${MUKJIZAT_COLORS.secondary}`,
             opacity: p1,
             transform: `translateY(${(1 - p1) * 18}px)`,
           }}
         >
-          <div style={{ fontFamily, fontSize: 26, fontWeight: 700, color: MUKJIZAT_COLORS.ink }}>
+          <div style={{ fontFamily, fontSize: 32, fontWeight: 700, color: MUKJIZAT_COLORS.ink }}>
             1. Membantah tuduhan <span style={{ color: MUKJIZAT_COLORS.accent }}>sulap massal</span>
           </div>
         </div>
@@ -974,29 +974,29 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
           style={{
             ...cardBase,
             width: "100%",
-            padding: "26px 34px",
-            borderLeft: `6px solid ${MUKJIZAT_COLORS.accent}`,
+            padding: "32px 40px",
+            borderLeft: `7px solid ${MUKJIZAT_COLORS.accent}`,
             opacity: p1,
             transform: `translateY(${(1 - p1) * 18}px)`,
           }}
         >
-          <div style={{ fontFamily, fontSize: 26, fontWeight: 700, color: MUKJIZAT_COLORS.ink }}>
+          <div style={{ fontFamily, fontSize: 32, fontWeight: 700, color: MUKJIZAT_COLORS.ink }}>
             2. Mengapa Nabi tetap pernah <span style={{ color: MUKJIZAT_COLORS.accent }}>merasakan lapar</span>?
           </div>
         </div>
 
         <div
           style={{
-            marginTop: 18,
-            padding: "18px 42px",
+            marginTop: 22,
+            padding: "22px 48px",
             borderRadius: 999,
             backgroundColor: MUKJIZAT_COLORS.accent,
             color: "#FFFDF8",
             fontFamily,
-            fontSize: 26,
+            fontSize: 30,
             fontWeight: 700,
             letterSpacing: "0.06em",
-            boxShadow: "0 12px 28px rgba(184, 93, 67, 0.34)",
+            boxShadow: "0 14px 32px rgba(184, 93, 67, 0.36)",
             opacity: p2,
             transform: `scale(${0.92 + 0.08 * p2})`,
           }}
