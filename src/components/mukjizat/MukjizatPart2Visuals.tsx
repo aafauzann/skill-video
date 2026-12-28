@@ -586,16 +586,35 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
           style={{
             ...cardBase,
             borderTop: `5px solid ${MUKJIZAT_COLORS.accent}`,
-            padding: "18px 46px",
+            padding: "22px 48px 18px",
             textAlign: "center",
             opacity: pRoot,
             transform: `scale(${0.92 + 0.08 * pRoot})`,
           }}
         >
-          <div style={{ fontFamily, fontSize: 20, fontWeight: 700, letterSpacing: "0.16em", color: MUKJIZAT_COLORS.accent }}>
+          <div
+            style={{
+              fontFamily,
+              fontSize: 20,
+              fontWeight: 700,
+              letterSpacing: "0.16em",
+              color: MUKJIZAT_COLORS.accent,
+              marginBottom: 14,
+            }}
+          >
             PEMBAGIAN MUSTAHIL
           </div>
-          <div style={{ fontFamily: arabicFont, fontSize: 44, fontWeight: 700, color: MUKJIZAT_COLORS.ink, direction: "rtl", unicodeBidi: "isolate", lineHeight: 1.4 }}>
+          <div
+            style={{
+              fontFamily: arabicFont,
+              fontSize: 44,
+              fontWeight: 700,
+              color: MUKJIZAT_COLORS.ink,
+              direction: "rtl",
+              unicodeBidi: "isolate",
+              lineHeight: 1.85,
+            }}
+          >
             الْفَرْقُ بَيْنَ الْمُسْتَحِيلَيْنِ
           </div>
         </div>
@@ -609,38 +628,54 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
         </svg>
 
         {/* Dua Kolom Tasyjir */}
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24, width: "100%" }}>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1fr 1fr",
+            gap: 24,
+            width: "100%",
+            alignItems: "stretch",
+          }}
+        >
           {/* Kiri: Muhal Aqli */}
           <div
             style={{
               ...cardBase,
+              border: highlightLeft
+                ? `3px solid ${MUKJIZAT_COLORS.secondary}`
+                : `1.5px solid ${MUKJIZAT_COLORS.paperBorder}`,
               borderTop: `6px solid ${MUKJIZAT_COLORS.secondary}`,
               padding: "26px 24px",
               display: "flex",
               flexDirection: "column",
+              justifyContent: "space-between",
               gap: 14,
               opacity: pLeft,
-              transform: `translateY(${(1 - pLeft) * 20}px) scale(${highlightLeft ? 1.03 : 1})`,
-              outline: highlightLeft ? `3px solid ${MUKJIZAT_COLORS.secondary}` : "none",
+              boxShadow: highlightLeft
+                ? "0 20px 44px rgba(74, 93, 110, 0.22), 0 6px 16px rgba(30, 30, 30, 0.1)"
+                : "0 14px 36px rgba(30, 30, 30, 0.08)",
+              transform: `translateY(${(1 - pLeft) * 20}px) scale(${highlightLeft ? 1.02 : 1})`,
             }}
           >
-            <div style={{ fontFamily, fontSize: 19, fontWeight: 700, color: MUKJIZAT_COLORS.secondary, letterSpacing: "0.08em" }}>
-              1. MUSTAHIL SECARA AKAL
-            </div>
-            <div style={{ fontFamily: arabicFont, fontSize: 36, fontWeight: 700, color: MUKJIZAT_COLORS.ink, direction: "rtl", unicodeBidi: "isolate", textAlign: "right" }}>
-              المستحيل العقلي
-            </div>
-            <div style={{ height: 1.5, backgroundColor: MUKJIZAT_COLORS.paperBorder }} />
-            <div style={{ fontFamily, fontSize: 22, fontWeight: 700, color: MUKJIZAT_COLORS.ink }}>
-              Mengandung kontradiksi logika
-            </div>
-            <div style={{ fontFamily, fontSize: 20, color: MUKJIZAT_COLORS.inkMuted, lineHeight: 1.4 }}>
-              Contoh: <strong style={{ color: MUKJIZAT_COLORS.ink }}>1 benda</strong> berada di <strong style={{ color: MUKJIZAT_COLORS.ink }}>2 tempat</strong> pada waktu yang sama.
+            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              <div style={{ fontFamily, fontSize: 19, fontWeight: 700, color: MUKJIZAT_COLORS.secondary, letterSpacing: "0.08em" }}>
+                1. MUSTAHIL SECARA AKAL
+              </div>
+              <div style={{ fontFamily: arabicFont, fontSize: 36, fontWeight: 700, color: MUKJIZAT_COLORS.ink, direction: "rtl", unicodeBidi: "isolate", textAlign: "right", lineHeight: 1.7 }}>
+                المستحيل العقلي
+              </div>
+              <div style={{ height: 1.5, backgroundColor: MUKJIZAT_COLORS.paperBorder }} />
+              <div style={{ fontFamily, fontSize: 22, fontWeight: 700, color: MUKJIZAT_COLORS.ink }}>
+                Mengandung kontradiksi logika
+              </div>
+              <div style={{ fontFamily, fontSize: 20, color: MUKJIZAT_COLORS.inkMuted, lineHeight: 1.45 }}>
+                Contoh: <strong style={{ color: MUKJIZAT_COLORS.ink }}>1 benda</strong> berada di <strong style={{ color: MUKJIZAT_COLORS.ink }}>2 tempat</strong> pada waktu yang sama.
+              </div>
             </div>
             <div
               style={{
-                marginTop: 6,
-                padding: "10px 14px",
+                marginTop: 8,
+                padding: "12px 14px",
                 borderRadius: 12,
                 backgroundColor: "rgba(74,93,110,0.14)",
                 fontFamily,
@@ -658,33 +693,41 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
           <div
             style={{
               ...cardBase,
+              border: highlightRight
+                ? `3px solid ${MUKJIZAT_COLORS.accent}`
+                : `1.5px solid ${MUKJIZAT_COLORS.paperBorder}`,
               borderTop: `6px solid ${MUKJIZAT_COLORS.accent}`,
               padding: "26px 24px",
               display: "flex",
               flexDirection: "column",
+              justifyContent: "space-between",
               gap: 14,
               opacity: pRight,
-              transform: `translateY(${(1 - pRight) * 20}px) scale(${highlightRight ? 1.03 : 1})`,
-              outline: highlightRight ? `3px solid ${MUKJIZAT_COLORS.accent}` : "none",
+              boxShadow: highlightRight
+                ? "0 20px 44px rgba(184, 93, 67, 0.22), 0 6px 16px rgba(30, 30, 30, 0.1)"
+                : "0 14px 36px rgba(30, 30, 30, 0.08)",
+              transform: `translateY(${(1 - pRight) * 20}px) scale(${highlightRight ? 1.02 : 1})`,
             }}
           >
-            <div style={{ fontFamily, fontSize: 19, fontWeight: 700, color: MUKJIZAT_COLORS.accent, letterSpacing: "0.08em" }}>
-              2. MUSTAHIL KEBIASAAN
-            </div>
-            <div style={{ fontFamily: arabicFont, fontSize: 36, fontWeight: 700, color: MUKJIZAT_COLORS.ink, direction: "rtl", unicodeBidi: "isolate", textAlign: "right" }}>
-              المستحيل العادي
-            </div>
-            <div style={{ height: 1.5, backgroundColor: MUKJIZAT_COLORS.paperBorder }} />
-            <div style={{ fontFamily, fontSize: 22, fontWeight: 700, color: MUKJIZAT_COLORS.ink }}>
-              Tanpa kontradiksi logika
-            </div>
-            <div style={{ fontFamily, fontSize: 20, color: MUKJIZAT_COLORS.inkMuted, lineHeight: 1.4 }}>
-              Contoh: <strong style={{ color: MUKJIZAT_COLORS.ink }}>air dari jari</strong> & <strong style={{ color: MUKJIZAT_COLORS.ink }}>makanan berlipat</strong>.
+            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              <div style={{ fontFamily, fontSize: 19, fontWeight: 700, color: MUKJIZAT_COLORS.accent, letterSpacing: "0.08em" }}>
+                2. MUSTAHIL KEBIASAAN
+              </div>
+              <div style={{ fontFamily: arabicFont, fontSize: 36, fontWeight: 700, color: MUKJIZAT_COLORS.ink, direction: "rtl", unicodeBidi: "isolate", textAlign: "right", lineHeight: 1.7 }}>
+                المستحيل العادي
+              </div>
+              <div style={{ height: 1.5, backgroundColor: MUKJIZAT_COLORS.paperBorder }} />
+              <div style={{ fontFamily, fontSize: 22, fontWeight: 700, color: MUKJIZAT_COLORS.ink }}>
+                Tanpa kontradiksi logika
+              </div>
+              <div style={{ fontFamily, fontSize: 20, color: MUKJIZAT_COLORS.inkMuted, lineHeight: 1.45 }}>
+                Contoh: <strong style={{ color: MUKJIZAT_COLORS.ink }}>air dari jari</strong> & <strong style={{ color: MUKJIZAT_COLORS.ink }}>makanan berlipat</strong>.
+              </div>
             </div>
             <div
               style={{
-                marginTop: 6,
-                padding: "10px 14px",
+                marginTop: 8,
+                padding: "12px 14px",
                 borderRadius: 12,
                 backgroundColor: "rgba(184,93,67,0.16)",
                 fontFamily,

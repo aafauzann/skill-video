@@ -414,7 +414,7 @@ export const MUKJIZAT2_SCENES: Mukjizat2SceneConfig[] = [
     title: "Tambahan Makanan Sejenis",
     visual: "none",
     bgImage: "images/mukjizat-part2/lineart-ganda-roti.jpg",
-    bgOpacity: 0.72,
+    bgOpacity: 0.22,
     startSec: 129.4,
     endSec: 141.6,
     kitabScan: {
