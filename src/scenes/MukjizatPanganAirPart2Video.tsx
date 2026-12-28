@@ -6,15 +6,14 @@ import {
   Audio,
   Easing,
   Img,
-  Sequence,
   interpolate,
   staticFile,
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
 import { validateCaptions } from "../components/subtitleTiming";
-import { LetterSubtitle } from "../components/LetterSubtitle";
-import { part2Letters } from "./mukjizatPart2Letters";
+import { loadFont as loadJakarta } from "@remotion/google-fonts/PlusJakartaSans";
+import { hybridCaptions, showingOverview } from "./mukjizatPart2Timing";
 import { WatermarkOverlay } from "../components/WatermarkOverlay";
 import { MukjizatPart2Visual } from "../components/mukjizat/MukjizatPart2Visuals";
 import {
@@ -29,8 +28,35 @@ import {
 
 export { MUKJIZAT2_FPS, MUKJIZAT2_TOTAL_FRAMES };
 
-const captions = MUKJIZAT2_SCENES.flatMap((scene) => scene.subtitles);
-validateCaptions(captions, MUKJIZAT2_TOTAL_FRAMES / MUKJIZAT2_FPS);
+validateCaptions(hybridCaptions, MUKJIZAT2_TOTAL_FRAMES / MUKJIZAT2_FPS);
+
+const { fontFamily: jakarta } = loadJakarta("normal", {
+  weights: ["700"],
+  subsets: ["latin"],
+});
+
+const HybridSubtitle: React.FC<{ time: number }> = ({time}) => {
+  const cue = hybridCaptions.find(c => time >= c.startSec && time < c.endSec);
+  if (!cue) return null;
+  const lines = cue.segments[0].text.split("\n");
+  const firstLineWords = lines[0].split(" ").length;
+  return (
+    <div style={{
+      position: "absolute", top: 1630, left: 0, right: 0,
+      transform: "translateY(-50%)", whiteSpace: "pre", textAlign: "center",
+      fontFamily: jakarta, fontWeight: 700, fontSize: 52, lineHeight: 1.34,
+    }}>
+      {cue.words.map((word, i) => (
+        <span key={i} style={{
+          visibility: time < word.startSec ? "hidden" : "visible",
+          color: time < word.endSec ? "#A3482C" : "#211E1B",
+        }}>
+          {i === 0 ? "" : i === firstLineWords ? "\n" : " "}{word.text}
+        </span>
+      ))}
+    </div>
+  );
+};
 
 const { fontFamily: AMIRI_FONT } = loadAmiri("normal", {
   weights: ["400", "700"],
@@ -90,10 +116,12 @@ function getRtlSweepRect(
 const Mukjizat2SceneView: React.FC<{ scene: Mukjizat2SceneConfig }> = ({
   scene,
 }) => {
-  const localFrame = useCurrentFrame();
+  const frame = useCurrentFrame();
+  const overview = scene.visual === "tasyjir-syubhat";
+  const localFrame = overview ? Math.min(frame, scene.durationInFrames - 1) : frame - scene.startFrame;
   const { fps } = useVideoConfig();
   const localTimeSec = localFrame / fps;
-  const absTimeSec = (scene.startFrame + localFrame) / fps;
+  const absTimeSec = frame / fps;
   const dur = Math.max(1, scene.durationInFrames);
 
   const fadeIn = interpolate(
@@ -116,7 +144,7 @@ const Mukjizat2SceneView: React.FC<{ scene: Mukjizat2SceneConfig }> = ({
       easing: Easing.inOut(Easing.ease),
     }
   );
-  const sceneOpacity = Math.min(fadeIn, fadeOut);
+  const sceneOpacity = overview ? fadeIn : Math.min(fadeIn, fadeOut);
 
   const progress = interpolate(localFrame, [0, dur], [0, 1], {
     extrapolateLeft: "clamp",
@@ -472,11 +500,15 @@ const Mukjizat2SceneView: React.FC<{ scene: Mukjizat2SceneConfig }> = ({
  * Komposisi video edukasi vertikal:
  * "Mukjizat Nabi Muhammad: 4 Syubhat Materialis & Jawaban Syaikh Husain al-Jisr — Bagian 2"
  * (1080×1920, 30 fps, ~149,30 detik) — tanpa awalan "Bagian dua", V2 Profil Besar 968px,
- * animasi kitab tengah -> kiri atas, stabilo RTL, dan subtitle per huruf.
+ * animasi kitab tengah -> kiri atas, stabilo RTL, dan subtitle Hybrid F4.
  */
 export const MukjizatPanganAirPart2Video: React.FC = () => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
+  const time = frame / MUKJIZAT2_FPS;
+  const scene = showingOverview(time)
+    ? MUKJIZAT2_SCENES[0]
+    : MUKJIZAT2_SCENES.find(s => frame >= s.startFrame && frame < s.startFrame + s.durationInFrames);
   const totalProgress = Math.min(
     1,
     Math.max(0, frame / Math.max(1, durationInFrames))
@@ -486,23 +518,8 @@ export const MukjizatPanganAirPart2Video: React.FC = () => {
     <AbsoluteFill style={{ backgroundColor: MUKJIZAT_COLORS.paper }}>
       <Audio src={staticFile(MUKJIZAT2_AUDIO_FILE)} />
 
-      {MUKJIZAT2_SCENES.map((scene) => (
-        <Sequence
-          key={scene.id}
-          name={`${scene.sceneNumber}. ${scene.label}`}
-          from={scene.startFrame}
-          durationInFrames={scene.durationInFrames}
-        >
-          <Mukjizat2SceneView scene={scene} />
-        </Sequence>
-      ))}
-
-      {/* Waktu absolut audio, bebas dari fade dan frame lokal Sequence. */}
-      <LetterSubtitle
-        captions={captions}
-        cues={part2Letters}
-        currentTimeSec={frame / MUKJIZAT2_FPS}
-      />
+      {scene && <Mukjizat2SceneView scene={scene} />}
+      <HybridSubtitle time={time} />
 
       {/* Garis progres tipis terracotta di tepi atas */}
       <div
