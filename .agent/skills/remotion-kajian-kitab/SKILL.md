@@ -73,7 +73,7 @@ Untuk keterbacaan optimal di layar HP vertikal (`1080×1920`), gunakan profil be
 - **Font Arab**: `@remotion/google-fonts/Amiri` (`400`, `700`), wajib `direction: "rtl"`, `unicodeBidi: "isolate"`, `lineHeight: 1.85`.
 - **Font Indonesia**: `@remotion/google-fonts/Inter` + serif editorial (`Georgia, "Times New Roman", serif`).
 - **Palet kertas krem editorial**: latar `#F5EFE6`, tinta `#1E1E1E`, aksen terracotta `#B85D43`, sekunder slate blue `#4A5D6E`.
-- **Subtitle**: Gunakan `<LetterSubtitle />` dengan Poppins Bold 700 untuk narasi Indonesia. Pertahankan font judul dan kitab.
+- **Subtitle**: Gunakan Hybrid F4 dengan Plus Jakarta Sans Bold 700 untuk narasi Indonesia. Kata aktif terakota #A3482C, kata terdahulu hitam #211E1B, kata berikutnya tetap mengambil ruang tetapi belum terlihat. Pertahankan font judul dan kitab.
 - **Progress bar**: Garis tipis `height: 8` warna `#B85D43` di tepi atas.
 - **Watermark wajib**: `<WatermarkOverlay tone="light-bg" opacity={0.35} />` di layer paling atas `<AbsoluteFill>`.
 
@@ -81,21 +81,16 @@ Untuk keterbacaan optimal di layar HP vertikal (`1080×1920`), gunakan profil be
 
 1. Kunci audio final setelah semua potongan, perubahan tempo dan jeda. Transkripsikan ulang file yang benar-benar diputar. Jika audio berubah, ukur ulang. Durasi total tidak menentukan letak kata.
 2. Dengarkan per frasa dan gunakan waktu mulai serta akhir ucapan dalam detik absolut. Pertahankan kata yang terucap, termasuk pengulangan dan angka. Pisahkan ringkasan visual dari subtitle. Sisakan jeda hening tanpa teks. Periksa nama Arab dengan sumber dan catat perbedaan rujukan tanpa mengubah ucapan.
-3. Letakkan satu LetterSubtitle di luar Sequence visual, dengan currentTimeSec={frame / fps} dari komposisi induk. Masukkan offset audio jika ada. Hindari fade adegan pada teks. Panggil validateCaptions(cues, durasiAudioFinal) dari src/components/subtitleTiming.ts sebelum render.
-   Untuk setiap frasa buat satu objek {text, times} seperti src/scenes/mukjizatPart2Letters.ts. Sisipkan pemisah baris eksplisit (maksimal dua baris, lebar 915 px pada font 49 px). Sediakan satu waktu absolut per huruf atau angka, tanpa spasi, titik, koma dan tanda tanya. Hitung tanda hubung sebagai satu karakter. Mulai pada awal frasa, ikuti waktu kata terukur bila tersedia. Jika hanya ada batas frasa, gunakan energi audio final per 10 ms yang dihaluskan selama 90 ms untuk mengatur kecepatan ketik dan perlambat saat hening. Ini animasi visual, bukan pengukuran waktu fonem. Sisakan hingga 0,36 detik atau 19% durasi untuk membaca frasa lengkap. Pertahankan ruang teks yang belum tampil agar posisi tidak bergeser. Periksa setiap frame saat berganti frasa dan sesuaikan jika terlalu cepat. Jangan pakai ulang times setelah audio atau teks berubah.
-
-   Contoh pemakaian di komposisi vertikal 1080 × 1920
-
-   `<LetterSubtitle captions={captions} cues={part2Letters} currentTimeSec={frame / fps} />`
-
-4. Hanya jika diminta mode sorotan kata, gunakan komponen Subtitle dan aktifkan wordByWord hanya bila tersedia waktu per kata dari penyelarasan transkrip ke audio final yang sudah diperiksa. Contoh satu cue:
-
-```json
-{"startSec":1,"endSec":2,"segments":[{"text":"Air mengalir."}],"words":[{"text":"Air","startSec":1,"endSec":1.3},{"text":"mengalir.","startSec":1.45,"endSec":2}]}
-```
-
-   Gabungkan tanda baca ke kata. Jika waktu kata tidak lengkap atau berbeda dari teks, hapus words pada cue itu dan gunakan animasi per huruf berdasarkan waktu frasa. Jangan membagi waktu berdasarkan panjang kata. Jika waktu frasa belum tersedia, ukur manual sebelum render.
+3. Tampilkan HybridSubtitle dari komposisi induk dengan waktu absolut frame / fps, terpisah dari transisi adegan. Contoh ada di src/scenes/MukjizatPanganAirPart2Video.tsx. Pertahankan posisi tengah bawah dan maksimal dua baris. Ukur mulai setiap kata pada audio final. Majukan waktu tampil 0,10 detik sekali saja, batasi awal pada nol dan akhiri setiap frasa paling lambat saat frasa berikutnya muncul. Waktu di mukjizatPart2Timing.ts sudah mencakup penyesuaian ini.
+4. Gunakan validateCaptions untuk memeriksa teks, urutan, durasi, dan batas waktu. Jika waktu belum tersedia, dengarkan audio dan tandai kata secara manual. Jangan menebak waktu dari panjang kata. Jangan memakai waktu Part 2 untuk narasi lain. Pertahankan LetterSubtitle sebagai opsi bila pengguna meminta efek per huruf.
 5. Jalankan `node scripts/test-subtitle-sync.mjs` (Node 22.13+). Dengarkan MP4 sambil membaca teks pada kecepatan normal, terutama sesudah jeda, di setiap pergantian adegan dan menjelang akhir. Koreksi setiap frasa yang mendahului atau tertinggal lebih dari 0,15 detik. Tes struktur tidak dapat menilai kecocokan ucapan.
+
+## Tasyjir mengikuti narator
+
+- Pertahankan desain asli, termasuk susunan kotak, teks, posisi, ukuran, warna, garis dan ilustrasi. Pertahankan ruang kotak yang belum muncul agar tata letak stabil.
+- Catat waktu kata pemicu dari narasi final. Munculkan kotak dan ruas garisnya bersama pemicu. Pertahankan cabang terdahulu. Munculkan contoh dan kesimpulan saat disebut. Hindari jeda tetap berdasarkan urutan kotak.
+- Bila pengantar selesai sebelum rincian disebut, tampilkan kembali bagan yang sama saat narator menyebut tiap poin, lalu lanjutkan ilustrasi rincian. Part 2 memakai susunan 2 × 2 dengan satu, dua, tiga dan empat kotak pada masing-masing penyebutan.
+- Periksa frame sebelum dan sesudah setiap pemicu. Cocokkan lagi dengan audio serta pastikan bagian kitab dan subtitle tidak tertutup.
 
 ## 6. Alur Audio, Validasi & Render
 1. Dengarkan/transkripsi audio asli (jangan hapus atau ubah file audio asli; salin ke nama bersih bila perlu).

@@ -1,3 +1,4 @@
+import { overviewWindows, revealAt } from "../../scenes/mukjizatPart2Timing";
 import React from "react";
 import { Easing, Img, interpolate, spring, staticFile, useVideoConfig } from "remotion";
 import { Mukjizat2VisualType } from "../../data/mukjizat-pangan-air-part2";
@@ -41,6 +42,8 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
     });
 
   // 1. Tasyjir 4 Syubhat Materialis
+  const show = (start: number) => revealAt(absTimeSec, start);
+
   if (visual === "tasyjir-syubhat") {
     const items = [
       { no: "01", label: "Kekekalan Materi", sub: "Tak bisa dari tiada" },
@@ -49,6 +52,7 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
       { no: "04", label: "Nabi Tetap Lapar", sub: "Mengapa tidak dipakai?" },
     ];
     const rootP = enter(4);
+    const [left, right] = overviewWindows.map(([start]) => show(start));
 
     return (
       <div
@@ -106,17 +110,18 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
             y2="38"
             stroke={MUKJIZAT_COLORS.accent}
             strokeWidth="3.5"
-            opacity={rootP}
+            opacity={left}
           />
           <line
             x1="220"
             y1="38"
-            x2="660"
+            x2="440"
             y2="38"
             stroke={MUKJIZAT_COLORS.accent}
             strokeWidth="3.5"
-            opacity={rootP}
+            opacity={left}
           />
+          <line x1="440" y1="38" x2="660" y2="38" stroke={MUKJIZAT_COLORS.accent} strokeWidth="3.5" opacity={right} />
           <line
             x1="220"
             y1="38"
@@ -124,7 +129,7 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
             y2="80"
             stroke={MUKJIZAT_COLORS.accent}
             strokeWidth="3.5"
-            opacity={enter(14)}
+            opacity={left}
           />
           <line
             x1="660"
@@ -133,7 +138,7 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
             y2="80"
             stroke={MUKJIZAT_COLORS.accent}
             strokeWidth="3.5"
-            opacity={enter(18)}
+            opacity={right}
           />
         </svg>
 
@@ -147,7 +152,7 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
           }}
         >
           {items.map((it, idx) => {
-            const p = enter(14 + idx * 8);
+            const p = show(overviewWindows[idx][0]);
             const isOdd = idx % 2 === 0;
             return (
               <div
@@ -220,8 +225,8 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
 
   // 2. Syubhat 1: Kekekalan Materi
   if (visual === "syubhat-1") {
-    const p1 = enter(6);
-    const p2 = enter(24);
+    const p1 = show(14.75);
+    const p2 = show(18.92);
     return (
       <div
         style={{
@@ -271,7 +276,7 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
               → 1.000 Orang Kenyang
             </div>
           </div>
-          <div style={{ ...cardBase, padding: "24px 26px", textAlign: "center" }}>
+          <div style={{ ...cardBase, opacity: show(22.27), padding: "24px 26px", textAlign: "center" }}>
             <div style={{ fontFamily: serifFont, fontSize: 44, fontWeight: 700, color: MUKJIZAT_COLORS.secondary }}>
               Sela Jari
             </div>
@@ -565,10 +570,10 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
   // 7. Tasyjir UTAMA: Muhal 'Aqli vs Muhal 'Adi
   if (visual === "tasyjir-muhal") {
     const pRoot = enter(4);
-    const pLeft = enter(18);
-    const pRight = enter(42);
-    const highlightLeft = absTimeSec >= 63.0 && absTimeSec < 71.5;
-    const highlightRight = absTimeSec >= 71.5;
+    const pLeft = show(57.17);
+    const pRight = show(59.15);
+    const highlightLeft = absTimeSec >= 62.14 && absTimeSec < 69.92;
+    const highlightRight = absTimeSec >= 69.92;
 
     return (
       <div
@@ -621,8 +626,9 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
 
         {/* Konektor cabang */}
         <svg width="860" height="80" viewBox="0 0 860 80">
-          <line x1="430" y1="0" x2="430" y2="38" stroke={MUKJIZAT_COLORS.ink} strokeWidth="3.5" opacity={pRoot} />
-          <line x1="210" y1="38" x2="650" y2="38" stroke={MUKJIZAT_COLORS.ink} strokeWidth="3.5" opacity={pRoot} />
+          <line x1="430" y1="0" x2="430" y2="38" stroke={MUKJIZAT_COLORS.ink} strokeWidth="3.5" opacity={pLeft} />
+          <line x1="210" y1="38" x2="430" y2="38" stroke={MUKJIZAT_COLORS.ink} strokeWidth="3.5" opacity={pLeft} />
+          <line x1="430" y1="38" x2="650" y2="38" stroke={MUKJIZAT_COLORS.ink} strokeWidth="3.5" opacity={pRight} />
           <line x1="210" y1="38" x2="210" y2="80" stroke={MUKJIZAT_COLORS.secondary} strokeWidth="4" opacity={pLeft} />
           <line x1="650" y1="38" x2="650" y2="80" stroke={MUKJIZAT_COLORS.accent} strokeWidth="4" opacity={pRight} />
         </svg>
@@ -665,15 +671,16 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
                 المستحيل العقلي
               </div>
               <div style={{ height: 1.5, backgroundColor: MUKJIZAT_COLORS.paperBorder }} />
-              <div style={{ fontFamily, fontSize: 27, fontWeight: 700, color: MUKJIZAT_COLORS.ink, lineHeight: 1.25 }}>
+              <div style={{ opacity: show(64.52), fontFamily, fontSize: 27, fontWeight: 700, color: MUKJIZAT_COLORS.ink, lineHeight: 1.25 }}>
                 Mengandung kontradiksi logika
               </div>
-              <div style={{ fontFamily, fontSize: 25, color: MUKJIZAT_COLORS.inkMuted, lineHeight: 1.45 }}>
+              <div style={{ opacity: show(65.55), fontFamily, fontSize: 25, color: MUKJIZAT_COLORS.inkMuted, lineHeight: 1.45 }}>
                 Contoh: <strong style={{ color: MUKJIZAT_COLORS.ink }}>1 benda</strong> berada di <strong style={{ color: MUKJIZAT_COLORS.ink }}>2 tempat</strong> pada waktu yang sama.
               </div>
             </div>
             <div
               style={{
+                opacity: show(65.55),
                 marginTop: 10,
                 padding: "16px 18px",
                 borderRadius: 14,
@@ -717,15 +724,16 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
                 المستحيل العادي
               </div>
               <div style={{ height: 1.5, backgroundColor: MUKJIZAT_COLORS.paperBorder }} />
-              <div style={{ fontFamily, fontSize: 27, fontWeight: 700, color: MUKJIZAT_COLORS.ink, lineHeight: 1.25 }}>
+              <div style={{ opacity: show(69.92), fontFamily, fontSize: 27, fontWeight: 700, color: MUKJIZAT_COLORS.ink, lineHeight: 1.25 }}>
                 Tanpa kontradiksi logika
               </div>
-              <div style={{ fontFamily, fontSize: 25, color: MUKJIZAT_COLORS.inkMuted, lineHeight: 1.45 }}>
+              <div style={{ opacity: show(69.92), fontFamily, fontSize: 25, color: MUKJIZAT_COLORS.inkMuted, lineHeight: 1.45 }}>
                 Contoh: <strong style={{ color: MUKJIZAT_COLORS.ink }}>air dari jari</strong> & <strong style={{ color: MUKJIZAT_COLORS.ink }}>makanan berlipat</strong>.
               </div>
             </div>
             <div
               style={{
+                opacity: show(69.92),
                 marginTop: 10,
                 padding: "16px 18px",
                 borderRadius: 14,
@@ -747,8 +755,8 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
 
   // 8. Bagan Kausalitas Ahlussunnah
   if (visual === "bagan-kausalitas") {
-    const p1 = enter(4);
-    const p2 = enter(20);
+    const p1 = show(81.88);
+    const p2 = show(85.16);
     return (
       <div
         style={{
@@ -806,8 +814,8 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
 
   // 9. Bagan Sains Kimia: Udara -> Air
   if (visual === "bagan-kimia") {
-    const p = enter(10);
-    const arrowDraw = interpolate(localFrame, [16, 44], [0, 1], {
+    const p = show(106.29);
+    const arrowDraw = interpolate(absTimeSec, [106.29, 107.79], [0, 1], {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
       easing: Easing.out(Easing.cubic),
@@ -871,8 +879,8 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
 
   // 10. Bagan Perbandingan Logika: Ahli Kimia vs Sang Pencipta
   if (visual === "bagan-logika") {
-    const p1 = enter(6);
-    const p2 = enter(26);
+    const p1 = show(115.17);
+    const p2 = show(122.38);
     return (
       <div
         style={{
@@ -943,8 +951,8 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
 
   // 11. Teaser Bagian 3
   if (visual === "teaser-part3") {
-    const p1 = enter(4);
-    const p2 = enter(20);
+    const p1 = show(140.24);
+    const p2 = show(146.52);
     return (
       <div
         style={{
@@ -976,7 +984,7 @@ export const MukjizatPart2Visual: React.FC<Props> = ({
             width: "100%",
             padding: "32px 40px",
             borderLeft: `7px solid ${MUKJIZAT_COLORS.accent}`,
-            opacity: p1,
+            opacity: show(142.95),
             transform: `translateY(${(1 - p1) * 18}px)`,
           }}
         >

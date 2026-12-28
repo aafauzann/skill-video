@@ -63,3 +63,35 @@ for (const [i, {text, times}] of part2Letters.entries()) {
   }
 }
 console.log("OK", part2Letters.length, "frasa per huruf");
+
+const {hybridCaptions, overviewWindows, showingOverview, revealAt} =
+  await load("../src/scenes/mukjizatPart2Timing.ts");
+validateCaptions(hybridCaptions, duration);
+assert.equal(hybridCaptions.length, cues.length);
+assert.equal(hybridCaptions.flatMap(c => c.words).length, 292);
+for (const [i, c] of hybridCaptions.entries()) {
+  assert.equal(c.segments[0].text.replaceAll("\n", " "), cues[i].segments.map(s => s.text).join(""));
+  assert.equal(Math.round(100 * (cues[i].startSec - c.startSec)), 10);
+  assert.equal(c.words[0].startSec, c.startSec);
+  assert.equal(c.words.at(-1).endSec, c.endSec);
+}
+for (const [i, [start, end]] of overviewWindows.entries()) {
+  const word = hybridCaptions.find(c => c.startSec === start)?.words[0].text;
+  assert.equal(word, ["Pertama,", "Kedua,", "Ketiga,", "Keempat,"][i]);
+  assert.equal(showingOverview(start), true);
+  assert.equal(showingOverview(end), false);
+  assert.equal(revealAt(start - 0.001, start), 0);
+  assert.ok(revealAt(start, start) > 0);
+}
+for (let f = 0; f < Math.round(duration * 30); f++) {
+  const t = f / 30;
+  if (!showingOverview(t)) {
+    assert.equal(scenes.filter(s => s.startFrame <= f && f < s.startFrame + s.durationInFrames).length, 1);
+  }
+  const visible = hybridCaptions.filter(c => c.startSec <= t && t < c.endSec);
+  assert.ok(visible.length <= 1);
+  for (const c of visible) {
+    assert.equal(c.words.filter(w => w.startSec <= t && t < w.endSec).length, 1);
+  }
+}
+console.log("OK Hybrid F4, 292 kata, empat cabang, 4479 frame");
