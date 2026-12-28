@@ -77,6 +77,12 @@ import {
   RUKUN_WUDHU_TOTAL_FRAMES,
   RukunWudhuVideo,
 } from "./scenes/RukunWudhuVideo";
+import {
+  HUSHUN_AUDIO_FILE,
+  HUSHUN_FPS,
+  HUSHUN_TOTAL_FRAMES,
+} from "./hushunScenes";
+import { HushunHamidiyyahVideo } from "./scenes/HushunHamidiyyahVideo";
 
 const iltifatTiming = iltifatTimingJson as IltifatTiming;
 
@@ -91,6 +97,20 @@ const calculateAmmarPart1Metadata: CalculateMetadataFunction<
     fps: AMMAR_PART1_FPS,
     width: AMMAR_PART1_WIDTH,
     height: AMMAR_PART1_HEIGHT,
+  };
+};
+
+const calculateHushunMetadata: CalculateMetadataFunction<
+  Record<string, unknown>
+> = async () => {
+  const durationInSeconds = await getWavDurationInSeconds(
+    staticFile(HUSHUN_AUDIO_FILE)
+  );
+  return {
+    durationInFrames: Math.max(1, Math.ceil(durationInSeconds * HUSHUN_FPS)),
+    fps: HUSHUN_FPS,
+    width: 1080,
+    height: 1920,
   };
 };
 
@@ -271,6 +291,15 @@ export const RemotionRoot: React.FC = () => {
         fps={RUKUN_WUDHU_FPS}
         width={1080}
         height={1920}
+      />
+      <Composition
+        id="HushunHamidiyyah"
+        component={HushunHamidiyyahVideo}
+        durationInFrames={HUSHUN_TOTAL_FRAMES}
+        fps={HUSHUN_FPS}
+        width={1080}
+        height={1920}
+        calculateMetadata={calculateHushunMetadata}
       />
     </>
   );
