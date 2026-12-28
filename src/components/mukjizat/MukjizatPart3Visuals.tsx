@@ -1,5 +1,5 @@
 import React from "react";
-import { spring, useVideoConfig } from "remotion";
+import { Img, spring, staticFile, useVideoConfig } from "remotion";
 import { MUKJIZAT_COLORS } from "../../data/mukjizat-pangan-air-part1";
 import { Mukjizat3VisualType } from "../../data/mukjizat-pangan-air-part3";
 
@@ -680,7 +680,7 @@ export const MukjizatPart3Visual: React.FC<Props> = ({
           ...cardBase,
           width: "100%",
           maxWidth: 940,
-          padding: "48px 46px",
+          padding: "46px 46px 44px",
           borderTop: `7px solid ${MUKJIZAT_COLORS.accent}`,
           display: "flex",
           flexDirection: "column",
@@ -703,10 +703,35 @@ export const MukjizatPart3Visual: React.FC<Props> = ({
         >
           Rujukan Utama • Tamat
         </div>
+
+        {/* Gambar sampul kitab rujukan utama */}
+        <div
+          style={{
+            width: 268,
+            height: 386,
+            borderRadius: 16,
+            overflow: "hidden",
+            border: "3px solid #D4B475",
+            boxShadow: "0 22px 48px rgba(20, 15, 10, 0.3)",
+            backgroundColor: "#14110D",
+            marginTop: 6,
+            marginBottom: 6,
+          }}
+        >
+          <Img
+            src={staticFile("images/cover_husun.jpg")}
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+            }}
+          />
+        </div>
+
         <div
           style={{
             fontFamily: serifFont,
-            fontSize: 52,
+            fontSize: 50,
             fontWeight: 700,
             color: MUKJIZAT_COLORS.ink,
           }}
@@ -725,21 +750,12 @@ export const MukjizatPart3Visual: React.FC<Props> = ({
         </div>
         <div
           style={{
-            width: 96,
-            height: 2,
-            backgroundColor: MUKJIZAT_COLORS.paperBorder,
-            margin: "8px 0",
-          }}
-        />
-        <div
-          style={{
             fontFamily,
-            fontSize: 28,
+            fontSize: 25,
             color: MUKJIZAT_COLORS.inkMuted,
-            lineHeight: 1.42,
           }}
         >
-          Tonton pembahasan lengkapnya pada video penuh di tautan terkait.
+          Scan cetak asli • Halaman 91
         </div>
       </div>
     );

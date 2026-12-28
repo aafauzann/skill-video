@@ -206,62 +206,202 @@ const Mukjizat3SceneView: React.FC<{ scene: Mukjizat3SceneConfig }> = ({
         (() => {
           const ks = scene.kitabScan;
           const pos = getV2Layout(ks.scanWidth, ks.scanHeight);
-          const reveal = interpolate(localFrame, [6, 26], [0, 1], {
+
+          // 1) Sampul kitab muncul besar di tengah layar (frame 0..14), diam sebentar (14..32),
+          //    lalu bergerak pelan & mengecil ke pojok kiri atas bingkai ganda (frame 32..56).
+          const coverEnter = interpolate(localFrame, [0, 14], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
             easing: Easing.out(Easing.cubic),
           });
-          const liftY = interpolate(reveal, [0, 1], [18, 0]);
+          const coverGlide = interpolate(localFrame, [32, 56], [0, 1], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+            easing: Easing.inOut(Easing.cubic),
+          });
+
+          const coverW = interpolate(coverGlide, [0, 1], [440, pos.cover.width]);
+          const coverH = interpolate(coverGlide, [0, 1], [630, pos.cover.height]);
+          const coverLeft = interpolate(
+            coverGlide,
+            [0, 1],
+            [(1080 - 440) / 2, pos.cover.left]
+          );
+          const coverTop = interpolate(coverGlide, [0, 1], [620, pos.cover.top]);
+          const coverScale = interpolate(coverEnter, [0, 1], [0.86, 1.0]);
+          const coverRadius = interpolate(coverGlide, [0, 1], [18, 12]);
+
+          // 2) Baru setelah kitab bergerak ke kiri atas, bingkai ganda & ibarot keluar (frame 48..66).
+          const ibarotReveal = interpolate(localFrame, [48, 66], [0, 1], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+            easing: Easing.out(Easing.cubic),
+          });
+          const ibarotLiftY = interpolate(ibarotReveal, [0, 1], [28, 0]);
+          const ibarotScale = interpolate(ibarotReveal, [0, 1], [0.96, 1.0]);
 
           return (
-            <div
-              style={{
-                position: "absolute",
-                inset: 0,
-                opacity: reveal,
-                transform: `translateY(${liftY}px)`,
-              }}
-            >
-              {/* Bingkai ganda krem (positions.paper) */}
+            <div style={{ position: "absolute", inset: 0 }}>
+              {/* Bingkai ganda, scan ibarot, stabilo RTL & kapsul terjemahan */}
               <div
                 style={{
                   position: "absolute",
-                  left: pos.paper.left,
-                  top: pos.paper.top,
-                  width: pos.paper.width,
-                  height: pos.paper.height,
-                  backgroundColor: "#FFFDF8",
-                  borderRadius: 24,
-                  border: `2px solid ${MUKJIZAT_COLORS.paperBorder}`,
-                  boxShadow:
-                    "0 28px 64px rgba(30, 22, 14, 0.2), 0 8px 20px rgba(30, 22, 14, 0.1)",
+                  inset: 0,
+                  opacity: ibarotReveal,
+                  transform: `translateY(${ibarotLiftY}px) scale(${ibarotScale})`,
+                  transformOrigin: "center 960px",
                 }}
               >
+                {/* Bingkai ganda krem (positions.paper) */}
                 <div
                   style={{
                     position: "absolute",
-                    inset: 11,
-                    borderRadius: 16,
-                    border: `1.5px solid rgba(184, 93, 67, 0.28)`,
-                    pointerEvents: "none",
+                    left: pos.paper.left,
+                    top: pos.paper.top,
+                    width: pos.paper.width,
+                    height: pos.paper.height,
+                    backgroundColor: "#FFFDF8",
+                    borderRadius: 24,
+                    border: `2px solid ${MUKJIZAT_COLORS.paperBorder}`,
+                    boxShadow:
+                      "0 28px 64px rgba(30, 22, 14, 0.2), 0 8px 20px rgba(30, 22, 14, 0.1)",
                   }}
-                />
+                >
+                  <div
+                    style={{
+                      position: "absolute",
+                      inset: 11,
+                      borderRadius: 16,
+                      border: `1.5px solid rgba(184, 93, 67, 0.28)`,
+                      pointerEvents: "none",
+                    }}
+                  />
+                </div>
+
+                {/* Nama kitab di samping kanan sampul */}
+                <div
+                  style={{
+                    position: "absolute",
+                    left: 266,
+                    top: 618,
+                    right: 64,
+                    fontFamily: SERIF_FONT,
+                    fontSize: 34,
+                    fontWeight: 700,
+                    lineHeight: 1.24,
+                    color: MUKJIZAT_COLORS.ink,
+                    zIndex: 5,
+                  }}
+                >
+                  {ks.kitabTitle}
+                </div>
+
+                {/* Scan ibarot bersih (tanpa stabilo terbakar) */}
+                <div
+                  style={{
+                    position: "absolute",
+                    left: pos.scan.left,
+                    top: pos.scan.top,
+                    width: pos.scan.width,
+                    height: pos.scan.height,
+                    backgroundColor: "#FFFFFF",
+                    borderRadius: 8,
+                    overflow: "hidden",
+                    zIndex: 3,
+                  }}
+                >
+                  <Img
+                    src={staticFile(ks.src)}
+                    style={{
+                      display: "block",
+                      width: "100%",
+                      height: "100%",
+                    }}
+                  />
+                </div>
+
+                {/* Satu lapisan stabilo #FFDC36 RTL tepat di atas scan (koordinat absolut kanvas) */}
+                <div
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    pointerEvents: "none",
+                    mixBlendMode: "multiply",
+                    zIndex: 4,
+                  }}
+                >
+                  {ks.highlights.map((hl, idx) => {
+                    const rect = getRtlSweepRect(pos.scan, hl, localTimeSec);
+                    if (rect.width <= 0.5) return null;
+                    return (
+                      <div
+                        key={idx}
+                        style={{
+                          position: "absolute",
+                          left: rect.left,
+                          top: rect.top,
+                          width: rect.width,
+                          height: rect.height,
+                          backgroundColor: "#FFDC36",
+                          borderRadius: 4,
+                        }}
+                      />
+                    );
+                  })}
+                </div>
+
+                {/* Kapsul terjemahan ringkas di tepi bawah bingkai (positions.caption) */}
+                <div
+                  style={{
+                    position: "absolute",
+                    left: pos.caption.left,
+                    top: pos.caption.top,
+                    width: pos.caption.width,
+                    height: pos.caption.height,
+                    backgroundColor: "#F5EFE6",
+                    border: `1.5px solid ${MUKJIZAT_COLORS.paperBorder}`,
+                    borderLeft: `6px solid ${MUKJIZAT_COLORS.accent}`,
+                    borderRadius: 18,
+                    padding: "16px 30px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    textAlign: "center",
+                    boxShadow: "0 10px 24px rgba(30, 22, 14, 0.12)",
+                    zIndex: 6,
+                  }}
+                >
+                  <span
+                    style={{
+                      fontFamily: SERIF_FONT,
+                      fontSize: 27,
+                      fontStyle: "italic",
+                      lineHeight: 1.32,
+                      color: MUKJIZAT_COLORS.ink,
+                    }}
+                  >
+                    {ks.caption}
+                  </span>
+                </div>
               </div>
 
-              {/* Sampul kitab menggantung di kiri atas bingkai ganda (positions.cover) */}
+              {/* Sampul kitab: tampil besar di tengah lalu bergerak pelan ke kiri atas */}
               <div
                 style={{
                   position: "absolute",
-                  left: pos.cover.left,
-                  top: pos.cover.top,
-                  width: pos.cover.width,
-                  height: pos.cover.height,
-                  borderRadius: 12,
+                  left: coverLeft,
+                  top: coverTop,
+                  width: coverW,
+                  height: coverH,
+                  borderRadius: coverRadius,
                   overflow: "hidden",
                   border: "3px solid #D4B475",
-                  boxShadow: "0 20px 42px rgba(20, 15, 10, 0.32)",
+                  boxShadow: "0 24px 52px rgba(20, 15, 10, 0.34)",
                   backgroundColor: "#14110D",
-                  zIndex: 5,
+                  opacity: coverEnter,
+                  transform: `scale(${coverScale})`,
+                  transformOrigin: "center center",
+                  zIndex: 7,
                 }}
               >
                 <Img
@@ -269,115 +409,9 @@ const Mukjizat3SceneView: React.FC<{ scene: Mukjizat3SceneConfig }> = ({
                   style={{
                     width: "100%",
                     height: "100%",
-                    objectFit: "contain",
+                    objectFit: "cover",
                   }}
                 />
-              </div>
-
-              {/* Nama kitab di samping kanan sampul */}
-              <div
-                style={{
-                  position: "absolute",
-                  left: 266,
-                  top: 618,
-                  right: 64,
-                  fontFamily: SERIF_FONT,
-                  fontSize: 34,
-                  fontWeight: 700,
-                  lineHeight: 1.24,
-                  color: MUKJIZAT_COLORS.ink,
-                  zIndex: 5,
-                }}
-              >
-                {ks.kitabTitle}
-              </div>
-
-              {/* Scan ibarot bersih (tanpa stabilo terbakar) */}
-              <div
-                style={{
-                  position: "absolute",
-                  left: pos.scan.left,
-                  top: pos.scan.top,
-                  width: pos.scan.width,
-                  height: pos.scan.height,
-                  backgroundColor: "#FFFFFF",
-                  borderRadius: 8,
-                  overflow: "hidden",
-                  zIndex: 3,
-                }}
-              >
-                <Img
-                  src={staticFile(ks.src)}
-                  style={{
-                    display: "block",
-                    width: "100%",
-                    height: "100%",
-                  }}
-                />
-              </div>
-
-              {/* Satu lapisan stabilo #FFDC36 RTL tepat di atas scan (koordinat absolut kanvas) */}
-              <div
-                style={{
-                  position: "absolute",
-                  inset: 0,
-                  pointerEvents: "none",
-                  mixBlendMode: "multiply",
-                  zIndex: 4,
-                }}
-              >
-                {ks.highlights.map((hl, idx) => {
-                  const rect = getRtlSweepRect(pos.scan, hl, localTimeSec);
-                  if (rect.width <= 0.5) return null;
-                  return (
-                    <div
-                      key={idx}
-                      style={{
-                        position: "absolute",
-                        left: rect.left,
-                        top: rect.top,
-                        width: rect.width,
-                        height: rect.height,
-                        backgroundColor: "#FFDC36",
-                        borderRadius: 4,
-                      }}
-                    />
-                  );
-                })}
-              </div>
-
-              {/* Kapsul terjemahan ringkas di tepi bawah bingkai (positions.caption) */}
-              <div
-                style={{
-                  position: "absolute",
-                  left: pos.caption.left,
-                  top: pos.caption.top,
-                  width: pos.caption.width,
-                  height: pos.caption.height,
-                  backgroundColor: "#F5EFE6",
-                  border: `1.5px solid ${MUKJIZAT_COLORS.paperBorder}`,
-                  borderLeft: `6px solid ${MUKJIZAT_COLORS.accent}`,
-                  borderRadius: 18,
-                  padding: "16px 30px",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  textAlign: "center",
-                  boxShadow: "0 10px 24px rgba(30, 22, 14, 0.12)",
-                  zIndex: 6,
-                }}
-              >
-                <span
-                  style={{
-                    fontFamily: SERIF_FONT,
-                    fontSize: 27,
-                    fontStyle: "italic",
-                    lineHeight: 1.32,
-                    color: MUKJIZAT_COLORS.ink,
-                  }}
-                >
-                  {ks.caption}
-                </span>
               </div>
             </div>
           );
@@ -406,11 +440,12 @@ const Mukjizat3SceneView: React.FC<{ scene: Mukjizat3SceneConfig }> = ({
         </div>
       )}
 
-      {/* Subtitle zona aman bawah */}
+      {/* Subtitle zona aman bawah dengan sorotan berjalan per kata */}
       <Subtitle
         cues={scene.subtitles}
         currentTimeSec={absTimeSec}
         fontFamily={INTER_FONT}
+        wordByWord
       />
     </AbsoluteFill>
   );

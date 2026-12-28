@@ -3,14 +3,14 @@ import { MUKJIZAT_COLORS, MukjizatSubtitleCue } from "./mukjizat-pangan-air-part
 export { MUKJIZAT_COLORS };
 
 export const MUKJIZAT3_FPS = 30;
-export const MUKJIZAT3_AUDIO_FILE = "audio/mukjizat-pangan-air-part3.wav";
+export const MUKJIZAT3_AUDIO_FILE = "audio/mukjizat-pangan-air-part3-cut.wav";
 
 /**
- * Durasi asli public/audio/husun part 3.wav
- * (2.886.240 sampel / 24.000 Hz = 120,26 detik = 3.608 frame @ 30 fps).
+ * Durasi audio setelah bagian tautan penutup dibuang (115,50 detik = 3.465 frame @ 30 fps).
+ * File asli public/audio/mukjizat-pangan-air-part3.wav tetap dipertahankan utuh.
  * Durasi komposisi juga dihitung otomatis lewat calculateMetadata + getWavDurationInSeconds.
  */
-export const MUKJIZAT3_AUDIO_DURATION_SEC = 120.26;
+export const MUKJIZAT3_AUDIO_DURATION_SEC = 115.5;
 export const MUKJIZAT3_TOTAL_FRAMES = Math.ceil(
   MUKJIZAT3_AUDIO_DURATION_SEC * MUKJIZAT3_FPS
 );
@@ -352,7 +352,7 @@ export const MUKJIZAT3_SCENES: Mukjizat3SceneConfig[] = [
           top: 40.331491712707184,
           width: 58.630393996247655,
           height: 19.060773480662984,
-          delaySec: 1.5,
+          delaySec: 2.4,
         },
         {
           left: 1.0318949343339587,
@@ -423,24 +423,15 @@ export const MUKJIZAT3_SCENES: Mukjizat3SceneConfig[] = [
     bgImage: "images/1798453782948.jpg",
     bgOpacity: 0.22,
     startSec: 108.8,
-    endSec: 120.26,
+    endSec: 115.5,
     subtitles: [
       {
         startSec: 108.9,
-        endSec: 114.8,
+        endSec: 115.2,
         segments: [
           { text: "Itulah ringkasan penjelasan " },
           { text: "Syekh Husain al-Jisr", highlight: true },
           { text: " dalam Al-Hushun al-Hamidiyyah." },
-        ],
-      },
-      {
-        startSec: 114.8,
-        endSec: 120.1,
-        segments: [
-          { text: "Tonton pembahasan lengkapnya pada " },
-          { text: "video penuh di tautan terkait", highlight: true },
-          { text: "." },
         ],
       },
     ],
