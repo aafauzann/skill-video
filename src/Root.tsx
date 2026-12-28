@@ -89,6 +89,21 @@ import {
   MUKJIZAT_TOTAL_FRAMES,
 } from "./data/mukjizat-pangan-air-part1";
 import { MukjizatPanganAirPart1Video } from "./scenes/MukjizatPanganAirPart1Video";
+import {
+  HUSHUN_V2_AUDIO_FILE,
+  HUSHUN_V2_CUT_FRAMES,
+  HUSHUN_V2_FPS,
+  HUSHUN_V2_TOTAL_FRAMES,
+} from "./hushunV2Scenes";
+import { HushunV2Video } from "./scenes/HushunV2Video";
+import { VideoTutorial } from "./VideoTutorial";
+import {
+  ALJAM3_AUDIO_FILE,
+  ALJAM3_FPS,
+  ALJAM3_HEIGHT,
+  ALJAM3_TOTAL_FRAMES,
+  ALJAM3_WIDTH,
+} from "./data/scenes";
 
 const iltifatTiming = iltifatTimingJson as IltifatTiming;
 
@@ -134,6 +149,45 @@ const calculateMukjizatMetadata: CalculateMetadataFunction<
   };
 };
 
+const calculateHushunV2Metadata: CalculateMetadataFunction<
+  Record<string, unknown>
+> = async () => {
+  const durationInSeconds = await getWavDurationInSeconds(
+    staticFile(HUSHUN_V2_AUDIO_FILE)
+  );
+  return {
+    durationInFrames: Math.max(
+      1,
+      Math.ceil(durationInSeconds * HUSHUN_V2_FPS) - HUSHUN_V2_CUT_FRAMES
+    ),
+    fps: HUSHUN_V2_FPS,
+    width: 1080,
+    height: 1920,
+  };
+};
+
+const calculateAljam3Metadata: CalculateMetadataFunction<
+  Record<string, unknown>
+> = async () => {
+  try {
+    const durationInSeconds = await getWavDurationInSeconds(
+      staticFile(ALJAM3_AUDIO_FILE)
+    );
+    return {
+      durationInFrames: Math.max(1, Math.ceil(durationInSeconds * ALJAM3_FPS)),
+      fps: ALJAM3_FPS,
+      width: ALJAM3_WIDTH,
+      height: ALJAM3_HEIGHT,
+    };
+  } catch {
+    return {
+      durationInFrames: ALJAM3_TOTAL_FRAMES,
+      fps: ALJAM3_FPS,
+      width: ALJAM3_WIDTH,
+      height: ALJAM3_HEIGHT,
+    };
+  }
+};
 /**
  * Komposisi utama ShalatGerhana (79,00 detik / 2.370 frame @ 30 fps, 1080×1920).
  * Disinkronkan dengan public/audio/voiceover.wav (durasi asli 78,98 detik).
@@ -329,6 +383,24 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1920}
         calculateMetadata={calculateMukjizatMetadata}
+      />
+      <Composition
+        id="HushunV2"
+        component={HushunV2Video}
+        durationInFrames={HUSHUN_V2_TOTAL_FRAMES}
+        fps={HUSHUN_V2_FPS}
+        width={1080}
+        height={1920}
+        calculateMetadata={calculateHushunV2Metadata}
+      />
+      <Composition
+        id="Aljam3GeminiTutorial"
+        component={VideoTutorial}
+        durationInFrames={ALJAM3_TOTAL_FRAMES}
+        fps={ALJAM3_FPS}
+        width={ALJAM3_WIDTH}
+        height={ALJAM3_HEIGHT}
+        calculateMetadata={calculateAljam3Metadata}
       />
     </>
   );

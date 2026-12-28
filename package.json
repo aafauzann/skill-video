@@ -44,7 +44,9 @@
     "render:ammar-part1": "remotion render src/index.ts AmmarBinYasirPart1 out/ammar_bin_yasir_part1.mp4 --codec=h264 --crf=20",
     "render:rukun-wudhu": "remotion render src/index.ts RukunWudhu out/rukun_wudhu_fathul_qorib.mp4 --codec=h264 --crf=20",
     "render:hushun": "remotion render src/Root.tsx HushunHamidiyyah out/video.mp4 --codec=h264 --crf=20",
-    "render:mukjizat-part1": "remotion render src/Root.tsx MukjizatPanganAirPart1 out/mukjizat_pangan_air_part1.mp4 --codec=h264 --crf=20"
+    "render:mukjizat-part1": "remotion render src/Root.tsx MukjizatPanganAirPart1 out/mukjizat_pangan_air_part1.mp4 --codec=h264 --crf=20",
+    "render:hushun-v2": "remotion render src/Root.tsx HushunV2 out/hushun_v2.mp4 --codec=h264 --crf=20",
+    "render:aljam3": "remotion render src/Root.tsx Aljam3GeminiTutorial out/aljam3_gemini_tutorial.mp4 --codec=h264 --crf=20"
   },
   "allowScripts": {
     "esbuild": false

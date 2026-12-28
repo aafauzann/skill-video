@@ -1,0 +1,86 @@
+name: Render HushunV2 Remotion
+
+on:
+  workflow_dispatch:
+    inputs:
+      output_name:
+        description: 'Nama file output (tanpa .mp4)'
+        required: true
+        type: string
+        default: 'hushun_v2'
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install system dependencies (ffmpeg & Chromium libs)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq \
+            ffmpeg \
+            libnss3 \
+            libatk1.0-0 \
+            libatk-bridge2.0-0 \
+            libcups2 \
+            libdrm2 \
+            libxkbcommon0 \
+            libxcomposite1 \
+            libxdamage1 \
+            libxfixes3 \
+            libxrandr2 \
+            libgbm1 \
+            libasound2t64 || \
+          sudo apt-get install -y -qq \
+            ffmpeg \
+            libnss3 \
+            libatk1.0-0 \
+            libatk-bridge2.0-0 \
+            libcups2 \
+            libdrm2 \
+            libxkbcommon0 \
+            libxcomposite1 \
+            libxdamage1 \
+            libxfixes3 \
+            libxrandr2 \
+            libgbm1 \
+            libasound2
+
+      - name: Setup Python untuk faster-whisper
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install faster-whisper
+        run: pip install --no-cache-dir faster-whisper numpy
+
+      - name: Transkripsi audio ke src/subtitles.json
+        run: python3 scripts/transcribe.py
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npx tsc --noEmit
+
+      - name: Install browser untuk Remotion
+        run: npx remotion browser ensure
+
+      - name: Render HushunV2 ke MP4
+        run: npx remotion render src/Root.tsx HushunV2 "out/${{ github.event.inputs.output_name }}.mp4" --codec=h264 --crf=20
+
+      - name: Upload artifact MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: hushun-v2-mp4
+          path: out/${{ github.event.inputs.output_name }}.mp4
+          if-no-files-found: error
+          retention-days: 7
