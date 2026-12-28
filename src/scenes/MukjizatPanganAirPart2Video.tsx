@@ -13,7 +13,8 @@ import {
   useVideoConfig,
 } from "remotion";
 import { validateCaptions } from "../components/subtitleTiming";
-import { Subtitle } from "../components/Subtitle";
+import { LetterSubtitle } from "../components/LetterSubtitle";
+import { part2Letters } from "./mukjizatPart2Letters";
 import { WatermarkOverlay } from "../components/WatermarkOverlay";
 import { MukjizatPart2Visual } from "../components/mukjizat/MukjizatPart2Visuals";
 import {
@@ -471,7 +472,7 @@ const Mukjizat2SceneView: React.FC<{ scene: Mukjizat2SceneConfig }> = ({
  * Komposisi video edukasi vertikal:
  * "Mukjizat Nabi Muhammad: 4 Syubhat Materialis & Jawaban Syaikh Husain al-Jisr — Bagian 2"
  * (1080×1920, 30 fps, ~149,30 detik) — tanpa awalan "Bagian dua", V2 Profil Besar 968px,
- * animasi kitab tengah -> kiri atas, stabilo RTL, dan subtitle per frasa.
+ * animasi kitab tengah -> kiri atas, stabilo RTL, dan subtitle per huruf.
  */
 export const MukjizatPanganAirPart2Video: React.FC = () => {
   const frame = useCurrentFrame();
@@ -497,10 +498,10 @@ export const MukjizatPanganAirPart2Video: React.FC = () => {
       ))}
 
       {/* Waktu absolut audio, bebas dari fade dan frame lokal Sequence. */}
-      <Subtitle
-        cues={captions}
+      <LetterSubtitle
+        captions={captions}
+        cues={part2Letters}
         currentTimeSec={frame / MUKJIZAT2_FPS}
-        fontFamily={INTER_FONT}
       />
 
       {/* Garis progres tipis terracotta di tepi atas */}
