@@ -1,33 +1,27 @@
 import React from "react";
-import { Easing, Img, interpolate, staticFile, useVideoConfig } from "remotion";
+import { Easing, Img, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { HighlightRect, HUSHUN_V2_COLORS } from "../hushunV2Scenes";
 
 export interface KitabCameraHighlightProps {
   image: string;
   highlights: HighlightRect[];
   absTimeSec: number;
-  /** Header judul di luar area gambar halaman kitab */
   headerTitle?: string;
-  /** Opsional cover kecil (tinggi ~56px) di samping judul pada bar header atas */
   coverImage?: string;
-  /** Opsional pill keterangan di bawah gambar halaman kitab (tidak menimpa teks Arab) */
   footerBadge?: string;
-  /** Lebar bingkai (default 93% / ~1004px) */
-  widthPct?: number;
-  /** Tinggi maksimum area gambar halaman */
+  /** Tinggi maksimum area scan di dalam bingkai ganda (default 460 agar aman di atas kapsul y=1218) */
   maxImageHeight?: number;
-  /** Opasitas keseluruhan kartu */
   opacity?: number;
 }
 
 const toFrame = (sec: number, fps: number) => Math.round(sec * fps);
 
 /**
- * <KitabCameraHighlight /> — Halaman kitab UTUH DIAM (tanpa zoom/pan) dalam
- * Flexbox vertikal 3 bagian terpisah agar tidak ada elemen menutupi huruf Arab:
- *   1. Header bar atas (cover kecil opsional + judul & halaman)
- *   2. Gambar halaman kitab utuh 100% + overlay stabilo kuning RTL (multiply)
- *   3. Footer pill bawah (marginTop: 14px, di luar area gambar)
+ * <KitabCameraHighlight /> — Profil Besar Full-Width Mobile (968px) + Animasi Sampul V2:
+ * - frame 0–14: sampul tampil besar di tengah (440×630, top: 620, border emas #D4B475)
+ * - frame 14–32: jeda singkat
+ * - frame 32–56: sampul meluncur & mengecil ke kiri atas { left: 68, top: 472, width: 168, height: 246 }
+ * - frame 48–66: bingkai ganda krem, nama kitab, scan ibarot 968px, stabilo #FFDC36 RTL, & kapsul bawah muncul
  */
 export const KitabCameraHighlight: React.FC<KitabCameraHighlightProps> = ({
   image,
@@ -36,153 +30,237 @@ export const KitabCameraHighlight: React.FC<KitabCameraHighlightProps> = ({
   headerTitle,
   coverImage,
   footerBadge,
-  widthPct = 93,
-  maxImageHeight = 960,
+  maxImageHeight = 470,
   opacity = 1,
 }) => {
+  const localFrame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const absFrame = toFrame(absTimeSec, fps);
 
-  return (
-    <div
-      style={{
-        width: `${widthPct}%`,
-        maxWidth: 1010,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        opacity,
-        pointerEvents: "none",
-      }}
-    >
-      {/* 1. Bar Header Atas Bingkai (di luar area teks Arab) */}
-      {(headerTitle || coverImage) && (
-        <div
-          style={{
-            width: "100%",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "flex-start",
-            gap: 16,
-            marginBottom: 12,
-            paddingLeft: 4,
-          }}
-        >
-          {coverImage && (
-            <Img
-              src={staticFile(coverImage)}
-              style={{
-                height: 56,
-                width: "auto",
-                borderRadius: 6,
-                border: `1.5px solid ${HUSHUN_V2_COLORS.border}`,
-                boxShadow: "0 4px 12px rgba(24, 24, 24, 0.16)",
-              }}
-            />
-          )}
-          {headerTitle && (
-            <div
-              style={{
-                fontFamily: "Inter, sans-serif",
-                fontSize: 22,
-                fontWeight: 700,
-                color: HUSHUN_V2_COLORS.ink,
-                letterSpacing: "-0.01em",
-              }}
-            >
-              {headerTitle}
-            </div>
-          )}
-        </div>
-      )}
+  const hasCoverGlide = Boolean(coverImage);
 
-      {/* 2. Area Gambar Halaman Kitab (UTUH DIAM, 100% bersih + stabilo RTL) */}
+  // Transisi sampul besar tengah -> pojok kiri atas bingkai ganda
+  const coverEnter = hasCoverGlide
+    ? interpolate(localFrame, [0, 14], [0, 1], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+        easing: Easing.out(Easing.cubic),
+      })
+    : 0;
+  const coverGlide = hasCoverGlide
+    ? interpolate(localFrame, [32, 56], [0, 1], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+        easing: Easing.inOut(Easing.cubic),
+      })
+    : 1;
+
+  const coverW = interpolate(coverGlide, [0, 1], [440, 168]);
+  const coverH = interpolate(coverGlide, [0, 1], [630, 246]);
+  const coverLeft = interpolate(coverGlide, [0, 1], [(1080 - 440) / 2, 68]);
+  const coverTop = interpolate(coverGlide, [0, 1], [620, 472]);
+  const coverScale = interpolate(coverEnter, [0, 1], [0.86, 1.0]);
+  const coverRadius = interpolate(coverGlide, [0, 1], [18, 12]);
+
+  const ibarotReveal = hasCoverGlide
+    ? interpolate(localFrame, [48, 66], [0, 1], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+        easing: Easing.out(Easing.cubic),
+      })
+    : 1;
+  const ibarotLiftY = interpolate(ibarotReveal, [0, 1], [28, 0]);
+  const ibarotScale = interpolate(ibarotReveal, [0, 1], [0.96, 1.0]);
+
+  const scanWidth = 968;
+  const scanLeft = 56;
+  const scanTop = Math.round(978 - maxImageHeight / 2);
+
+  return (
+    <div style={{ position: "absolute", inset: 0, opacity, pointerEvents: "none" }}>
+      {/* Bingkai ganda krem, nama kitab, scan ibarot 968px, stabilo #FFDC36 RTL & kapsul bawah */}
       <div
         style={{
-          width: "100%",
-          borderRadius: 14,
-          overflow: "hidden",
-          backgroundColor: "#FFFFFF",
-          border: `1.8px solid ${HUSHUN_V2_COLORS.border}`,
-          boxShadow: "0 16px 42px rgba(30, 30, 30, 0.14)",
-          display: "flex",
-          justifyContent: "center",
+          position: "absolute",
+          inset: 0,
+          opacity: ibarotReveal,
+          transform: `translateY(${ibarotLiftY}px) scale(${ibarotScale})`,
+          transformOrigin: "center 960px",
         }}
       >
+        {/* Bingkai ganda krem (paper: { left: 32, top: 580, width: 1016, height: 800 }) */}
         <div
           style={{
-            position: "relative",
-            width: "100%",
-            maxHeight: maxImageHeight,
-            lineHeight: 0,
-            display: "flex",
-            justifyContent: "center",
+            position: "absolute",
+            left: 32,
+            top: 580,
+            width: 1016,
+            height: 800,
+            backgroundColor: "#FFFDF8",
+            borderRadius: 24,
+            border: `2px solid ${HUSHUN_V2_COLORS.border}`,
+            boxShadow:
+              "0 28px 64px rgba(30, 22, 14, 0.2), 0 8px 20px rgba(30, 22, 14, 0.1)",
           }}
         >
-          <div style={{ position: "relative", width: "100%" }}>
+          <div
+            style={{
+              position: "absolute",
+              inset: 11,
+              borderRadius: 16,
+              border: "1.5px solid rgba(184, 93, 67, 0.28)",
+              pointerEvents: "none",
+            }}
+          />
+        </div>
+
+        {/* Nama kitab di samping kanan sampul */}
+        {headerTitle && (
+          <div
+            style={{
+              position: "absolute",
+              left: hasCoverGlide ? 266 : 74,
+              top: 618,
+              right: 64,
+              fontFamily: 'Georgia, "Times New Roman", serif',
+              fontSize: 34,
+              fontWeight: 700,
+              lineHeight: 1.24,
+              color: HUSHUN_V2_COLORS.ink,
+              zIndex: 5,
+            }}
+          >
+            {headerTitle}
+          </div>
+        )}
+
+        {/* Scan ibarot bersih (968px) */}
+        <div
+          style={{
+            position: "absolute",
+            left: scanLeft,
+            top: scanTop,
+            width: scanWidth,
+            height: maxImageHeight,
+            backgroundColor: "#FFFFFF",
+            borderRadius: 8,
+            overflow: "hidden",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 3,
+          }}
+        >
+          <div style={{ position: "relative", height: "100%", display: "inline-flex" }}>
             <Img
               src={staticFile(image)}
               style={{
-                width: "100%",
-                height: "auto",
-                maxHeight: maxImageHeight,
-                objectFit: "contain",
                 display: "block",
+                height: "100%",
+                width: "auto",
+                maxWidth: scanWidth,
               }}
             />
-            {highlights.map((hl, i) => {
-              const p = interpolate(
-                absFrame,
-                [toFrame(hl.startSec, fps), toFrame(hl.endSec, fps)],
-                [0, 1],
-                {
+            {/* Satu lapisan stabilo #FFDC36 RTL tepat di atas scan */}
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                pointerEvents: "none",
+                mixBlendMode: "multiply",
+              }}
+            >
+              {highlights.map((hl, i) => {
+                const startF = toFrame(hl.startSec, fps);
+                const endF = toFrame(hl.endSec, fps);
+                const p = interpolate(absFrame, [startF, endF], [0, 1], {
                   extrapolateLeft: "clamp",
                   extrapolateRight: "clamp",
                   easing: Easing.out(Easing.cubic),
-                }
-              );
-              if (p <= 0.01) return null;
-              return (
-                <div
-                  key={i}
-                  style={{
-                    position: "absolute",
-                    left: `${hl.leftPct}%`,
-                    top: `${hl.topPct}%`,
-                    width: `${hl.widthPct}%`,
-                    height: `${hl.heightPct}%`,
-                    backgroundColor: "rgba(255, 224, 102, 0.50)",
-                    mixBlendMode: "multiply",
-                    borderRadius: 4,
-                    transformOrigin: "right center",
-                    transform: `scaleX(${p})`,
-                    zIndex: 20,
-                  }}
-                />
-              );
-            })}
+                });
+                if (p <= 0.01) return null;
+                return (
+                  <div
+                    key={i}
+                    style={{
+                      position: "absolute",
+                      left: `${hl.leftPct}%`,
+                      top: `${hl.topPct}%`,
+                      width: `${hl.widthPct}%`,
+                      height: `${hl.heightPct}%`,
+                      backgroundColor: "#FFDC36",
+                      borderRadius: 4,
+                      transformOrigin: "right center",
+                      transform: `scaleX(${p})`,
+                    }}
+                  />
+                );
+              })}
+            </div>
           </div>
         </div>
+
+        {/* Kapsul terjemahan bawah ({ left: 74, top: 1218, width: 932, height: 130 }) */}
+        {footerBadge && (
+          <div
+            style={{
+              position: "absolute",
+              left: 74,
+              top: 1218,
+              width: 932,
+              height: 130,
+              backgroundColor: "#F5EFE6",
+              border: `1.5px solid ${HUSHUN_V2_COLORS.border}`,
+              borderLeft: "6px solid #B85D43",
+              borderRadius: 16,
+              padding: "0 30px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              textAlign: "center",
+              fontFamily: 'Georgia, "Times New Roman", serif',
+              fontStyle: "italic",
+              fontSize: 27,
+              lineHeight: 1.38,
+              color: HUSHUN_V2_COLORS.ink,
+              zIndex: 5,
+            }}
+          >
+            {footerBadge}
+          </div>
+        )}
       </div>
 
-      {/* 3. Footer / Pill Bawah Bingkai (marginTop: 14px, di luar area gambar) */}
-      {footerBadge && (
+      {/* Sampul kitab meluncur dari tengah (440×630) ke pojok kiri atas (168×246) */}
+      {hasCoverGlide && coverImage && (
         <div
           style={{
-            marginTop: 14,
-            padding: "11px 28px",
-            borderRadius: 999,
-            backgroundColor: "rgba(255, 252, 245, 0.96)",
-            border: `1.5px solid ${HUSHUN_V2_COLORS.border}`,
-            boxShadow: "0 8px 20px rgba(30, 30, 30, 0.08)",
-            fontFamily: "Inter, sans-serif",
-            fontSize: 23,
-            fontWeight: 600,
-            color: HUSHUN_V2_COLORS.ink,
-            textAlign: "center",
+            position: "absolute",
+            left: coverLeft,
+            top: coverTop,
+            width: coverW,
+            height: coverH,
+            borderRadius: coverRadius,
+            border: "3px solid #D4B475",
+            overflow: "hidden",
+            boxShadow:
+              "0 22px 48px rgba(30, 22, 14, 0.28), 0 6px 16px rgba(30, 22, 14, 0.16)",
+            backgroundColor: "#FFFDF8",
+            opacity: coverEnter,
+            transform: `scale(${coverScale})`,
+            transformOrigin: "center center",
+            zIndex: 10,
           }}
         >
-          {footerBadge}
+          <Img
+            src={staticFile(coverImage)}
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              display: "block",
+            }}
+          />
         </div>
       )}
     </div>

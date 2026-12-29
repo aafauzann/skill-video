@@ -1,6 +1,12 @@
 import React, { useMemo } from "react";
-import { Easing, interpolate, useVideoConfig } from "remotion";
+import { loadFont as loadJakarta } from "@remotion/google-fonts/PlusJakartaSans";
+import { useVideoConfig } from "remotion";
 import subtitlesRaw from "../subtitles.json";
+
+const { fontFamily: JAKARTA_FONT } = loadJakarta("normal", {
+  weights: ["700"],
+  subsets: ["latin"],
+});
 
 export interface WhisperWord {
   word: string;
@@ -12,9 +18,6 @@ const RAW_WORDS: WhisperWord[] = Array.isArray(subtitlesRaw)
   ? (subtitlesRaw as WhisperWord[])
   : [];
 
-/**
- * Normalisasi 2 token berurutan dari Whisper (termasuk tanda baca di akhir).
- */
 function mergeMultiTokenPair(a: string, b: string): string | null {
   const aClean = a.toLowerCase().replace(/[^a-z0-9']/g, "");
   const bClean = b.toLowerCase().replace(/[^a-z0-9']/g, "");
@@ -105,86 +108,6 @@ const SINGLE_WORD_FIXES: Array<[RegExp, string]> = [
   [/^R\.L\.$/i, "ra."],
 ];
 
-/**
- * Daftar kata kunci untuk hierarki editorial 2 tingkat (baris penekanan 60–70px Terracotta #B85D43).
- */
-const KEYWORD_SET = new Set([
-  "bumi",
-  "berhenti",
-  "air",
-  "laut",
-  "tumpah",
-  "runtuh",
-  "terpelanting",
-  "logika",
-  "fisika",
-  "mukjizat",
-  "matahari",
-  "quran",
-  "yasin",
-  "tunduk",
-  "kendali",
-  "mutlak",
-  "allah",
-  "yusya",
-  "hadis",
-  "shahih",
-  "sains",
-  "astronomi",
-  "porosnya",
-  "kelembaman",
-  "newton",
-  "inersia",
-  "bus",
-  "mendadak",
-  "terdorong",
-  "meluap",
-  "banjir",
-  "akidah",
-  "ghazali",
-  "takdir",
-  "sebab",
-  "akibat",
-  "pencipta",
-  "husain",
-  "jisr",
-  "hushun",
-  "hamidiyyah",
-  "istimrar",
-  "salbu",
-  "harakah",
-  "mencabut",
-  "serentak",
-  "tsunami",
-  "kehancuran",
-  "indrawi",
-  "terbit",
-  "terbenam",
-  "hikmah",
-  "agung",
-  "hidayah",
-  "generasi",
-  "sunnatullah",
-  "pengecualian",
-  "api",
-  "terbakar",
-  "minum",
-  "segar",
-  "bergerak",
-  "melaju",
-]);
-
-function isKeywordToken(word: string): boolean {
-  const norm = word.toLowerCase().replace(/[^a-z]/g, "");
-  if (KEYWORD_SET.has(norm)) return true;
-  if (word.toLowerCase().includes("al-ghazali")) return true;
-  if (word.toLowerCase().includes("al-jisr")) return true;
-  if (word.toLowerCase().includes("al-hushun")) return true;
-  if (word.toLowerCase().includes("al-istimrar")) return true;
-  if (word.toLowerCase().includes("yusya")) return true;
-  return false;
-}
-
 function cleanSingleWord(raw: string): string {
   let w = raw.trim();
   for (const [re, rep] of SINGLE_WORD_FIXES) {
@@ -195,13 +118,14 @@ function cleanSingleWord(raw: string): string {
   return w;
 }
 
-interface EditorialPhrase {
+interface HybridPhrase {
   words: WhisperWord[];
   start: number;
   end: number;
+  breakAt: number;
 }
 
-function buildEditorialPhrases(): EditorialPhrase[] {
+function buildHybridPhrases(): HybridPhrase[] {
   const cleaned: WhisperWord[] = [];
 
   for (let i = 0; i < RAW_WORDS.length; i++) {
@@ -209,14 +133,12 @@ function buildEditorialPhrases(): EditorialPhrase[] {
     let tok = item.word.trim();
     if (!tok) continue;
 
-    // 1. Gabung tanda hubung Whisper ("tiba" + "-tiba" -> "tiba-tiba")
     if (tok.startsWith("-") && cleaned.length > 0) {
       cleaned[cleaned.length - 1].word += tok;
       cleaned[cleaned.length - 1].end = item.end;
       continue;
     }
 
-    // 2. Cek pasangan 2 kata berurutan ("Mu"+"Jisat", "Bukan"+"kajika", "science"+"modern", "alayhi"+"sallam")
     if (i + 1 < RAW_WORDS.length) {
       const nextTok = RAW_WORDS[i + 1].word.trim();
       const merged = mergeMultiTokenPair(tok, nextTok);
@@ -229,7 +151,6 @@ function buildEditorialPhrases(): EditorialPhrase[] {
 
     tok = cleanSingleWord(tok);
 
-    // 3. Dedup kata ganda berturut-turut ("tunduk tunduk" -> "tunduk")
     if (cleaned.length > 0) {
       const prevNorm = cleaned[cleaned.length - 1].word.toLowerCase().replace(/[^a-z0-9]/g, "");
       const currNorm = tok.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -242,16 +163,18 @@ function buildEditorialPhrases(): EditorialPhrase[] {
     cleaned.push({ word: tok, start: item.start, end: item.end });
   }
 
-  // Kelompokkan menjadi frasa utuh 3–7 kata (putus di tanda baca atau jeda > 0.48s)
-  const phrases: EditorialPhrase[] = [];
+  const phrases: HybridPhrase[] = [];
   let buf: WhisperWord[] = [];
 
   const flush = () => {
     if (buf.length === 0) return;
+    // Seimbangkan menjadi maksimal 2 baris
+    const mid = Math.ceil(buf.length / 2);
     phrases.push({
       words: buf,
       start: buf[0].start,
       end: Math.max(buf[0].start + 0.45, buf[buf.length - 1].end),
+      breakAt: buf.length >= 5 ? mid : buf.length,
     });
     buf = [];
   };
@@ -262,7 +185,8 @@ function buildEditorialPhrases(): EditorialPhrase[] {
       const gap = w.start - prev.end;
       const endedSentence = /[.?!]$/.test(prev.word);
       const endedClause = /[,;:]$/.test(prev.word) && buf.length >= 4;
-      if (buf.length >= 6 || gap > 0.48 || endedSentence || endedClause) {
+      const charCount = buf.reduce((acc, x) => acc + x.word.length + 1, 0);
+      if (buf.length >= 8 || charCount > 66 || gap > 0.48 || endedSentence || endedClause) {
         flush();
       }
     }
@@ -275,128 +199,71 @@ function buildEditorialPhrases(): EditorialPhrase[] {
 
 export interface KineticSubtitleProps {
   absTimeSec: number;
-  sansFont: string;
-  serifFont: string;
-  /** Sembunyikan di rentang tertentu (bacaan Arab, divider, daftar metode, closing) */
+  sansFont?: string;
+  serifFont?: string;
   hiddenRanges?: Array<[number, number]>;
-  /** Mode ringkas (maks 2 baris pendek) untuk Bagan Tasyjir / Papan Tulis */
   compact?: boolean;
 }
 
 /**
- * <KineticSubtitle /> — Gaya Editorial Bertingkat Rata-Kiri di Zona Atas (top: 215px–470px).
- * - Tanpa kotak putih & tanpa stabilo kuning di belakang teks.
- * - Baris/kata pengantar: 36px, fontWeight 500, #3A3A3A (Inter).
- * - Kata kunci utama: 56px, fontWeight 800, #B85D43 (Merriweather/Georgia serif).
- * - Muncul progresif per kata dengan opacity + translateY(8px -> 0) halus.
+ * Subtitle Hybrid F4 (Skill remotion-kajian-kitab V2):
+ * - Plus Jakarta Sans Bold 700, 40px, top: 1630, left/right: 48
+ * - Kata aktif: #A3482C | Kata terdahulu: #211E1B | Kata berikutnya: hidden (menjaga posisi baris)
  */
 export const KineticSubtitle: React.FC<KineticSubtitleProps> = ({
   absTimeSec,
-  sansFont,
-  serifFont,
   hiddenRanges = [],
-  compact = false,
 }) => {
   const { fps } = useVideoConfig();
-  const phrases = useMemo(() => buildEditorialPhrases(), []);
+  const phrases = useMemo(() => buildHybridPhrases(), []);
 
   const isHidden = hiddenRanges.some(([s, e]) => absTimeSec >= s && absTimeSec < e);
   if (isHidden) return null;
 
   const phrase = phrases.find(
-    (p) => absTimeSec >= p.start - 0.04 && absTimeSec <= p.end + 0.16
+    (p) => absTimeSec >= p.start - 0.08 && absTimeSec <= p.end + 0.16
   );
   if (!phrase) return null;
 
   const absFrame = Math.round(absTimeSec * fps);
-  const startF = Math.round(phrase.start * fps);
-  const endF = Math.round((phrase.end + 0.16) * fps);
-
-  const fadeOut = interpolate(
-    absFrame,
-    [Math.max(startF, endF - 5), endF],
-    [1, 0],
-    { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
-  );
-
-  // Kelompokkan kata ke 2–3 tingkat visual berurutan (maks 3 baris)
-  const tiers: Array<{ accent: boolean; words: WhisperWord[] }> = [];
-  let accentCount = 0;
-
-  for (const w of phrase.words) {
-    const wantAccent = accentCount < 2 && isKeywordToken(w.word);
-    if (wantAccent) accentCount += 1;
-    const prev = tiers[tiers.length - 1];
-    if (prev && prev.accent === wantAccent) {
-      if (wantAccent && prev.words.length >= 2) {
-        tiers.push({ accent: false, words: [w] });
-      } else {
-        prev.words.push(w);
-      }
-    } else {
-      tiers.push({ accent: wantAccent, words: [w] });
-    }
-  }
 
   return (
     <div
       style={{
         position: "absolute",
-        top: 215,
-        left: 72,
-        right: 72,
-        maxHeight: compact ? 200 : 255,
-        overflow: "hidden",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "flex-start",
-        textAlign: "left",
-        gap: compact ? 4 : 6,
-        opacity: fadeOut,
+        top: 1630,
+        left: 48,
+        right: 48,
+        transform: "translateY(-50%)",
+        whiteSpace: "pre-wrap",
+        textAlign: "center",
+        fontFamily: JAKARTA_FONT,
+        fontWeight: 700,
+        fontSize: 40,
+        lineHeight: 1.38,
         pointerEvents: "none",
-        zIndex: 70,
+        zIndex: 80,
       }}
     >
-      {tiers.slice(0, 3).map((tier, tIdx) => (
-        <div
-          key={tIdx}
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "baseline",
-            columnGap: tier.accent ? 13 : 10,
-            rowGap: 2,
-          }}
-        >
-          {tier.words.map((w, wIdx) => {
-            const wStartF = Math.round(w.start * fps);
-            const prog = interpolate(absFrame, [wStartF - 2, wStartF + 7], [0, 1], {
-              extrapolateLeft: "clamp",
-              extrapolateRight: "clamp",
-              easing: Easing.out(Easing.cubic),
-            });
-            const ty = interpolate(prog, [0, 1], [8, 0]);
-            return (
-              <span
-                key={`${wIdx}-${w.word}-${w.start}`}
-                style={{
-                  display: "inline-block",
-                  fontFamily: tier.accent ? serifFont : sansFont,
-                  fontSize: tier.accent ? (compact ? 46 : 56) : (compact ? 31 : 36),
-                  fontWeight: tier.accent ? 800 : 500,
-                  lineHeight: tier.accent ? 1.12 : 1.24,
-                  color: tier.accent ? "#B85D43" : "#3A3A3A",
-                  letterSpacing: tier.accent ? "-0.02em" : "-0.01em",
-                  opacity: prog,
-                  transform: `translateY(${ty}px)`,
-                }}
-              >
-                {w.word}
-              </span>
-            );
-          })}
-        </div>
-      ))}
+      {phrase.words.map((word, i) => {
+        const wStartF = Math.round((word.start - 0.06) * fps);
+        const wEndF = Math.round(word.end * fps);
+        const isHiddenWord = absFrame < wStartF;
+        const isActive = absFrame >= wStartF && absFrame <= wEndF;
+
+        return (
+          <span
+            key={`${i}-${word.word}-${word.start}`}
+            style={{
+              visibility: isHiddenWord ? "hidden" : "visible",
+              color: isActive ? "#A3482C" : "#211E1B",
+            }}
+          >
+            {i === 0 ? "" : i === phrase.breakAt ? "\n" : " "}
+            {word.word}
+          </span>
+        );
+      })}
     </div>
   );
 };
