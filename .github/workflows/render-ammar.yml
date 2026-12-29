@@ -5,11 +5,7 @@ on:
     branches:
       - main
     paths:
-      - 'src/scenes/AmmarBinYasirPart1Video.tsx'
-      - 'src/data/ammar-part1-timeline.ts'
-      - 'src/components/bilal/AmmarPart1EndCard.tsx'
       - 'public/images/ammar/part1/**'
-      - 'public/audio/ammar-part1-narasi.wav'
       - '.github/workflows/render-ammar.yml'
   workflow_dispatch:
 
@@ -64,7 +60,7 @@ jobs:
       - name: Install browser untuk Remotion
         run: npx remotion browser ensure
 
-      - name: Render AmmarBinYasirPart1 ke MP4
+      - name: Render AmmarPart1 final ke MP4
         run: npm run render:ammar-part1
 
       - name: Upload hasil video Ammar Part 1
