@@ -47,15 +47,15 @@ const HybridSubtitle: React.FC<{ time: number }> = ({ time }) => {
       style={{
         position: "absolute",
         top: 1630,
-        left: 56,
-        right: 56,
+        left: 48,
+        right: 48,
         transform: "translateY(-50%)",
         whiteSpace: "pre-wrap",
         textAlign: "center",
         fontFamily: jakarta,
         fontWeight: 700,
-        fontSize: 36,
-        lineHeight: 1.38,
+        fontSize: 45,
+        lineHeight: 1.36,
         pointerEvents: "none",
       }}
     >
