@@ -219,35 +219,26 @@ for seg in segments:
         for tok in norm(seg["text"]).split():
             all_words.append({"tok": tok, "start": seg["start"], "end": seg["end"]})
 
-def score_window(cue_tokens, win_tokens):
-    if not cue_tokens or not win_tokens:
-        return 0.0
-    hits = 0
-    for ct in cue_tokens:
-        if any(ct == wt or (len(ct) >= 4 and (ct in wt or wt in ct)) for wt in win_tokens):
-            hits += 1
-    return hits / len(cue_tokens)
-
+from difflib import SequenceMatcher
 found = []
 last_idx = 0
 for cue in cues:
-    cue_tokens = norm(cue).split()
-    best_score = 0.0
-    best_time = None
-    best_idx = last_idx
-    win_len = max(len(cue_tokens), 4)
-    for i in range(last_idx, max(last_idx + 1, len(all_words))):
-        win = [w["tok"] for w in all_words[i:i + win_len + 2]]
-        sc = score_window(cue_tokens, win)
-        if sc > best_score:
-            best_score = sc
-            best_time = all_words[i]["start"]
-            best_idx = i
-    if best_score >= 0.45 and best_time is not None:
-        found.append({"time": max(0.0, best_time - 0.15), "score": round(best_score, 3), "matched": True})
-        last_idx = best_idx + 1
+    tokens = norm(cue).split()
+    best = None
+    for i in range(last_idx, len(all_words)):
+        if all_words[i]['tok'] != tokens[0]:
+            continue
+        for n in range(max(1,len(tokens)-1), len(tokens)+2):
+            window = [w['tok'] for w in all_words[i:i+n]]
+            score = SequenceMatcher(None, tokens, window, autojunk=False).ratio()
+            if best is None or score > best[0]:
+                best = (score, i, len(window))
+    if best and best[0] >= 0.72:
+        score, i, count = best
+        found.append({'matched': True, 'time': all_words[i]['start'], 'score': score})
+        last_idx = i + count
     else:
-        found.append({"time": None, "score": round(best_score, 3), "matched": False})
+        found.append({'matched': False, 'time': None, 'score': 0})
 
 print(json.dumps({"engine": engine, "found": found, "words": [w for seg in segments for w in seg["words"]]}))
 `;
@@ -259,24 +250,23 @@ print(json.dumps({"engine": engine, "found": found, "words": [w for seg in segme
   );
 
   if (res.status !== 0) {
-    console.warn("Whisper alignment failed, falling back to silencedetect:", res.stderr);
+    console.warn("Whisper alignment failed, preserving existing files:", res.stderr);
     return null;
   }
 
   try {
     const parsed = JSON.parse(res.stdout.trim().split(/\r?\n/).pop());
     const matchedCount = parsed.found.filter((f) => f.matched).length;
-    if (matchedCount >= 6) {
-      const times = parsed.found.map((f, i) =>
-        f.matched && f.time !== null ? f.time : APPROX_RATIOS[i] * duration
-      );
+    if (matchedCount === CUE_PHRASES.length) {
+      const times = parsed.found.map((f) => f.time);
+      if (times.some((t, i) => !Number.isFinite(t) || t <= (i ? times[i-1] : 0) || t >= duration)) return null;
       return {
         method: `${parsed.engine} (${matchedCount}/9 cues matched)`,
         words: parsed.words,
-        transitionSeconds: enforceMinSpacing(times, duration),
+        transitionSeconds: times,
       };
     }
-    console.warn(`Whisper only matched ${matchedCount}/9 cues; falling back to silencedetect.`);
+    console.warn(`Whisper only matched ${matchedCount}/9 cues; preserving existing files.`);
     return null;
   } catch (err) {
     console.warn("Could not parse Whisper output:", err.message);
@@ -427,7 +417,7 @@ function main() {
   const totalFrames = Math.ceil(durationSeconds * FPS);
 
   const valid = saved.hasAudio && saved.audioSha256 === audioSha256 && saved.fps === FPS &&
-    saved.audioPath === OUT_AUDIO_REL && saved.totalFrames === totalFrames &&
+    Array.isArray(saved.words) && saved.words.length > 0 && saved.audioPath === OUT_AUDIO_REL && saved.totalFrames === totalFrames &&
     /whisper/i.test(saved.method) && Array.isArray(saved.marks) && saved.marks.length === 11 &&
     saved.marks[0] === 0 && saved.marks.at(-1) === totalFrames &&
     saved.marks.every((n, i, a) => Number.isInteger(n) && (!i || n > a[i-1]));
@@ -441,7 +431,11 @@ function main() {
     fs.rmSync(activeAudioPath, {force: true});
     throw new Error('Timing tidak terverifikasi. Jalankan sinkronisasi lokal dengan Whisper dan periksa rekaman sebelum render.');
   }
-  const marks = buildMarks(alignment.transitionSeconds, totalFrames);
+  const marks = [0, ...alignment.transitionSeconds.map(t => Math.ceil(t*FPS)), totalFrames];
+  if (marks.some((v,i) => i > 0 && v <= marks[i-1])) {
+    fs.rmSync(activeAudioPath, {force: true});
+    throw new Error('Periksa urutan frame Iltifat.');
+  }
   fs.renameSync(activeAudioPath, OUT_AUDIO_ABS);
 
   const payload = {
