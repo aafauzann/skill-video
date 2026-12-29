@@ -54,8 +54,8 @@ const HybridSubtitle: React.FC<{ time: number }> = ({ time }) => {
         textAlign: "center",
         fontFamily: jakarta,
         fontWeight: 700,
-        fontSize: 45,
-        lineHeight: 1.36,
+        fontSize: 40,
+        lineHeight: 1.38,
         pointerEvents: "none",
       }}
     >
@@ -482,6 +482,7 @@ const Mukjizat3SceneView: React.FC<{ scene: Mukjizat3SceneConfig }> = ({
           <MukjizatPart3Visual
             visual={scene.visual}
             localFrame={localFrame}
+            absTimeSec={(scene.startFrame + localFrame) / fps}
             fontFamily={INTER_FONT}
             serifFont={SERIF_FONT}
           />
