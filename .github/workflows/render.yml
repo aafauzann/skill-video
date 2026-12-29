@@ -68,6 +68,9 @@ jobs:
       - name: Install browser untuk Remotion
         run: npx remotion browser ensure
 
+      - name: Periksa durasi rekaman final
+        run: python3 .agent/skills/seri-ammar/ammar.py part1 public/audio/amar-1.wav
+
       - name: Render AmmarPart1 ke MP4
         run: npx remotion render src/Root.tsx AmmarPart1 out/ammar-part1.mp4 --codec=h264 --crf=18
 
