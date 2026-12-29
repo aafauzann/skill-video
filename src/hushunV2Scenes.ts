@@ -269,10 +269,10 @@ export const HUSHUN_V2_SCENES: HushunV2SceneConfig[] = [
     ibarotImage: "images/hushun-v2/kitab-tahafut-239-ibarot.png",
     ibarotAspect: 364 / 244,
     highlights: [
-      { leftPct: 0.82, topPct: 2.05, widthPct: 91.76, heightPct: 8.61, startSec: 141.4, endSec: 144.0 },
-      { leftPct: 89.01, topPct: 12.70, widthPct: 10.16, heightPct: 6.56, startSec: 144.0, endSec: 145.4 },
-      { leftPct: 1.65, topPct: 82.79, widthPct: 91.76, heightPct: 9.02, startSec: 146.2, endSec: 149.2 },
-      { leftPct: 66.21, topPct: 92.21, widthPct: 32.97, heightPct: 7.79, startSec: 149.2, endSec: 151.2 },
+      { leftPct: 0.82, topPct: 2.05, widthPct: 91.76, heightPct: 8.61, startSec: 146.54, endSec: 149.2 },
+      { leftPct: 89.01, topPct: 12.70, widthPct: 10.16, heightPct: 6.56, startSec: 149.2, endSec: 150.1 },
+      { leftPct: 1.65, topPct: 82.79, widthPct: 91.76, heightPct: 9.02, startSec: 150.1, endSec: 151.3 },
+      { leftPct: 66.21, topPct: 92.21, widthPct: 32.97, heightPct: 7.79, startSec: 151.3, endSec: 152.0 },
     ],
   }),
 
@@ -324,9 +324,9 @@ export const HUSHUN_V2_SCENES: HushunV2SceneConfig[] = [
     ibarotImage: "images/hushun-v2/kitab-hlm89-bantahan-ibarot.png",
     ibarotAspect: 344 / 74,
     highlights: [
-      { leftPct: 0.58, topPct: 4.05, widthPct: 98.55, heightPct: 28.38, startSec: 192.6, endSec: 196.2 },
-      { leftPct: 0.58, topPct: 37.84, widthPct: 98.84, heightPct: 25.68, startSec: 196.3, endSec: 200.2 },
-      { leftPct: 32.56, topPct: 70.27, widthPct: 66.57, heightPct: 24.32, startSec: 200.3, endSec: 203.8 },
+      { leftPct: 0.58, topPct: 4.05, widthPct: 98.55, heightPct: 28.38, startSec: 194.0, endSec: 196.6 },
+      { leftPct: 0.58, topPct: 37.84, widthPct: 98.84, heightPct: 25.68, startSec: 196.84, endSec: 201.8 },
+      { leftPct: 32.56, topPct: 70.27, widthPct: 66.57, heightPct: 24.32, startSec: 202.0, endSec: 205.2 },
     ],
   }),
 
@@ -353,12 +353,12 @@ export const HUSHUN_V2_SCENES: HushunV2SceneConfig[] = [
     ibarotImage: "images/hushun-v2/kitab-hlm90-ibarot.png",
     ibarotAspect: 341 / 100,
     highlights: [
-      { leftPct: 0.59, topPct: 26.0, widthPct: 29.33, heightPct: 24.0, startSec: 231.0, endSec: 233.2 },
-      { leftPct: 72.14, topPct: 51.0, widthPct: 27.27, heightPct: 26.0, startSec: 233.4, endSec: 235.8 },
+      { leftPct: 0.59, topPct: 26.0, widthPct: 29.33, heightPct: 24.0, startSec: 234.04, endSec: 235.1 },
+      { leftPct: 72.14, topPct: 51.0, widthPct: 27.27, heightPct: 26.0, startSec: 235.12, endSec: 236.4 },
     ],
   }),
 
-  // Kembali ke Hlm. 89 #2 (baris 12–17) -> skyDome di paruh kedua
+  // Kembali ke Hlm. 89 #2 (baris 12–17) -> HikmahTasyjirView mulai 252.0s
   makeV2Scene({
     id: "11-hikmah",
     kind: "hikmah",
@@ -370,10 +370,10 @@ export const HUSHUN_V2_SCENES: HushunV2SceneConfig[] = [
     ibarotImage: "images/hushun-v2/kitab-hlm89-hikmah-ibarot.png",
     ibarotAspect: 345 / 141,
     highlights: [
-      { leftPct: 1.16, topPct: 0.0, widthPct: 32.17, heightPct: 14.18, startSec: 240.2, endSec: 242.6 },
-      { leftPct: 0.87, topPct: 17.73, widthPct: 97.97, heightPct: 13.48, startSec: 242.7, endSec: 245.4 },
-      { leftPct: 0.87, topPct: 67.38, widthPct: 98.55, heightPct: 14.18, startSec: 246.2, endSec: 249.6 },
-      { leftPct: 87.83, topPct: 86.52, widthPct: 11.30, heightPct: 13.48, startSec: 249.7, endSec: 251.4 },
+      { leftPct: 1.16, topPct: 0.0, widthPct: 32.17, heightPct: 14.18, startSec: 250.0, endSec: 251.1 },
+      { leftPct: 0.87, topPct: 17.73, widthPct: 97.97, heightPct: 13.48, startSec: 251.1, endSec: 252.0 },
+      { leftPct: 0.87, topPct: 67.38, widthPct: 98.55, heightPct: 14.18, startSec: 252.0, endSec: 252.3 },
+      { leftPct: 87.83, topPct: 86.52, widthPct: 11.30, heightPct: 13.48, startSec: 252.0, endSec: 252.3 },
     ],
   }),
 

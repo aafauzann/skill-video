@@ -435,10 +435,10 @@ const MetodeView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) => {
   const { fps } = useVideoConfig();
   const absFrame = toFrame(absTimeSec, fps);
   const items = [
-    { num: "01", title: "Ayat Al-Qur'an", desc: "QS. Yasin : 38 tentang peredaran matahari", t: 21.8 },
-    { num: "02", title: "Riwayat Hadis", desc: "Hadis Nabi Yusya' bin Nun as. (HR. Ahmad)", t: 24.4 },
-    { num: "03", title: "Fondasi Akidah", desc: "Kausalitas menurut Imam Al-Ghazali", t: 26.8 },
-    { num: "04", title: "Jawaban Syaikh Husain Al-Jisr", desc: "Kitab Al-Hushun al-Hamidiyyah (hlm. 88–90)", t: 29.4 },
+    { num: "01", title: "Ayat Al-Qur'an", desc: "QS. Yasin : 38 tentang peredaran matahari", t: 24.32 },
+    { num: "02", title: "Riwayat Hadis", desc: "Hadis Nabi Yusya' bin Nun as. (HR. Ahmad)", t: 25.08 },
+    { num: "03", title: "Fondasi Akidah", desc: "Kausalitas menurut Imam Al-Ghazali", t: 26.44 },
+    { num: "04", title: "Jawaban Syaikh Husain Al-Jisr", desc: "Kitab Al-Hushun al-Hamidiyyah (hlm. 88–90)", t: 28.3 },
   ];
 
   return (
@@ -521,22 +521,22 @@ const MetodeView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) => {
   );
 };
 
-/** Perbandingan singkat di paruh kedua Hook (10.2–20.8s) */
+/** Perbandingan singkat di paruh kedua Hook (12.62–20.8s) — sync Whisper */
 const HookComparisonView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) => {
   const { fps } = useVideoConfig();
   const absFrame = toFrame(absTimeSec, fps);
-  const show = absFrame >= toFrame(10.2, fps);
+  const show = absFrame >= toFrame(12.62, fps);
   if (!show) return null;
 
   const leftP = spring({
-    frame: Math.max(0, absFrame - toFrame(10.2, fps)),
+    frame: Math.max(0, absFrame - toFrame(12.62, fps)),
     fps,
     config: { damping: 24, stiffness: 130 },
   });
   const rightP =
-    absFrame >= toFrame(13.2, fps)
+    absFrame >= toFrame(15.4, fps)
       ? spring({
-          frame: absFrame - toFrame(13.2, fps),
+          frame: absFrame - toFrame(15.4, fps),
           fps,
           config: { damping: 24, stiffness: 130 },
         })
@@ -647,32 +647,47 @@ const HookComparisonView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) =>
   );
 };
 
-/** Tasyjir QS. Yasin : 38 di paruh kedua Scene 02 (54.0–63.64s) */
+/** Tasyjir QS. Yasin : 38 (54.56–63.64s) — urutan baca & waktu dikunci persis ke audio */
 const QuranTasyjirView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) => {
   const { fps } = useVideoConfig();
   const absFrame = toFrame(absTimeSec, fps);
-  const startF = toFrame(54.0, fps);
   const rootP = spring({
-    frame: Math.max(0, absFrame - startF),
+    frame: Math.max(0, absFrame - toFrame(55.5, fps)),
     fps,
     config: { damping: 24, stiffness: 130 },
   });
-  const lineP = interpolate(absFrame, [startF + 14, startF + 34], [0, 1], {
+  const leftLine = interpolate(absFrame, [toFrame(56.5, fps), toFrame(57.2, fps)], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const branchP =
-    absFrame >= startF + 26
+  const leftBox =
+    absFrame >= toFrame(56.8, fps)
       ? spring({
-          frame: absFrame - (startF + 26),
+          frame: absFrame - toFrame(56.8, fps),
           fps,
           config: { damping: 24, stiffness: 140 },
         })
       : 0;
-  const footP =
-    absFrame >= startF + 56
+  const rightLine = interpolate(absFrame, [toFrame(58.5, fps), toFrame(59.2, fps)], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const rightBox =
+    absFrame >= toFrame(58.72, fps)
       ? spring({
-          frame: absFrame - (startF + 56),
+          frame: absFrame - toFrame(58.72, fps),
+          fps,
+          config: { damping: 24, stiffness: 140 },
+        })
+      : 0;
+  const mergeLine = interpolate(absFrame, [toFrame(60.8, fps), toFrame(61.5, fps)], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const footP =
+    absFrame >= toFrame(61.44, fps)
+      ? spring({
+          frame: absFrame - toFrame(61.44, fps),
           fps,
           config: { damping: 24, stiffness: 140 },
         })
@@ -694,7 +709,7 @@ const QuranTasyjirView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) => {
           strokeLinecap="round"
           pathLength={100}
           strokeDasharray={100}
-          strokeDashoffset={100 * (1 - lineP)}
+          strokeDashoffset={100 * (1 - leftLine)}
         />
         <path
           d="M 492 174 L 492 232 L 744 232 L 744 288"
@@ -704,7 +719,7 @@ const QuranTasyjirView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) => {
           strokeLinecap="round"
           pathLength={100}
           strokeDasharray={100}
-          strokeDashoffset={100 * (1 - lineP)}
+          strokeDashoffset={100 * (1 - rightLine)}
         />
         <path
           d="M 240 532 L 240 594 L 492 594 L 492 646"
@@ -714,7 +729,7 @@ const QuranTasyjirView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) => {
           strokeLinecap="round"
           pathLength={100}
           strokeDasharray={100}
-          strokeDashoffset={100 * (1 - footP)}
+          strokeDashoffset={100 * (1 - mergeLine)}
         />
         <path
           d="M 744 532 L 744 594 L 492 594 L 492 646"
@@ -724,42 +739,42 @@ const QuranTasyjirView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) => {
           strokeLinecap="round"
           pathLength={100}
           strokeDasharray={100}
-          strokeDashoffset={100 * (1 - footP)}
+          strokeDashoffset={100 * (1 - mergeLine)}
         />
       </svg>
 
       <div
         style={{
           position: "absolute",
-          left: 150,
+          left: 140,
           top: 0,
-          width: 684,
+          width: 704,
           opacity: rootP,
           transform: `scale(${interpolate(rootP, [0, 1], [0.92, 1])})`,
         }}
       >
         <EditorialCard style={{ padding: "24px 32px", textAlign: "center" }}>
           <div
-            dir="rtl"
             style={{
-              fontFamily: AMIRI_FONT,
-              fontSize: 40,
-              fontWeight: 700,
+              fontFamily: INTER_FONT,
+              fontSize: 22,
+              fontWeight: 800,
+              letterSpacing: "0.14em",
               color: HUSHUN_V2_COLORS.accent,
             }}
           >
-            تَقْدِيرُ الْعَزِيزِ الْعَلِيمِ
+            SELURUH BENDA LANGIT
           </div>
           <div
             style={{
               fontFamily: SERIF_FONT,
-              fontSize: 27,
+              fontSize: 31,
               fontWeight: 700,
               color: HUSHUN_V2_COLORS.ink,
-              marginTop: 6,
+              marginTop: 8,
             }}
           >
-            Ketetapan Allah Yang Maha Kuasa
+            Matahari, Bumi & Bulan
           </div>
         </EditorialCard>
       </div>
@@ -770,45 +785,8 @@ const QuranTasyjirView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) => {
           left: 16,
           top: 288,
           width: 448,
-          opacity: branchP,
-          transform: `translateY(${interpolate(branchP, [0, 1], [18, 0])}px)`,
-        }}
-      >
-        <EditorialCard style={{ padding: "28px 26px", minHeight: 244, textAlign: "center" }}>
-          <div
-            style={{
-              fontFamily: INTER_FONT,
-              fontSize: 21,
-              fontWeight: 800,
-              letterSpacing: "0.14em",
-              color: HUSHUN_V2_COLORS.accent,
-              marginBottom: 12,
-            }}
-          >
-            MATAHARI
-          </div>
-          <div
-            style={{
-              fontFamily: SERIF_FONT,
-              fontSize: 30,
-              fontWeight: 700,
-              color: HUSHUN_V2_COLORS.ink,
-              lineHeight: 1.38,
-            }}
-          >
-            Berjalan teratur di garis peredarannya
-          </div>
-        </EditorialCard>
-      </div>
-
-      <div
-        style={{
-          position: "absolute",
-          left: 520,
-          top: 288,
-          width: 448,
-          opacity: branchP,
-          transform: `translateY(${interpolate(branchP, [0, 1], [18, 0])}px)`,
+          opacity: leftBox,
+          transform: `translateY(${interpolate(leftBox, [0, 1], [18, 0])}px)`,
         }}
       >
         <EditorialCard style={{ padding: "28px 26px", minHeight: 244, textAlign: "center" }}>
@@ -822,18 +800,55 @@ const QuranTasyjirView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) => {
               marginBottom: 12,
             }}
           >
-            BUMI & BULAN
+            TIDAK MANDIRI
           </div>
           <div
             style={{
               fontFamily: SERIF_FONT,
-              fontSize: 30,
+              fontSize: 29,
               fontWeight: 700,
               color: HUSHUN_V2_COLORS.ink,
               lineHeight: 1.38,
             }}
           >
-            Tunduk penuh di bawah perintah-Nya
+            Bergerak bukan karena kehendaknya sendiri
+          </div>
+        </EditorialCard>
+      </div>
+
+      <div
+        style={{
+          position: "absolute",
+          left: 520,
+          top: 288,
+          width: 448,
+          opacity: rightBox,
+          transform: `translateY(${interpolate(rightBox, [0, 1], [18, 0])}px)`,
+        }}
+      >
+        <EditorialCard style={{ padding: "28px 26px", minHeight: 244, textAlign: "center" }}>
+          <div
+            style={{
+              fontFamily: INTER_FONT,
+              fontSize: 21,
+              fontWeight: 800,
+              letterSpacing: "0.14em",
+              color: HUSHUN_V2_COLORS.accent,
+              marginBottom: 12,
+            }}
+          >
+            TUNDUK PENUH
+          </div>
+          <div
+            style={{
+              fontFamily: SERIF_FONT,
+              fontSize: 29,
+              fontWeight: 700,
+              color: HUSHUN_V2_COLORS.ink,
+              lineHeight: 1.38,
+            }}
+          >
+            Di bawah kendali mutlak Allah Ta'ala
           </div>
         </EditorialCard>
       </div>
@@ -852,32 +867,47 @@ const QuranTasyjirView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) => {
           style={{
             backgroundColor: HUSHUN_V2_COLORS.accent,
             borderRadius: 18,
-            padding: "24px 34px",
+            padding: "22px 34px",
             textAlign: "center",
-            fontFamily: SERIF_FONT,
-            fontSize: 29,
-            fontWeight: 700,
             color: "#FFFDF8",
-            lineHeight: 1.38,
             boxShadow: "0 18px 40px rgba(184, 93, 67, 0.25)",
           }}
         >
-          Seluruh benda langit bergerak bukan karena kehendaknya sendiri
+          <div
+            dir="rtl"
+            style={{
+              fontFamily: AMIRI_FONT,
+              fontSize: 38,
+              fontWeight: 700,
+              lineHeight: 1.35,
+            }}
+          >
+            تَقْدِيرُ الْعَزِيزِ الْعَلِيمِ
+          </div>
+          <div
+            style={{
+              fontFamily: SERIF_FONT,
+              fontSize: 26,
+              fontWeight: 700,
+              marginTop: 14,
+            }}
+          >
+            Ketetapan Allah Yang Maha Kuasa lagi Maha Mengetahui
+          </div>
         </div>
       </div>
     </div>
   );
 };
 
-/** Ringkasan penilaian ulama hadis di akhir Scene 03 (88.5–94.94s) */
+/** Ringkasan penilaian ulama hadis di akhir Scene 03 (89.42–94.94s) — sync Whisper */
 const HadithStatusTasyjirView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) => {
   const { fps } = useVideoConfig();
   const absFrame = toFrame(absTimeSec, fps);
-  const startF = toFrame(88.5, fps);
   const nodes = [
-    { tag: "SUMBER RIWAYAT", title: "HR. Ahmad dari Abu Hurairah ra.", delay: 0 },
-    { tag: "PERISTIWA", title: "Penaklukan Baitul Maqdis bersama Nabi Yusya' as.", delay: 18 },
-    { tag: "NILAI KEIMANAN", title: "Termasuk mukjizat agung yang layak diimani", delay: 36 },
+    { tag: "SUMBER RIWAYAT", title: "HR. Ahmad dari Abu Hurairah ra.", t: 89.42 },
+    { tag: "PERISTIWA", title: "Penahanan matahari untuk Nabi Yusya' as.", t: 90.86 },
+    { tag: "STATUS HADIS", title: "Dinilai shahih oleh para ulama hadis", t: 93.6 },
   ];
 
   return (
@@ -894,10 +924,11 @@ const HadithStatusTasyjirView: React.FC<{ absTimeSec: number }> = ({ absTimeSec 
       }}
     >
       {nodes.map((n, i) => {
+        const nodeStartF = toFrame(n.t, fps);
         const p =
-          absFrame >= startF + n.delay
+          absFrame >= nodeStartF
             ? spring({
-                frame: absFrame - (startF + n.delay),
+                frame: absFrame - nodeStartF,
                 fps,
                 config: { damping: 24, stiffness: 140 },
               })
@@ -943,7 +974,14 @@ const HadithStatusTasyjirView: React.FC<{ absTimeSec: number }> = ({ absTimeSec 
                   width: 4,
                   height: 44,
                   backgroundColor: HUSHUN_V2_COLORS.accent,
-                  opacity: p,
+                  opacity:
+                    absFrame >= toFrame(nodes[i + 1].t, fps)
+                      ? spring({
+                          frame: absFrame - toFrame(nodes[i + 1].t, fps),
+                          fps,
+                          config: { damping: 24, stiffness: 140 },
+                        })
+                      : 0,
                 }}
               />
             )}
@@ -954,249 +992,245 @@ const HadithStatusTasyjirView: React.FC<{ absTimeSec: number }> = ({ absTimeSec 
   );
 };
 
-/** Hukum I Newton: rotasi -> pendulum & analogi SVG bus direm -> Tasyjir 2 cabang inersia */
+/**
+ * Hukum I Newton & Bus SVG — dikunci persis ke audio (Whisper src/subtitles.json):
+ * - 106.74s: Root "Hukum I Newton — Sifat Kelembaman (Inersia)" ("hukum kelembaman atau hukum satu Newton")
+ * - 110.30s: Cabang 01 ("Setiap benda yang sedang bergerak...")
+ * - 114.38s: Cabang 02 ("kecuali ada gaya luar yang menahannya")
+ * - 117.02s: Kartu SVG bus melaju ("seperti saat kita naik bus yang melaju kencang")
+ * - 120.52s: Panah REM ("direm mendadak")
+ * - 122.90s: Panah inersia "Badan tetap terdorong maju" ("tapi tubuh kita otomatis terdorong ke depan")
+ */
 const InersiaView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) => {
   const { fps } = useVideoConfig();
   const absFrame = toFrame(absTimeSec, fps);
-  const showRules = absFrame >= toFrame(106.0, fps) && absTimeSec < 115.0;
-  const showTasyjir = absTimeSec >= 115.0;
+  if (absTimeSec < 106.74) return null;
 
-  const rulesP = showRules
-    ? interpolate(absFrame, [toFrame(106.0, fps), toFrame(106.8, fps)], [0, 1], {
-        extrapolateLeft: "clamp",
-        extrapolateRight: "clamp",
-        easing: Easing.out(Easing.cubic),
-      })
-    : 0;
-
-  const tP = showTasyjir
-    ? spring({
-        frame: Math.max(0, absFrame - toFrame(115.0, fps)),
-        fps,
-        config: { damping: 24, stiffness: 130 },
-      })
-    : 0;
-
-  if (showTasyjir) {
-    return (
-      <div style={{ position: "absolute", left: 48, top: 530, width: 984, height: 820 }}>
-        <svg
-          width={984}
-          height={820}
-          viewBox="0 0 984 820"
-          style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
-        >
-          <path
-            d="M 492 150 L 492 214 L 240 214 L 240 272"
-            fill="none"
-            stroke={HUSHUN_V2_COLORS.accent}
-            strokeWidth={5}
-            strokeLinecap="round"
-            pathLength={100}
-            strokeDasharray={100}
-            strokeDashoffset={100 * (1 - tP)}
-          />
-          <path
-            d="M 492 150 L 492 214 L 744 214 L 744 272"
-            fill="none"
-            stroke={HUSHUN_V2_COLORS.accent}
-            strokeWidth={5}
-            strokeLinecap="round"
-            pathLength={100}
-            strokeDasharray={100}
-            strokeDashoffset={100 * (1 - tP)}
-          />
-        </svg>
-
-        <div style={{ position: "absolute", left: 162, top: 0, width: 660, opacity: tP }}>
-          <EditorialCard style={{ padding: "24px 30px", textAlign: "center" }}>
-            <div
-              style={{
-                fontFamily: INTER_FONT,
-                fontSize: 22,
-                fontWeight: 800,
-                letterSpacing: "0.14em",
-                color: HUSHUN_V2_COLORS.accent,
-              }}
-            >
-              HUKUM I NEWTON
-            </div>
-            <div
-              style={{
-                fontFamily: SERIF_FONT,
-                fontSize: 34,
-                fontWeight: 700,
-                color: HUSHUN_V2_COLORS.ink,
-                marginTop: 6,
-              }}
-            >
-              Sifat Kelembaman (Inersia)
-            </div>
-          </EditorialCard>
-        </div>
-
-        <div style={{ position: "absolute", left: 16, top: 272, width: 448, opacity: tP }}>
-          <EditorialCard style={{ padding: "30px 26px", minHeight: 256, textAlign: "center" }}>
-            <div
-              style={{
-                fontFamily: INTER_FONT,
-                fontSize: 21,
-                fontWeight: 800,
-                letterSpacing: "0.12em",
-                color: HUSHUN_V2_COLORS.secondary,
-                marginBottom: 14,
-              }}
-            >
-              BENDA DIAM
-            </div>
-            <div
-              style={{
-                fontFamily: SERIF_FONT,
-                fontSize: 32,
-                fontWeight: 700,
-                color: HUSHUN_V2_COLORS.ink,
-                lineHeight: 1.38,
-              }}
-            >
-              Cenderung tetap diam
-            </div>
-          </EditorialCard>
-        </div>
-
-        <div style={{ position: "absolute", left: 520, top: 272, width: 448, opacity: tP }}>
-          <EditorialCard style={{ padding: "30px 26px", minHeight: 256, textAlign: "center" }}>
-            <div
-              style={{
-                fontFamily: INTER_FONT,
-                fontSize: 21,
-                fontWeight: 800,
-                letterSpacing: "0.12em",
-                color: HUSHUN_V2_COLORS.accent,
-                marginBottom: 14,
-              }}
-            >
-              BENDA BERGERAK
-            </div>
-            <div
-              style={{
-                fontFamily: SERIF_FONT,
-                fontSize: 32,
-                fontWeight: 700,
-                color: HUSHUN_V2_COLORS.ink,
-                lineHeight: 1.38,
-              }}
-            >
-              Cenderung terus melaju
-            </div>
-          </EditorialCard>
-        </div>
-
-        {/* Analogi visual SVG kendaraan direm mendadak */}
-        <div style={{ position: "absolute", left: 48, top: 576, width: 888, opacity: tP }}>
-          <EditorialCard style={{ padding: "22px 32px" }}>
-            <svg width="100%" height="118" viewBox="0 0 820 118">
-              <line x1="20" y1="100" x2="800" y2="100" stroke="#4A5D6E" strokeWidth="3" strokeDasharray="10 8" />
-              {/* Badan bus editorial */}
-              <rect x="190" y="28" width="290" height="58" rx="12" fill="#F5EFE6" stroke="#1E1E1E" strokeWidth="3.5" />
-              <rect x="210" y="40" width="52" height="26" rx="4" fill="#FFFDF8" stroke="#4A5D6E" strokeWidth="2" />
-              <rect x="276" y="40" width="52" height="26" rx="4" fill="#FFFDF8" stroke="#4A5D6E" strokeWidth="2" />
-              <rect x="342" y="40" width="52" height="26" rx="4" fill="#FFFDF8" stroke="#4A5D6E" strokeWidth="2" />
-              <rect x="408" y="40" width="54" height="26" rx="4" fill="#FFFDF8" stroke="#4A5D6E" strokeWidth="2" />
-              <circle cx="245" cy="90" r="12" fill="#1E1E1E" />
-              <circle cx="425" cy="90" r="12" fill="#1E1E1E" />
-              {/* Panah rem (kiri) */}
-              <path d="M 162 58 L 96 58 M 114 44 L 96 58 L 114 72" fill="none" stroke="#4A5D6E" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
-              <text x="128" y="34" textAnchor="middle" fontFamily={INTER_FONT} fontSize="18" fontWeight="700" fill="#4A5D6E">REM</text>
-              {/* Panah inersia ke depan (kanan) */}
-              <path d="M 510 58 L 620 58 M 600 42 L 620 58 L 600 74" fill="none" stroke="#B85D43" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" />
-              <text x="645" y="53" fontFamily={SERIF_FONT} fontSize="22" fontWeight="700" fill="#B85D43">Badan tetap</text>
-              <text x="645" y="79" fontFamily={SERIF_FONT} fontSize="22" fontWeight="700" fill="#B85D43">terdorong maju</text>
-            </svg>
-          </EditorialCard>
-        </div>
-      </div>
-    );
-  }
+  const rootP = spring({
+    frame: Math.max(0, absFrame - toFrame(106.74, fps)),
+    fps,
+    config: { damping: 24, stiffness: 130 },
+  });
+  const leftLine = interpolate(absFrame, [toFrame(109.9, fps), toFrame(110.6, fps)], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const leftBox =
+    absFrame >= toFrame(110.3, fps)
+      ? spring({
+          frame: absFrame - toFrame(110.3, fps),
+          fps,
+          config: { damping: 24, stiffness: 140 },
+        })
+      : 0;
+  const rightLine = interpolate(absFrame, [toFrame(114.0, fps), toFrame(114.7, fps)], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const rightBox =
+    absFrame >= toFrame(114.38, fps)
+      ? spring({
+          frame: absFrame - toFrame(114.38, fps),
+          fps,
+          config: { damping: 24, stiffness: 140 },
+        })
+      : 0;
+  const busBox =
+    absFrame >= toFrame(117.02, fps)
+      ? spring({
+          frame: absFrame - toFrame(117.02, fps),
+          fps,
+          config: { damping: 24, stiffness: 140 },
+        })
+      : 0;
+  const remP = interpolate(absFrame, [toFrame(120.52, fps), toFrame(121.0, fps)], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const fwdP = interpolate(absFrame, [toFrame(122.9, fps), toFrame(123.5, fps)], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
 
   return (
-    <div
-      style={{
-        position: "absolute",
-        left: 64,
-        right: 64,
-        top: 1120,
-        display: "flex",
-        flexDirection: "column",
-        gap: 20,
-        opacity: rulesP,
-        transform: `translateY(${interpolate(rulesP, [0, 1], [24, 0])}px)`,
-      }}
-    >
-      <EditorialCard style={{ padding: "24px 32px" }}>
-        <div
-          style={{
-            fontFamily: INTER_FONT,
-            fontSize: 22,
-            fontWeight: 800,
-            letterSpacing: "0.14em",
-            color: HUSHUN_V2_COLORS.accent,
-            marginBottom: 8,
-          }}
-        >
-          HUKUM I NEWTON • INERSIA
-        </div>
-        <div
-          style={{
-            fontFamily: SERIF_FONT,
-            fontSize: 31,
-            fontWeight: 700,
-            color: HUSHUN_V2_COLORS.ink,
-            lineHeight: 1.38,
-          }}
-        >
-          Benda diam → cenderung tetap diam
-        </div>
-        <div
-          style={{
-            fontFamily: SERIF_FONT,
-            fontSize: 31,
-            fontWeight: 700,
-            color: HUSHUN_V2_COLORS.ink,
-            lineHeight: 1.38,
-            marginTop: 6,
-          }}
-        >
-          Benda bergerak → cenderung terus bergerak
-        </div>
-      </EditorialCard>
+    <div style={{ position: "absolute", left: 48, top: 530, width: 984, height: 820 }}>
+      <svg
+        width={984}
+        height={820}
+        viewBox="0 0 984 820"
+        style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
+      >
+        <path
+          d="M 492 150 L 492 214 L 240 214 L 240 272"
+          fill="none"
+          stroke={HUSHUN_V2_COLORS.accent}
+          strokeWidth={5}
+          strokeLinecap="round"
+          pathLength={100}
+          strokeDasharray={100}
+          strokeDashoffset={100 * (1 - leftLine)}
+        />
+        <path
+          d="M 492 150 L 492 214 L 744 214 L 744 272"
+          fill="none"
+          stroke={HUSHUN_V2_COLORS.accent}
+          strokeWidth={5}
+          strokeLinecap="round"
+          pathLength={100}
+          strokeDasharray={100}
+          strokeDashoffset={100 * (1 - rightLine)}
+        />
+      </svg>
+
+      <div style={{ position: "absolute", left: 162, top: 0, width: 660, opacity: rootP }}>
+        <EditorialCard style={{ padding: "24px 30px", textAlign: "center" }}>
+          <div
+            style={{
+              fontFamily: INTER_FONT,
+              fontSize: 22,
+              fontWeight: 800,
+              letterSpacing: "0.14em",
+              color: HUSHUN_V2_COLORS.accent,
+            }}
+          >
+            HUKUM I NEWTON
+          </div>
+          <div
+            style={{
+              fontFamily: SERIF_FONT,
+              fontSize: 34,
+              fontWeight: 700,
+              color: HUSHUN_V2_COLORS.ink,
+              marginTop: 6,
+            }}
+          >
+            Sifat Kelembaman (Inersia)
+          </div>
+        </EditorialCard>
+      </div>
 
       <div
         style={{
-          backgroundColor: "rgba(74, 93, 110, 0.12)",
-          border: `1.5px solid rgba(74, 93, 110, 0.3)`,
-          borderRadius: 14,
-          padding: "16px 26px",
-          fontFamily: INTER_FONT,
-          fontSize: 25,
-          fontWeight: 600,
-          color: HUSHUN_V2_COLORS.ink,
-          textAlign: "center",
+          position: "absolute",
+          left: 16,
+          top: 272,
+          width: 448,
+          opacity: leftBox,
+          transform: `translateY(${interpolate(leftBox, [0, 1], [18, 0])}px)`,
         }}
       >
-        Seperti penumpang yang terdorong maju saat kendaraan direm mendadak
+        <EditorialCard style={{ padding: "30px 26px", minHeight: 256, textAlign: "center" }}>
+          <div
+            style={{
+              fontFamily: INTER_FONT,
+              fontSize: 21,
+              fontWeight: 800,
+              letterSpacing: "0.12em",
+              color: HUSHUN_V2_COLORS.accent,
+              marginBottom: 14,
+            }}
+          >
+            BENDA BERGERAK
+          </div>
+          <div
+            style={{
+              fontFamily: SERIF_FONT,
+              fontSize: 31,
+              fontWeight: 700,
+              color: HUSHUN_V2_COLORS.ink,
+              lineHeight: 1.38,
+            }}
+          >
+            Cenderung mempertahankan geraknya
+          </div>
+        </EditorialCard>
+      </div>
+
+      <div
+        style={{
+          position: "absolute",
+          left: 520,
+          top: 272,
+          width: 448,
+          opacity: rightBox,
+          transform: `translateY(${interpolate(rightBox, [0, 1], [18, 0])}px)`,
+        }}
+      >
+        <EditorialCard style={{ padding: "30px 26px", minHeight: 256, textAlign: "center" }}>
+          <div
+            style={{
+              fontFamily: INTER_FONT,
+              fontSize: 21,
+              fontWeight: 800,
+              letterSpacing: "0.12em",
+              color: HUSHUN_V2_COLORS.secondary,
+              marginBottom: 14,
+            }}
+          >
+            GAYA LUAR
+          </div>
+          <div
+            style={{
+              fontFamily: SERIF_FONT,
+              fontSize: 31,
+              fontWeight: 700,
+              color: HUSHUN_V2_COLORS.ink,
+              lineHeight: 1.38,
+            }}
+          >
+            Diperlukan untuk menahannya
+          </div>
+        </EditorialCard>
+      </div>
+
+      {/* Analogi visual SVG kendaraan direm mendadak — bertahap sesuai ucapan */}
+      <div
+        style={{
+          position: "absolute",
+          left: 48,
+          top: 576,
+          width: 888,
+          opacity: busBox,
+          transform: `translateY(${interpolate(busBox, [0, 1], [18, 0])}px)`,
+        }}
+      >
+        <EditorialCard style={{ padding: "22px 32px" }}>
+          <svg width="100%" height="118" viewBox="0 0 820 118">
+            <line x1="20" y1="100" x2="800" y2="100" stroke="#4A5D6E" strokeWidth="3" strokeDasharray="10 8" />
+            {/* Badan bus editorial */}
+            <rect x="190" y="28" width="290" height="58" rx="12" fill="#F5EFE6" stroke="#1E1E1E" strokeWidth="3.5" />
+            <rect x="210" y="40" width="52" height="26" rx="4" fill="#FFFDF8" stroke="#4A5D6E" strokeWidth="2" />
+            <rect x="276" y="40" width="52" height="26" rx="4" fill="#FFFDF8" stroke="#4A5D6E" strokeWidth="2" />
+            <rect x="342" y="40" width="52" height="26" rx="4" fill="#FFFDF8" stroke="#4A5D6E" strokeWidth="2" />
+            <rect x="408" y="40" width="54" height="26" rx="4" fill="#FFFDF8" stroke="#4A5D6E" strokeWidth="2" />
+            <circle cx="245" cy="90" r="12" fill="#1E1E1E" />
+            <circle cx="425" cy="90" r="12" fill="#1E1E1E" />
+            {/* Panah rem (kiri) — muncul tepat saat "direm mendadak" (120.52s) */}
+            <g style={{ opacity: remP }}>
+              <path d="M 162 58 L 96 58 M 114 44 L 96 58 L 114 72" fill="none" stroke="#4A5D6E" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+              <text x="128" y="34" textAnchor="middle" fontFamily={INTER_FONT} fontSize="18" fontWeight="700" fill="#4A5D6E">REM</text>
+            </g>
+            {/* Panah inersia ke depan (kanan) — muncul tepat saat "terdorong ke depan" (122.90s) */}
+            <g style={{ opacity: fwdP }}>
+              <path d="M 510 58 L 620 58 M 600 42 L 620 58 L 600 74" fill="none" stroke="#B85D43" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" />
+              <text x="645" y="53" fontFamily={SERIF_FONT} fontSize="22" fontWeight="700" fill="#B85D43">Badan tetap</text>
+              <text x="645" y="79" fontFamily={SERIF_FONT} fontSize="22" fontWeight="700" fill="#B85D43">terdorong maju</text>
+            </g>
+          </svg>
+        </EditorialCard>
       </div>
     </div>
   );
 };
 
-/** Skenario Keraguan: 3 langkah berurutan di atas potongan lapisan samudra */
+/** Skenario Keraguan: 3 langkah berurutan di atas potongan lapisan samudra (sync Whisper) */
 const KeraguanView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) => {
   const { fps } = useVideoConfig();
   const absFrame = toFrame(absTimeSec, fps);
   const steps = [
-    { num: "1", text: "Rotasi bumi tiba-tiba berhenti", t: 126.2, accent: false },
-    { num: "2", text: "Air laut masih membawa gerak inersia", t: 128.8, accent: false },
-    { num: "3", text: "Tuduhan: banjir besar menyapu daratan!", t: 131.4, accent: true },
+    { num: "1", text: "Rotasi bumi mendadak dihentikan", t: 129.16, accent: false },
+    { num: "2", text: "Air laut meluap hebat ke daratan", t: 131.82, accent: false },
+    { num: "3", text: "Tuduhan: menenggelamkan manusia!", t: 133.16, accent: true },
   ];
 
   return (
@@ -1269,23 +1303,39 @@ const KeraguanView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) => {
   );
 };
 
-/** Imam Al-Ghazali Fase B: 3 pasangan contoh ≠ tidak wajib + mini tasyjir kausalitas */
+/** Imam Al-Ghazali Fase B: 3 pasangan contoh ≠ tidak wajib + mini tasyjir kausalitas (sync Whisper) */
 const GhazaliExamplesView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) => {
   const { fps } = useVideoConfig();
   const absFrame = toFrame(absTimeSec, fps);
   const rows = [
-    { left: "Api", right: "Terbakar", t: 153.2 },
-    { left: "Minum", right: "Segar", t: 156.0 },
-    { left: "Bergerak", right: "Terus Melaju", t: 158.8 },
+    { left: "Api", right: "Terbakar", t: 152.28 },
+    { left: "Minum", right: "Segar", t: 153.58 },
+    { left: "Bergerak", right: "Terus Melaju", t: 154.72 },
   ];
   const diagramP =
-    absFrame >= toFrame(159.5, fps)
+    absFrame >= toFrame(156.64, fps)
       ? spring({
-          frame: absFrame - toFrame(159.5, fps),
+          frame: absFrame - toFrame(156.64, fps),
           fps,
           config: { damping: 24, stiffness: 130 },
         })
       : 0;
+  const branchLine = interpolate(absFrame, [toFrame(158.5, fps), toFrame(159.4, fps)], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const branchBoxes =
+    absFrame >= toFrame(158.8, fps)
+      ? spring({
+          frame: absFrame - toFrame(158.8, fps),
+          fps,
+          config: { damping: 24, stiffness: 140 },
+        })
+      : 0;
+  const bottomNote = interpolate(absFrame, [toFrame(161.76, fps), toFrame(162.4, fps)], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
 
   return (
     <div
@@ -1293,10 +1343,10 @@ const GhazaliExamplesView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) =
         position: "absolute",
         left: 64,
         right: 64,
-        top: 500,
+        top: 492,
         display: "flex",
         flexDirection: "column",
-        gap: 22,
+        gap: 20,
       }}
     >
       <div
@@ -1326,7 +1376,7 @@ const GhazaliExamplesView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) =
           <EditorialCard
             key={row.left}
             style={{
-              padding: "24px 32px",
+              padding: "22px 32px",
               opacity: p,
               transform: `scale(${interpolate(p, [0, 1], [0.94, 1])})`,
             }}
@@ -1385,8 +1435,8 @@ const GhazaliExamplesView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) =
       {/* Mini Bagan Tasyjir Kausalitas Imam Al-Ghazali */}
       <EditorialCard
         style={{
-          marginTop: 8,
-          padding: "24px 28px",
+          marginTop: 6,
+          padding: "22px 26px",
           opacity: diagramP,
           transform: `translateY(${interpolate(diagramP, [0, 1], [20, 0])}px)`,
         }}
@@ -1398,27 +1448,43 @@ const GhazaliExamplesView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) =
           <text x="430" y="79" textAnchor="middle" fontFamily={INTER_FONT} fontSize="19" fontWeight="700" fill="#F5EFE6">Takdir & Kehendak Allah Ta'ala</text>
 
           {/* Dua garis turun terpisah */}
-          <path d="M 340 94 L 190 144" fill="none" stroke="#B85D43" strokeWidth="4" strokeLinecap="round" />
-          <path d="M 520 94 L 670 144" fill="none" stroke="#B85D43" strokeWidth="4" strokeLinecap="round" />
+          <path d="M 340 94 L 190 144" fill="none" stroke="#B85D43" strokeWidth="4" strokeLinecap="round" pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - branchLine)} />
+          <path d="M 520 94 L 670 144" fill="none" stroke="#B85D43" strokeWidth="4" strokeLinecap="round" pathLength={100} strokeDasharray={100} strokeDashoffset={100 * (1 - branchLine)} />
 
           {/* Kotak Sebab & Akibat */}
-          <rect x="55" y="144" width="270" height="62" rx="12" fill="#F5EFE6" stroke="#4A5D6E" strokeWidth="2.5" />
-          <text x="190" y="184" textAnchor="middle" fontFamily={SERIF_FONT} fontSize="26" fontWeight="700" fill="#1E1E1E">Sebab (kebiasaan)</text>
+          <g style={{ opacity: branchBoxes }}>
+            <rect x="55" y="144" width="270" height="62" rx="12" fill="#F5EFE6" stroke="#4A5D6E" strokeWidth="2.5" />
+            <text x="190" y="184" textAnchor="middle" fontFamily={SERIF_FONT} fontSize="26" fontWeight="700" fill="#1E1E1E">Sebab (kebiasaan)</text>
 
-          <rect x="535" y="144" width="270" height="62" rx="12" fill="#F5EFE6" stroke="#4A5D6E" strokeWidth="2.5" />
-          <text x="670" y="184" textAnchor="middle" fontFamily={SERIF_FONT} fontSize="26" fontWeight="700" fill="#1E1E1E">Akibat (kejadian)</text>
+            <rect x="535" y="144" width="270" height="62" rx="12" fill="#F5EFE6" stroke="#4A5D6E" strokeWidth="2.5" />
+            <text x="670" y="184" textAnchor="middle" fontFamily={SERIF_FONT} fontSize="26" fontWeight="700" fill="#1E1E1E">Akibat (kejadian)</text>
 
-          {/* Tanda ≠ di antara keduanya */}
-          <line x1="342" y1="175" x2="518" y2="175" stroke="#B85D43" strokeWidth="2.5" strokeDasharray="8 7" />
-          <circle cx="430" cy="175" r="21" fill="#FFFDF8" stroke="#B85D43" strokeWidth="2.5" />
-          <text x="430" y="184" textAnchor="middle" fontFamily={INTER_FONT} fontSize="26" fontWeight="800" fill="#B85D43">≠</text>
+            {/* Tanda ≠ di antara keduanya */}
+            <line x1="342" y1="175" x2="518" y2="175" stroke="#B85D43" strokeWidth="2.5" strokeDasharray="8 7" />
+            <circle cx="430" cy="175" r="21" fill="#FFFDF8" stroke="#B85D43" strokeWidth="2.5" />
+            <text x="430" y="184" textAnchor="middle" fontFamily={INTER_FONT} fontSize="26" fontWeight="800" fill="#B85D43">≠</text>
+          </g>
         </svg>
+
+        <div
+          style={{
+            marginTop: 12,
+            textAlign: "center",
+            fontFamily: INTER_FONT,
+            fontSize: 22,
+            fontWeight: 600,
+            color: HUSHUN_V2_COLORS.secondary,
+            opacity: bottomNote,
+          }}
+        >
+          Hukum alam tidak punya kuasa sendiri yang mengikat Sang Pencipta
+        </div>
       </EditorialCard>
     </div>
   );
 };
 
-/** Tasyjir 3 Cabang Hikmah Agung (252.0–261.6s) */
+/** Tasyjir 3 Cabang Hikmah Agung (252.0–261.6s) — dikunci persis ke audio */
 const HikmahTasyjirView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) => {
   const { fps } = useVideoConfig();
   const absFrame = toFrame(absTimeSec, fps);
@@ -1428,14 +1494,14 @@ const HikmahTasyjirView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) => 
     fps,
     config: { damping: 24, stiffness: 130 },
   });
-  const lineP = interpolate(absFrame, [startF + 12, startF + 30], [0, 1], {
+  const lineP = interpolate(absFrame, [toFrame(252.34, fps), toFrame(252.9, fps)], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
   const cards = [
-    { num: "01", title: "Hidayah", desc: "Ribuan manusia kembali kepada iman", delay: 22 },
-    { num: "02", title: "Tsabat", desc: "Meneguhkan hati orang yang beriman", delay: 38 },
-    { num: "03", title: "Ibrah", desc: "Bukti kebesaran Allah lintas generasi", delay: 54 },
+    { num: "01", title: "Hidayah", desc: "Ribuan manusia kembali kepada iman", t: 252.82 },
+    { num: "02", title: "Tsabat", desc: "Meneguhkan hati orang yang beriman", t: 255.94 },
+    { num: "03", title: "Ibrah", desc: "Bukti kebesaran Allah lintas generasi", t: 257.56 },
   ];
 
   return (
@@ -1506,10 +1572,11 @@ const HikmahTasyjirView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) => 
         }}
       >
         {cards.map((c) => {
+          const cardStartF = toFrame(c.t, fps);
           const p =
-            absFrame >= startF + c.delay
+            absFrame >= cardStartF
               ? spring({
-                  frame: absFrame - (startF + c.delay),
+                  frame: absFrame - cardStartF,
                   fps,
                   config: { damping: 24, stiffness: 140 },
                 })
@@ -1574,12 +1641,12 @@ const HikmahTasyjirView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) => 
 };
 
 /**
- * Bagan Tasyjir terkunci presisi pada absTimeSec:
- * - 206.34s: Kotak Akar (Qudratullah)
- * - 210.0s: Garis kiri + CABANG 01
- * - 213.0s: Garis kanan + CABANG 02 (TEKS WAJIB persis)
- * - 216.0s: Garis gabung bawah
- * - 219.0s: Kotak KESIMPULAN opacity 1 tegas
+ * Bagan Tasyjir terkunci presisi pada absTimeSec (Whisper src/subtitles.json):
+ * - 206.34s: Kotak Akar (Qudratullah) — "Celah logika para pengkritik..."
+ * - 209.70s: Garis kiri + 210.00s CABANG 01 — "...hanya bekerja pada bumi"
+ * - 213.62s: Garis kanan + 214.00s CABANG 02 — "...tanpa kendali. Padahal dalam mukjizat..."
+ * - 216.28s: Garis gabung bawah — "...seluruh elemen itu dihentikan secara serentak"
+ * - 219.44s: Kotak KESIMPULAN — "Tidak ada gelombang tsunami raksasa..."
  */
 const TasyjirView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) => {
   const { fps } = useVideoConfig();
@@ -1590,38 +1657,38 @@ const TasyjirView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) => {
     fps,
     config: { damping: 24, stiffness: 130 },
   });
-  const leftLine = interpolate(absFrame, [toFrame(210.0, fps), toFrame(211.0, fps)], [0, 1], {
+  const leftLine = interpolate(absFrame, [toFrame(209.7, fps), toFrame(210.4, fps)], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
   const leftBox =
-    absFrame >= toFrame(210.3, fps)
+    absFrame >= toFrame(210.0, fps)
       ? spring({
-          frame: absFrame - toFrame(210.3, fps),
+          frame: absFrame - toFrame(210.0, fps),
           fps,
           config: { damping: 24, stiffness: 140 },
         })
       : 0;
-  const rightLine = interpolate(absFrame, [toFrame(213.0, fps), toFrame(214.0, fps)], [0, 1], {
+  const rightLine = interpolate(absFrame, [toFrame(213.62, fps), toFrame(214.4, fps)], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
   const rightBox =
-    absFrame >= toFrame(213.3, fps)
+    absFrame >= toFrame(214.0, fps)
       ? spring({
-          frame: absFrame - toFrame(213.3, fps),
+          frame: absFrame - toFrame(214.0, fps),
           fps,
           config: { damping: 24, stiffness: 140 },
         })
       : 0;
-  const mergeLine = interpolate(absFrame, [toFrame(216.0, fps), toFrame(217.2, fps)], [0, 1], {
+  const mergeLine = interpolate(absFrame, [toFrame(216.28, fps), toFrame(218.0, fps)], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
   const finalBox =
-    absFrame >= toFrame(218.8, fps)
+    absFrame >= toFrame(219.44, fps)
       ? spring({
-          frame: absFrame - toFrame(218.8, fps),
+          frame: absFrame - toFrame(219.44, fps),
           fps,
           config: { damping: 22, stiffness: 150 },
         })
@@ -1853,7 +1920,14 @@ const ClosingView: React.FC = () => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const p = spring({ frame: f, fps, config: { damping: 24, stiffness: 120 } });
-  const textP = interpolate(f, [18, 42], [0, 1], {
+  const text1P = interpolate(f, [4, 22], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
+  // Kalimat kedua mulai pada audio 270.18s = 266.13s video (~4.53s = 136 frame sejak 261.6s)
+  const part2Start = Math.round(4.53 * fps);
+  const text2P = interpolate(f, [part2Start, part2Start + 20], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
@@ -1896,8 +1970,8 @@ const ClosingView: React.FC = () => {
         style={{
           width: "100%",
           padding: "36px 42px",
-          opacity: textP,
-          transform: `translateY(${interpolate(textP, [0, 1], [18, 0])}px)`,
+          opacity: text1P,
+          transform: `translateY(${interpolate(text1P, [0, 1], [18, 0])}px)`,
         }}
       >
         <div
@@ -1911,8 +1985,11 @@ const ClosingView: React.FC = () => {
         >
           Hukum kelembaman berlaku sebagai{" "}
           <span style={{ color: HUSHUN_V2_COLORS.accent }}>sunnatullah</span> dalam kondisi
-          normal — Mukjizat adalah pengecualian di bawah kendali{" "}
-          <span style={{ color: HUSHUN_V2_COLORS.accent }}>Sang Pencipta</span>.
+          normal
+          <span style={{ opacity: text2P }}>
+            {" "}— Mukjizat adalah pengecualian di bawah kendali{" "}
+            <span style={{ color: HUSHUN_V2_COLORS.accent }}>Sang Pencipta</span>.
+          </span>
         </div>
         <div
           style={{
@@ -1953,11 +2030,11 @@ const SceneRenderer: React.FC<{ scene: HushunV2SceneConfig }> = ({ scene }) => {
     scene.kind === "kitab-90" ||
     scene.kind === "hikmah";
 
-  const showHookComp = scene.kind === "hook" && absTimeSec >= 10.2;
-  const showQuranTasyjir = scene.kind === "quran" && absTimeSec >= 54.0;
-  const showHadithTasyjir = scene.kind === "hadith" && absTimeSec >= 88.5;
-  const showInersiaTasyjir = scene.kind === "whiteboard-inersia" && absTimeSec >= 115.0;
-  const showGhazaliExamples = scene.kind === "ghazali" && absTimeSec >= 152.2;
+  const showHookComp = scene.kind === "hook" && absTimeSec >= 12.62;
+  const showQuranTasyjir = scene.kind === "quran" && absTimeSec >= 54.56;
+  const showHadithTasyjir = scene.kind === "hadith" && absTimeSec >= 89.42;
+  const showInersiaTasyjir = scene.kind === "whiteboard-inersia" && absTimeSec >= 106.74;
+  const showGhazaliExamples = scene.kind === "ghazali" && absTimeSec >= 152.28;
   const showHikmahSky = scene.kind === "hikmah" && absTimeSec >= 252.0;
 
   // Tentukan seberapa terang/jelas ilustrasi latar belakang agar tidak mengganggu teks
@@ -1975,12 +2052,12 @@ const SceneRenderer: React.FC<{ scene: HushunV2SceneConfig }> = ({ scene }) => {
     veilOpacity = showHadithTasyjir ? 0.72 : 0.52;
     artOffsetY = 160;
   } else if (scene.kind === "whiteboard-inersia") {
-    veilOpacity = showInersiaTasyjir ? 0.72 : absTimeSec < 106.0 ? 0.14 : 0.36;
-    artOffsetY = absTimeSec < 106.0 ? 40 : -150;
-    artScale = 1.06;
+    veilOpacity = showInersiaTasyjir ? 0.72 : absTimeSec < 102.48 ? 0.14 : 0.24;
+    artOffsetY = absTimeSec < 102.48 ? 40 : -60;
+    artScale = 1.05;
   } else if (scene.kind === "whiteboard-keraguan") {
-    veilOpacity = 0.34;
-    artOffsetY = -120;
+    veilOpacity = absTimeSec < 129.16 ? 0.18 : 0.36;
+    artOffsetY = absTimeSec < 129.16 ? 20 : -120;
   } else if (scene.kind === "divider") {
     veilOpacity = 0.72;
   } else if (scene.kind === "hikmah" && showHikmahSky) {
@@ -1998,7 +2075,7 @@ const SceneRenderer: React.FC<{ scene: HushunV2SceneConfig }> = ({ scene }) => {
         art={
           scene.kind === "hook" && showHookComp
             ? HUSHUN_V2_ART.oceanLayers
-            : scene.kind === "whiteboard-inersia" && absTimeSec < 103.0
+            : scene.kind === "whiteboard-inersia" && absTimeSec < 102.48
             ? HUSHUN_V2_ART.solarSystem
             : scene.bgArt
         }
