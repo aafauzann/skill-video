@@ -4,13 +4,13 @@ import { HighlightRect, HUSHUN_V2_COLORS } from "../hushunV2Scenes";
 
 export interface KitabCameraHighlightProps {
   image: string;
+  /** Rasio lebar/tinggi asli potongan ibarot scan.cjs agar kotak stabilo 100% akurat */
+  aspectRatio: number;
   highlights: HighlightRect[];
   absTimeSec: number;
   headerTitle?: string;
   coverImage?: string;
   footerBadge?: string;
-  /** Tinggi maksimum area scan di dalam bingkai ganda (default 460 agar aman di atas kapsul y=1218) */
-  maxImageHeight?: number;
   opacity?: number;
 }
 
@@ -21,16 +21,16 @@ const toFrame = (sec: number, fps: number) => Math.round(sec * fps);
  * - frame 0–14: sampul tampil besar di tengah (440×630, top: 620, border emas #D4B475)
  * - frame 14–32: jeda singkat
  * - frame 32–56: sampul meluncur & mengecil ke kiri atas { left: 68, top: 472, width: 168, height: 246 }
- * - frame 48–66: bingkai ganda krem, nama kitab, scan ibarot 968px, stabilo #FFDC36 RTL, & kapsul bawah muncul
+ * - frame 48–66: bingkai ganda krem, nama kitab, scan ibarot FULL-WIDTH 968px, stabilo #FFDC36 RTL, & kapsul bawah muncul
  */
 export const KitabCameraHighlight: React.FC<KitabCameraHighlightProps> = ({
   image,
+  aspectRatio,
   highlights,
   absTimeSec,
   headerTitle,
   coverImage,
   footerBadge,
-  maxImageHeight = 470,
   opacity = 1,
 }) => {
   const localFrame = useCurrentFrame();
@@ -72,13 +72,23 @@ export const KitabCameraHighlight: React.FC<KitabCameraHighlightProps> = ({
   const ibarotLiftY = interpolate(ibarotReveal, [0, 1], [28, 0]);
   const ibarotScale = interpolate(ibarotReveal, [0, 1], [0.96, 1.0]);
 
-  const scanWidth = 968;
-  const scanLeft = 56;
-  const scanTop = Math.round(978 - maxImageHeight / 2);
+  // Hitung dimensi eksak scan ibarot agar SELALU full-width 968px bila muat,
+  // atau fit rapi di dalam slot tinggi maksimum 470px (untuk potongan 10 baris seperti Tahafut).
+  const maxW = 968;
+  const maxH = 472;
+  let renderW = maxW;
+  let renderH = Math.round(maxW / aspectRatio);
+  if (renderH > maxH) {
+    renderH = maxH;
+    renderW = Math.round(maxH * aspectRatio);
+  }
+  const slotCenterY = 968;
+  const scanLeft = Math.round((1080 - renderW) / 2);
+  const scanTop = Math.round(slotCenterY - renderH / 2);
 
   return (
     <div style={{ position: "absolute", inset: 0, opacity, pointerEvents: "none" }}>
-      {/* Bingkai ganda krem, nama kitab, scan ibarot 968px, stabilo #FFDC36 RTL & kapsul bawah */}
+      {/* Bingkai ganda krem, nama kitab, scan ibarot full-width, stabilo #FFDC36 RTL & kapsul bawah */}
       <div
         style={{
           position: "absolute",
@@ -120,10 +130,10 @@ export const KitabCameraHighlight: React.FC<KitabCameraHighlightProps> = ({
             style={{
               position: "absolute",
               left: hasCoverGlide ? 266 : 74,
-              top: 618,
+              top: 616,
               right: 64,
               fontFamily: 'Georgia, "Times New Roman", serif',
-              fontSize: 34,
+              fontSize: 33,
               fontWeight: 700,
               lineHeight: 1.24,
               color: HUSHUN_V2_COLORS.ink,
@@ -134,69 +144,64 @@ export const KitabCameraHighlight: React.FC<KitabCameraHighlightProps> = ({
           </div>
         )}
 
-        {/* Scan ibarot bersih (968px) */}
+        {/* Scan ibarot bersih (rasio 1:1 tepat dengan highlights scan.cjs) */}
         <div
           style={{
             position: "absolute",
             left: scanLeft,
             top: scanTop,
-            width: scanWidth,
-            height: maxImageHeight,
+            width: renderW,
+            height: renderH,
             backgroundColor: "#FFFFFF",
             borderRadius: 8,
+            boxShadow: "0 2px 10px rgba(30, 22, 14, 0.08)",
             overflow: "hidden",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
             zIndex: 3,
           }}
         >
-          <div style={{ position: "relative", height: "100%", display: "inline-flex" }}>
-            <Img
-              src={staticFile(image)}
-              style={{
-                display: "block",
-                height: "100%",
-                width: "auto",
-                maxWidth: scanWidth,
-              }}
-            />
-            {/* Satu lapisan stabilo #FFDC36 RTL tepat di atas scan */}
-            <div
-              style={{
-                position: "absolute",
-                inset: 0,
-                pointerEvents: "none",
-                mixBlendMode: "multiply",
-              }}
-            >
-              {highlights.map((hl, i) => {
-                const startF = toFrame(hl.startSec, fps);
-                const endF = toFrame(hl.endSec, fps);
-                const p = interpolate(absFrame, [startF, endF], [0, 1], {
-                  extrapolateLeft: "clamp",
-                  extrapolateRight: "clamp",
-                  easing: Easing.out(Easing.cubic),
-                });
-                if (p <= 0.01) return null;
-                return (
-                  <div
-                    key={i}
-                    style={{
-                      position: "absolute",
-                      left: `${hl.leftPct}%`,
-                      top: `${hl.topPct}%`,
-                      width: `${hl.widthPct}%`,
-                      height: `${hl.heightPct}%`,
-                      backgroundColor: "#FFDC36",
-                      borderRadius: 4,
-                      transformOrigin: "right center",
-                      transform: `scaleX(${p})`,
-                    }}
-                  />
-                );
-              })}
-            </div>
+          <Img
+            src={staticFile(image)}
+            style={{
+              display: "block",
+              width: "100%",
+              height: "100%",
+            }}
+          />
+          {/* Satu lapisan stabilo #FFDC36 RTL tepat di atas scan */}
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              pointerEvents: "none",
+              mixBlendMode: "multiply",
+            }}
+          >
+            {highlights.map((hl, i) => {
+              const startF = toFrame(hl.startSec, fps);
+              const endF = toFrame(hl.endSec, fps);
+              const p = interpolate(absFrame, [startF, endF], [0, 1], {
+                extrapolateLeft: "clamp",
+                extrapolateRight: "clamp",
+                easing: Easing.out(Easing.cubic),
+              });
+              if (p <= 0.01) return null;
+              return (
+                <div
+                  key={i}
+                  style={{
+                    position: "absolute",
+                    left: `${hl.leftPct}%`,
+                    top: `${hl.topPct}%`,
+                    width: `${hl.widthPct}%`,
+                    height: `${hl.heightPct}%`,
+                    backgroundColor: HUSHUN_V2_COLORS.highlighter,
+                    borderRadius: 4,
+                    transformOrigin: "right center",
+                    transform: `scaleX(${p})`,
+                  }}
+                />
+              );
+            })}
           </div>
         </div>
 
@@ -209,9 +214,9 @@ export const KitabCameraHighlight: React.FC<KitabCameraHighlightProps> = ({
               top: 1218,
               width: 932,
               height: 130,
-              backgroundColor: "#F5EFE6",
+              backgroundColor: HUSHUN_V2_COLORS.paperBg,
               border: `1.5px solid ${HUSHUN_V2_COLORS.border}`,
-              borderLeft: "6px solid #B85D43",
+              borderLeft: `6px solid ${HUSHUN_V2_COLORS.accent}`,
               borderRadius: 16,
               padding: "0 30px",
               display: "flex",
@@ -241,7 +246,7 @@ export const KitabCameraHighlight: React.FC<KitabCameraHighlightProps> = ({
             width: coverW,
             height: coverH,
             borderRadius: coverRadius,
-            border: "3px solid #D4B475",
+            border: `3px solid ${HUSHUN_V2_COLORS.gold}`,
             overflow: "hidden",
             boxShadow:
               "0 22px 48px rgba(30, 22, 14, 0.28), 0 6px 16px rgba(30, 22, 14, 0.16)",

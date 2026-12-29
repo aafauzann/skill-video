@@ -18,6 +18,7 @@ import { KineticSubtitle } from "../components/KineticSubtitle";
 import { KitabCameraHighlight } from "../components/KitabCameraHighlight";
 import { WatermarkOverlay } from "../components/WatermarkOverlay";
 import {
+  HUSHUN_V2_ART,
   HUSHUN_V2_AUDIO_FILE,
   HUSHUN_V2_COLORS,
   HUSHUN_V2_CUT_END_FRAME,
@@ -46,24 +47,12 @@ const { fontFamily: MERRIWEATHER_FONT } = loadMerriweather("normal", {
 });
 
 const SERIF_FONT = `${MERRIWEATHER_FONT}, Georgia, serif`;
-const TRANSITION_FRAMES = 12;
-
-/** Feathered mask + filter kuat langsung pada <img> agar latar JPEG krem hilang 100% saat di-multiply */
-const FEATHER_MASK =
-  "radial-gradient(ellipse 74% 64% at 50% 50%, black 44%, transparent 94%)";
-
-const ART_BLEND_STYLE: React.CSSProperties = {
-  mixBlendMode: "multiply",
-  filter: "brightness(1.16) contrast(1.24)",
-  maskImage: FEATHER_MASK,
-  WebkitMaskImage: FEATHER_MASK,
-};
-
+const TRANSITION_FRAMES = 14;
 const toFrame = (sec: number, fps: number) => Math.round(sec * fps);
 
-/** Rentang detik di mana subtitle atas disembunyikan agar tidak menumpuk kartu khusus */
+/** Rentang detik di mana subtitle bawah disembunyikan agar tidak menumpuk kartu ayat/hadis/penutup */
 const SUBTITLE_HIDDEN_RANGES: Array<[number, number]> = [
-  [20.8, 36.6], // Daftar metode + Divider 01
+  [32.86, 36.6], // Divider 01
   [39.5, 54.1], // QS. Yasin: 38
   [63.64, 66.85], // Divider 02
   [70.1, 88.9], // Hadis Nabi Yusya'
@@ -72,44 +61,70 @@ const SUBTITLE_HIDDEN_RANGES: Array<[number, number]> = [
   [261.6, 290.0], // Penutup
 ];
 
-function getChapterHeaderLabel(scene: HushunV2SceneConfig): string {
-  switch (scene.kind) {
-    case "hook":
-      return "PEMBUKAAN • MISTERI FISIKA";
-    case "metode":
-      return "PENDAHULUAN • ALUR PEMBAHASAN";
-    case "divider":
-      return `BAGIAN ${scene.divider?.number ?? ""}`;
-    case "quran":
-      return "DALIL AL-QUR'AN • QS. YASIN : 38";
-    case "hadith":
-      return "RIWAYAT HADIS • NABI YUSYA' BIN NUN as.";
-    case "whiteboard-inersia":
-      return "FISIKA • HUKUM I NEWTON (INERSIA)";
-    case "whiteboard-keraguan":
-      return "LOGIKA • SKENARIO KERAGUAN";
-    case "ghazali":
-      return "FONDASI AKIDAH • IMAM AL-GHAZALI";
-    case "kitab-88":
-      return "BUKTI KITAB • AL-HUSHUN HLM. 88";
-    case "kitab-89":
-      return "BUKTI KITAB • AL-HUSHUN HLM. 89";
-    case "tasyjir":
-      return "BANTAHAN INTI • BAGAN TASYJIR";
-    case "kitab-90":
-      return "BUKTI KITAB • AL-HUSHUN HLM. 90";
-    case "hikmah":
-      return "KEMBALI KE HLM. 89 • HIKMAH MUKJIZAT";
-    case "closing":
-      return "KESIMPULAN AKHIR";
-  }
-}
+/** Latar belakang 9:16 editorial seragam (watercolor-ink di atas kertas krem #F5EFE6) */
+const EditorialBackdrop: React.FC<{
+  art: string;
+  veilOpacity?: number;
+  artOffsetY?: number;
+  artScale?: number;
+  sceneOpacity: number;
+}> = ({ art, veilOpacity = 0.68, artOffsetY = 0, artScale = 1, sceneOpacity }) => {
+  const localFrame = useCurrentFrame();
+  const { durationInFrames } = useVideoConfig();
+  const drift = interpolate(localFrame, [0, Math.max(1, durationInFrames)], [1.0, 1.045], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
 
-/** Progress bar tipis rounded di tepi atas + label bab rata-kiri di top: 155px */
-const EditorialHeader: React.FC<{ label: string; progress: number }> = ({
-  label,
-  progress,
-}) => (
+  return (
+    <div
+      style={{
+        position: "absolute",
+        inset: 0,
+        opacity: sceneOpacity,
+        backgroundColor: HUSHUN_V2_COLORS.paperBg,
+        overflow: "hidden",
+      }}
+    >
+      <Img
+        src={staticFile(art)}
+        style={{
+          position: "absolute",
+          inset: 0,
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+          transform: `translateY(${artOffsetY}px) scale(${drift * artScale})`,
+          transformOrigin: "center center",
+        }}
+      />
+      {veilOpacity > 0 && (
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            background: `linear-gradient(180deg, rgba(245,239,230,${Math.min(
+              0.92,
+              veilOpacity + 0.16
+            )}) 0%, rgba(245,239,230,${veilOpacity}) 45%, rgba(245,239,230,${Math.min(
+              0.94,
+              veilOpacity + 0.18
+            )}) 100%)`,
+          }}
+        />
+      )}
+    </div>
+  );
+};
+
+/** Header editorial konsisten di semua 17 adegan: progress bar 8px + eyebrow + judul serif */
+const EditorialHeader: React.FC<{
+  label: string;
+  title: string;
+  progress: number;
+  opacity?: number;
+  showTitle?: boolean;
+}> = ({ label, title, progress, opacity = 1, showTitle = true }) => (
   <div
     style={{
       position: "absolute",
@@ -120,7 +135,7 @@ const EditorialHeader: React.FC<{ label: string; progress: number }> = ({
       pointerEvents: "none",
     }}
   >
-    {/* Progress bar terracotta (height: 8) di tepi atas */}
+    {/* Progress bar terracotta 8px di tepi atas */}
     <div
       style={{
         width: "100%",
@@ -140,823 +155,1249 @@ const EditorialHeader: React.FC<{ label: string; progress: number }> = ({
     <div
       style={{
         position: "absolute",
-        top: 104,
+        top: 96,
         left: 52,
         right: 52,
         display: "flex",
+        flexDirection: "column",
         alignItems: "center",
-        justifyContent: "center",
-        gap: 16,
+        gap: 18,
+        opacity,
       }}
     >
-      <span style={{ width: 32, height: 2, backgroundColor: HUSHUN_V2_COLORS.accent }} />
-      <span
+      <div
         style={{
-          fontFamily: INTER_FONT,
-          fontSize: 25,
-          fontWeight: 700,
-          letterSpacing: "0.18em",
-          color: HUSHUN_V2_COLORS.secondary,
-          textAlign: "center",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 16,
         }}
       >
-        {label}
-      </span>
-      <span style={{ width: 32, height: 2, backgroundColor: HUSHUN_V2_COLORS.accent }} />
+        <span
+          style={{
+            width: 34,
+            height: 2,
+            backgroundColor: HUSHUN_V2_COLORS.accent,
+          }}
+        />
+        <span
+          style={{
+            fontFamily: INTER_FONT,
+            fontSize: 24,
+            fontWeight: 700,
+            letterSpacing: "0.16em",
+            color: HUSHUN_V2_COLORS.secondary,
+            textAlign: "center",
+          }}
+        >
+          {label}
+        </span>
+        <span
+          style={{
+            width: 34,
+            height: 2,
+            backgroundColor: HUSHUN_V2_COLORS.accent,
+          }}
+        />
+      </div>
+
+      {showTitle && (
+        <div
+          style={{
+            fontFamily: SERIF_FONT,
+            fontSize: 54,
+            fontWeight: 700,
+            lineHeight: 1.18,
+            color: HUSHUN_V2_COLORS.ink,
+            textAlign: "center",
+            whiteSpace: "pre-line",
+            maxWidth: 940,
+            textWrap: "balance",
+          }}
+        >
+          {title}
+        </div>
+      )}
     </div>
   </div>
 );
 
-/**
- * MainStage — TANPA opacity, filter, isolation, atau backgroundColor
- * agar mix-blend-mode: multiply pada <img> langsung menyatu dengan kertas krem!
- */
-const MainStage: React.FC<{
-  top?: number;
-  bottom?: number;
-  gap?: number;
-  justify?: "center" | "flex-start";
+/** Bingkai kertas ganda editorial yang seragam untuk kartu ayat, hadis, papan tulis, & contoh */
+const EditorialCard: React.FC<{
   children: React.ReactNode;
-}> = ({ top = 500, bottom = 140, gap = 22, justify = "center", children }) => (
+  style?: React.CSSProperties;
+}> = ({ children, style }) => (
   <div
     style={{
-      position: "absolute",
-      top,
-      left: 0,
-      right: 0,
-      bottom,
-      display: "flex",
-      flexDirection: "column",
-      alignItems: "center",
-      justifyContent: justify,
-      gap,
-      overflow: "hidden",
-      pointerEvents: "none",
+      position: "relative",
+      backgroundColor: HUSHUN_V2_COLORS.ivory,
+      border: `2px solid ${HUSHUN_V2_COLORS.border}`,
+      borderRadius: 22,
+      boxShadow:
+        "0 22px 52px rgba(30, 22, 14, 0.14), 0 6px 16px rgba(30, 22, 14, 0.08)",
+      padding: "36px 40px",
+      ...style,
     }}
   >
-    {children}
+    <div
+      style={{
+        position: "absolute",
+        inset: 10,
+        borderRadius: 15,
+        border: "1.2px solid rgba(184, 93, 67, 0.24)",
+        pointerEvents: "none",
+      }}
+    />
+    <div style={{ position: "relative", zIndex: 1 }}>{children}</div>
   </div>
 );
 
-/** Kartu Arab rata-tengah + terjemahan di bawah kartu */
-const ArabicVerseBlock: React.FC<{
+/** Blok ayat / hadis Arab + kapsul terjemahan tertunda hingga bacaan Arab selesai */
+const ArabicVersePanel: React.FC<{
   arabic: string;
   caption: string;
   translation: string;
   showTranslationAtSec: number;
   absTimeSec: number;
   fontSize?: number;
-  opacity?: number;
 }> = ({
   arabic,
   caption,
   translation,
   showTranslationAtSec,
   absTimeSec,
-  fontSize = 40,
-  opacity = 1,
+  fontSize = 42,
 }) => {
   const { fps } = useVideoConfig();
   const absFrame = toFrame(absTimeSec, fps);
   const trStartF = toFrame(showTranslationAtSec, fps);
   const trOp =
     absFrame >= trStartF
-      ? interpolate(absFrame, [trStartF, trStartF + 14], [0, 1], {
+      ? interpolate(absFrame, [trStartF, trStartF + 16], [0, 1], {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
+          easing: Easing.out(Easing.cubic),
         })
       : 0;
+  const trLift = interpolate(trOp, [0, 1], [18, 0]);
 
   return (
     <div
       style={{
-        width: "90%",
-        maxWidth: 960,
+        position: "absolute",
+        left: 56,
+        right: 56,
+        top: 660,
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
-        gap: 16,
-        opacity,
+        gap: 28,
       }}
     >
-      <div
-        style={{
-          width: "100%",
-          backgroundColor: HUSHUN_V2_COLORS.ivory,
-          border: `1.8px solid ${HUSHUN_V2_COLORS.border}`,
-          borderRadius: 18,
-          padding: "24px 32px",
-          boxShadow: "0 12px 32px rgba(30, 30, 30, 0.08)",
-          textAlign: "center",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: 10,
-        }}
-      >
+      <EditorialCard style={{ width: "100%", textAlign: "center", padding: "44px 42px" }}>
         <div
+          dir="rtl"
           style={{
             fontFamily: AMIRI_FONT,
             fontSize,
             fontWeight: 700,
-            lineHeight: 1.85,
+            lineHeight: 1.95,
             color: HUSHUN_V2_COLORS.ink,
-            direction: "rtl",
-            unicodeBidi: "isolate",
-            textWrap: "balance" as React.CSSProperties["textWrap"],
+            textWrap: "balance",
           }}
         >
           {arabic}
         </div>
         <div
           style={{
+            marginTop: 22,
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 12,
+            padding: "8px 22px",
+            borderRadius: 999,
+            backgroundColor: "rgba(184, 93, 67, 0.1)",
+            border: "1px solid rgba(184, 93, 67, 0.3)",
             fontFamily: INTER_FONT,
-            fontSize: 20,
+            fontSize: 22,
             fontWeight: 700,
+            letterSpacing: "0.08em",
             color: HUSHUN_V2_COLORS.accent,
-            letterSpacing: "0.06em",
           }}
         >
           {caption}
         </div>
-      </div>
+      </EditorialCard>
 
-      {trOp > 0.01 && (
+      <div
+        style={{
+          width: "96%",
+          backgroundColor: HUSHUN_V2_COLORS.paperBg,
+          border: `1.5px solid ${HUSHUN_V2_COLORS.border}`,
+          borderLeft: `6px solid ${HUSHUN_V2_COLORS.accent}`,
+          borderRadius: 16,
+          padding: "24px 32px",
+          fontFamily: SERIF_FONT,
+          fontStyle: "italic",
+          fontSize: 29,
+          lineHeight: 1.48,
+          color: HUSHUN_V2_COLORS.ink,
+          textAlign: "center",
+          opacity: trOp,
+          transform: `translateY(${trLift}px)`,
+        }}
+      >
+        “{translation}”
+      </div>
+    </div>
+  );
+};
+
+/** Divider bab tipografis bersih dengan angka besar watermark */
+const DividerView: React.FC<{
+  number: string;
+  title: string;
+  subtitle?: string;
+}> = ({ number, title, subtitle }) => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const p = spring({ frame: f, fps, config: { damping: 24, stiffness: 120 } });
+  const lift = interpolate(p, [0, 1], [28, 0]);
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        inset: 0,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "0 76px",
+        textAlign: "center",
+        transform: `translateY(${lift}px)`,
+        opacity: p,
+      }}
+    >
+      <div
+        style={{
+          fontFamily: SERIF_FONT,
+          fontSize: 210,
+          fontWeight: 700,
+          lineHeight: 0.9,
+          color: "rgba(184, 93, 67, 0.22)",
+          marginBottom: -14,
+        }}
+      >
+        {number}
+      </div>
+      <div
+        style={{
+          width: 110,
+          height: 3,
+          backgroundColor: HUSHUN_V2_COLORS.accent,
+          marginBottom: 28,
+        }}
+      />
+      <div
+        style={{
+          fontFamily: SERIF_FONT,
+          fontSize: 64,
+          fontWeight: 700,
+          lineHeight: 1.16,
+          color: HUSHUN_V2_COLORS.ink,
+          textWrap: "balance",
+        }}
+      >
+        {title}
+      </div>
+      {subtitle && (
+        <div
+          style={{
+            marginTop: 22,
+            fontFamily: INTER_FONT,
+            fontSize: 28,
+            fontWeight: 500,
+            color: HUSHUN_V2_COLORS.secondary,
+            lineHeight: 1.4,
+            maxWidth: 780,
+          }}
+        >
+          {subtitle}
+        </div>
+      )}
+    </div>
+  );
+};
+
+/** Metode pembahasan: 4 kartu roadmap vertikal yang rapi */
+const MetodeView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) => {
+  const { fps } = useVideoConfig();
+  const absFrame = toFrame(absTimeSec, fps);
+  const items = [
+    { num: "01", title: "Ayat Al-Qur'an", desc: "QS. Yasin : 38 tentang peredaran matahari", t: 21.8 },
+    { num: "02", title: "Riwayat Hadis", desc: "Hadis Nabi Yusya' bin Nun as. (HR. Ahmad)", t: 24.4 },
+    { num: "03", title: "Fondasi Akidah", desc: "Kausalitas menurut Imam Al-Ghazali", t: 26.8 },
+    { num: "04", title: "Jawaban Syaikh Husain Al-Jisr", desc: "Kitab Al-Hushun al-Hamidiyyah (hlm. 88–90)", t: 29.4 },
+  ];
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 64,
+        right: 64,
+        top: 520,
+        display: "flex",
+        flexDirection: "column",
+        gap: 24,
+      }}
+    >
+      {items.map((item) => {
+        const startF = toFrame(item.t, fps);
+        const p =
+          absFrame >= startF
+            ? spring({
+                frame: absFrame - startF,
+                fps,
+                config: { damping: 24, stiffness: 140 },
+              })
+            : 0;
+        return (
+          <EditorialCard
+            key={item.num}
+            style={{
+              padding: "26px 34px",
+              opacity: p,
+              transform: `translateY(${interpolate(p, [0, 1], [20, 0])}px)`,
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: 26 }}>
+              <div
+                style={{
+                  width: 68,
+                  height: 68,
+                  borderRadius: 16,
+                  backgroundColor: HUSHUN_V2_COLORS.accent,
+                  color: "#FFFDF8",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontFamily: SERIF_FONT,
+                  fontSize: 30,
+                  fontWeight: 700,
+                  flexShrink: 0,
+                }}
+              >
+                {item.num}
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                <div
+                  style={{
+                    fontFamily: SERIF_FONT,
+                    fontSize: 33,
+                    fontWeight: 700,
+                    color: HUSHUN_V2_COLORS.ink,
+                  }}
+                >
+                  {item.title}
+                </div>
+                <div
+                  style={{
+                    fontFamily: INTER_FONT,
+                    fontSize: 25,
+                    fontWeight: 500,
+                    color: HUSHUN_V2_COLORS.secondary,
+                  }}
+                >
+                  {item.desc}
+                </div>
+              </div>
+            </div>
+          </EditorialCard>
+        );
+      })}
+    </div>
+  );
+};
+
+/** Hukum I Newton: transisi dari tata surya/rotasi ke pendulum & 2 prinsip inersia */
+const InersiaView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) => {
+  const { fps } = useVideoConfig();
+  const absFrame = toFrame(absTimeSec, fps);
+  const showRules = absFrame >= toFrame(106.0, fps);
+  const rulesP = showRules
+    ? interpolate(absFrame, [toFrame(106.0, fps), toFrame(106.8, fps)], [0, 1], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+        easing: Easing.out(Easing.cubic),
+      })
+    : 0;
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 64,
+        right: 64,
+        top: 1120,
+        display: "flex",
+        flexDirection: "column",
+        gap: 20,
+        opacity: rulesP,
+        transform: `translateY(${interpolate(rulesP, [0, 1], [24, 0])}px)`,
+      }}
+    >
+      <EditorialCard style={{ padding: "24px 32px" }}>
+        <div
+          style={{
+            fontFamily: INTER_FONT,
+            fontSize: 22,
+            fontWeight: 800,
+            letterSpacing: "0.14em",
+            color: HUSHUN_V2_COLORS.accent,
+            marginBottom: 8,
+          }}
+        >
+          HUKUM I NEWTON • INERSIA
+        </div>
         <div
           style={{
             fontFamily: SERIF_FONT,
-            fontSize: 27,
-            fontStyle: "italic",
-            lineHeight: 1.46,
-            color: "#3A3A3A",
-            textAlign: "center",
-            maxWidth: 880,
-            opacity: trOp,
-            transform: `translateY(${interpolate(trOp, [0, 1], [8, 0])}px)`,
+            fontSize: 31,
+            fontWeight: 700,
+            color: HUSHUN_V2_COLORS.ink,
+            lineHeight: 1.38,
           }}
         >
-          {translation}
+          Benda diam → cenderung tetap diam
         </div>
-      )}
+        <div
+          style={{
+            fontFamily: SERIF_FONT,
+            fontSize: 31,
+            fontWeight: 700,
+            color: HUSHUN_V2_COLORS.ink,
+            lineHeight: 1.38,
+            marginTop: 6,
+          }}
+        >
+          Benda bergerak → cenderung terus bergerak
+        </div>
+      </EditorialCard>
+
+      <div
+        style={{
+          backgroundColor: "rgba(74, 93, 110, 0.12)",
+          border: `1.5px solid rgba(74, 93, 110, 0.3)`,
+          borderRadius: 14,
+          padding: "16px 26px",
+          fontFamily: INTER_FONT,
+          fontSize: 25,
+          fontWeight: 600,
+          color: HUSHUN_V2_COLORS.ink,
+          textAlign: "center",
+        }}
+      >
+        Seperti penumpang yang terdorong maju saat kendaraan direm mendadak
+      </div>
     </div>
   );
 };
 
-/** Papan Tulis 1: Sumbu Rotasi besar (88%) -> Hukum I Newton (top: 460px) + Penumpang Bus besar (72%) */
-const WhiteboardInersiaStage: React.FC<{
-  absTimeSec: number;
-  sceneOpacity: number;
-}> = ({ absTimeSec, sceneOpacity }) => {
+/** Skenario Keraguan: 3 langkah berurutan di atas potongan lapisan samudra */
+const KeraguanView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) => {
   const { fps } = useVideoConfig();
   const absFrame = toFrame(absTimeSec, fps);
-  const inertiaStartF = toFrame(106.74, fps);
-
-  if (absFrame < inertiaStartF) {
-    return (
-      <Img
-        src={staticFile("images/hushun/07_sumbu_rotasi.jpg")}
-        style={{
-          width: "88%",
-          maxHeight: 1080,
-          objectFit: "contain",
-          opacity: sceneOpacity,
-          transform: `scale(${interpolate(absFrame, [toFrame(94.94, fps), inertiaStartF], [1.0, 1.04], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })})`,
-          ...ART_BLEND_STYLE,
-        }}
-      />
-    );
-  }
-
-  const s1 = spring({ frame: Math.max(0, absFrame - inertiaStartF), fps, config: { damping: 24, stiffness: 92 } });
-  const sArrow1 = absFrame >= toFrame(110.48, fps) ? spring({ frame: absFrame - toFrame(110.48, fps), fps, config: { damping: 24, stiffness: 90 } }) : 0;
-  const sArrow2 = absFrame >= toFrame(112.4, fps) ? spring({ frame: absFrame - toFrame(112.4, fps), fps, config: { damping: 24, stiffness: 90 } }) : 0;
-  const busProg = absFrame >= toFrame(116.8, fps) ? spring({ frame: absFrame - toFrame(116.8, fps), fps, config: { damping: 26, stiffness: 82 } }) : 0;
-
-  const boxStyle: React.CSSProperties = {
-    width: "88%",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: HUSHUN_V2_COLORS.ivory,
-    border: `1.8px solid ${HUSHUN_V2_COLORS.border}`,
-    borderLeft: `5px solid ${HUSHUN_V2_COLORS.accent}`,
-    borderRadius: 16,
-    padding: "16px 28px",
-    boxShadow: "0 8px 20px rgba(30,30,30,0.06)",
-  };
+  const steps = [
+    { num: "1", text: "Rotasi bumi tiba-tiba berhenti", t: 126.2, accent: false },
+    { num: "2", text: "Air laut masih membawa gerak inersia", t: 128.8, accent: false },
+    { num: "3", text: "Tuduhan: banjir besar menyapu daratan!", t: 131.4, accent: true },
+  ];
 
   return (
-    <>
-      <div style={{ textAlign: "center", opacity: s1 * sceneOpacity }}>
-        <div style={{ fontFamily: SERIF_FONT, fontSize: 50, fontWeight: 700, color: HUSHUN_V2_COLORS.ink }}>
-          KELEMBAMAN
-        </div>
-        <div style={{ fontFamily: INTER_FONT, fontSize: 24, fontWeight: 600, color: HUSHUN_V2_COLORS.accent }}>
-          Hukum I Newton (Inersia)
-        </div>
-      </div>
-
-      <div style={{ ...boxStyle, opacity: sArrow1 * sceneOpacity }}>
-        <span style={{ fontFamily: INTER_FONT, fontSize: 29, fontWeight: 700, color: HUSHUN_V2_COLORS.ink }}>Benda Diam</span>
-        <span style={{ fontFamily: INTER_FONT, fontSize: 30, fontWeight: 800, color: HUSHUN_V2_COLORS.accent }}>──▶</span>
-        <span style={{ fontFamily: INTER_FONT, fontSize: 29, fontWeight: 700, color: HUSHUN_V2_COLORS.secondary }}>Tetap Diam</span>
-      </div>
-
-      <div style={{ ...boxStyle, opacity: sArrow2 * sceneOpacity }}>
-        <span style={{ fontFamily: INTER_FONT, fontSize: 29, fontWeight: 700, color: HUSHUN_V2_COLORS.ink }}>Benda Bergerak</span>
-        <span style={{ fontFamily: INTER_FONT, fontSize: 30, fontWeight: 800, color: HUSHUN_V2_COLORS.accent }}>──▶</span>
-        <span style={{ fontFamily: INTER_FONT, fontSize: 29, fontWeight: 700, color: HUSHUN_V2_COLORS.secondary }}>Terus Bergerak</span>
-      </div>
-
-      {/* Opacity & blend langsung di <img> tanpa wrapper ber-opacity */}
-      <Img
-        src={staticFile("images/hushun/02_penumpang_bus.jpg")}
-        style={{
-          width: "74%",
-          maxHeight: 680,
-          objectFit: "contain",
-          opacity: busProg * sceneOpacity,
-          transform: `translateY(${interpolate(busProg, [0, 1], [16, 0])}px)`,
-          ...ART_BLEND_STYLE,
-        }}
-      />
-    </>
-  );
-};
-
-/** Papan Tulis 2: 3 Kartu ringkas (top: 450px) + Perbandingan Bumi besar (68%) */
-const WhiteboardKeraguanStage: React.FC<{
-  absTimeSec: number;
-  sceneOpacity: number;
-}> = ({ absTimeSec, sceneOpacity }) => {
-  const { fps } = useVideoConfig();
-  const absFrame = toFrame(absTimeSec, fps);
-  const s1 = spring({ frame: Math.max(0, absFrame - toFrame(125.8, fps)), fps, config: { damping: 24, stiffness: 88 } });
-  const s2 = absFrame >= toFrame(128.8, fps) ? spring({ frame: absFrame - toFrame(128.8, fps), fps, config: { damping: 24, stiffness: 88 } }) : 0;
-  const s3 = absFrame >= toFrame(131.6, fps) ? spring({ frame: absFrame - toFrame(131.6, fps), fps, config: { damping: 24, stiffness: 88 } }) : 0;
-
-  const node = (text: string, sub: string, prog: number, accent = false) => (
     <div
       style={{
-        width: "86%",
-        backgroundColor: accent ? "rgba(184, 93, 67, 0.14)" : HUSHUN_V2_COLORS.ivory,
-        border: `2px solid ${accent ? HUSHUN_V2_COLORS.accent : HUSHUN_V2_COLORS.border}`,
-        borderRadius: 14,
-        padding: "12px 24px",
-        textAlign: "center",
-        opacity: prog * sceneOpacity,
+        position: "absolute",
+        left: 64,
+        right: 64,
+        top: 930,
+        display: "flex",
+        flexDirection: "column",
+        gap: 16,
       }}
     >
-      <div style={{ fontFamily: SERIF_FONT, fontSize: 30, fontWeight: 700, color: accent ? HUSHUN_V2_COLORS.accent : HUSHUN_V2_COLORS.ink }}>
-        {text}
-      </div>
-      <div style={{ fontFamily: INTER_FONT, fontSize: 20, color: HUSHUN_V2_COLORS.secondary }}>
-        {sub}
-      </div>
+      {steps.map((s) => {
+        const p =
+          absFrame >= toFrame(s.t, fps)
+            ? spring({
+                frame: absFrame - toFrame(s.t, fps),
+                fps,
+                config: { damping: 24, stiffness: 140 },
+              })
+            : 0;
+        return (
+          <EditorialCard
+            key={s.num}
+            style={{
+              padding: "20px 30px",
+              opacity: p,
+              transform: `translateY(${interpolate(p, [0, 1], [18, 0])}px)`,
+              borderColor: s.accent ? HUSHUN_V2_COLORS.accent : HUSHUN_V2_COLORS.border,
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+              <span
+                style={{
+                  width: 48,
+                  height: 48,
+                  borderRadius: 999,
+                  backgroundColor: s.accent
+                    ? HUSHUN_V2_COLORS.accent
+                    : HUSHUN_V2_COLORS.secondary,
+                  color: "#FFFDF8",
+                  fontFamily: INTER_FONT,
+                  fontSize: 24,
+                  fontWeight: 800,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                }}
+              >
+                {s.num}
+              </span>
+              <span
+                style={{
+                  fontFamily: SERIF_FONT,
+                  fontSize: 30,
+                  fontWeight: 700,
+                  color: s.accent ? HUSHUN_V2_COLORS.accent : HUSHUN_V2_COLORS.ink,
+                }}
+              >
+                {s.text}
+              </span>
+            </div>
+          </EditorialCard>
+        );
+      })}
     </div>
-  );
-
-  return (
-    <>
-      {node("1. Bumi Berhenti", "Rotasi dihentikan mendadak", s1)}
-      <div style={{ fontFamily: INTER_FONT, fontSize: 22, fontWeight: 800, color: HUSHUN_V2_COLORS.accent, opacity: s2 * sceneOpacity, lineHeight: 0.7 }}>↓</div>
-      {node("2. Air Laut Masih Melaju", "Akibat gaya kelembaman (inersia)", s2)}
-      <div style={{ fontFamily: INTER_FONT, fontSize: 22, fontWeight: 800, color: HUSHUN_V2_COLORS.accent, opacity: s3 * sceneOpacity, lineHeight: 0.7 }}>↓</div>
-      {node("3. Tuduhan: Banjir Besar!", "Menyapu daratan & menenggelamkan manusia", s3, true)}
-
-      {/* Opacity & blend langsung di <img> tanpa wrapper ber-opacity */}
-      <Img
-        src={staticFile("images/hushun/03_perbandingan_bumi.jpg")}
-        style={{
-          width: "68%",
-          maxHeight: 680,
-          objectFit: "contain",
-          marginTop: 8,
-          opacity: sceneOpacity,
-          transform: `scale(${interpolate(absFrame, [toFrame(125.68, fps), toFrame(135.66, fps)], [1.0, 1.04], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })})`,
-          ...ART_BLEND_STYLE,
-        }}
-      />
-    </>
   );
 };
 
-/** Bagan Tasyjir Presisi (timing dipertahankan 100%) */
-const TasyjirStage: React.FC<{ absTimeSec: number; sceneOpacity: number }> = ({
-  absTimeSec,
-  sceneOpacity,
-}) => {
+/** Imam Al-Ghazali Fase B: 3 pasangan contoh dengan badge tegas ≠ tidak wajib */
+const GhazaliExamplesView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) => {
+  const { fps } = useVideoConfig();
+  const absFrame = toFrame(absTimeSec, fps);
+  const rows = [
+    { left: "Api", right: "Terbakar", t: 153.2 },
+    { left: "Minum", right: "Segar", t: 156.0 },
+    { left: "Bergerak", right: "Terus Melaju", t: 158.8 },
+  ];
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 64,
+        right: 64,
+        top: 560,
+        display: "flex",
+        flexDirection: "column",
+        gap: 28,
+      }}
+    >
+      <div
+        style={{
+          fontFamily: INTER_FONT,
+          fontSize: 24,
+          fontWeight: 700,
+          letterSpacing: "0.1em",
+          color: HUSHUN_V2_COLORS.secondary,
+          textAlign: "center",
+          textTransform: "uppercase",
+        }}
+      >
+        Keterkaitan Sebab & Akibat Bersifat Kebiasaan, Bukan Keharusan Mutlak
+      </div>
+
+      {rows.map((row) => {
+        const startF = toFrame(row.t, fps);
+        const p =
+          absFrame >= startF
+            ? spring({
+                frame: absFrame - startF,
+                fps,
+                config: { damping: 22, stiffness: 140 },
+              })
+            : 0;
+        return (
+          <EditorialCard
+            key={row.left}
+            style={{
+              padding: "30px 36px",
+              opacity: p,
+              transform: `scale(${interpolate(p, [0, 1], [0.94, 1])})`,
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 16,
+              }}
+            >
+              <span
+                style={{
+                  fontFamily: SERIF_FONT,
+                  fontSize: 38,
+                  fontWeight: 700,
+                  color: HUSHUN_V2_COLORS.ink,
+                  minWidth: 190,
+                  textAlign: "center",
+                }}
+              >
+                {row.left}
+              </span>
+              <span
+                style={{
+                  padding: "10px 24px",
+                  borderRadius: 999,
+                  backgroundColor: HUSHUN_V2_COLORS.accent,
+                  color: "#FFFDF8",
+                  fontFamily: INTER_FONT,
+                  fontSize: 26,
+                  fontWeight: 800,
+                  whiteSpace: "nowrap",
+                }}
+              >
+                ≠ tidak wajib
+              </span>
+              <span
+                style={{
+                  fontFamily: SERIF_FONT,
+                  fontSize: 38,
+                  fontWeight: 700,
+                  color: HUSHUN_V2_COLORS.ink,
+                  minWidth: 220,
+                  textAlign: "center",
+                }}
+              >
+                {row.right}
+              </span>
+            </div>
+          </EditorialCard>
+        );
+      })}
+
+      <div
+        style={{
+          marginTop: 12,
+          fontFamily: SERIF_FONT,
+          fontStyle: "italic",
+          fontSize: 30,
+          lineHeight: 1.45,
+          color: HUSHUN_V2_COLORS.ink,
+          textAlign: "center",
+        }}
+      >
+        “Semuanya berjalan atas takdir dan kehendak Allah Ta’ala.”
+      </div>
+    </div>
+  );
+};
+
+/**
+ * Bagan Tasyjir terkunci presisi pada absTimeSec:
+ * - 206.34s: Kotak Akar (Qudratullah)
+ * - 210.0s: Garis kiri + CABANG 01
+ * - 213.0s: Garis kanan + CABANG 02 (TEKS WAJIB persis)
+ * - 216.0s: Garis gabung bawah
+ * - 219.0s: Kotak KESIMPULAN opacity 1 tegas
+ */
+const TasyjirView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) => {
   const { fps } = useVideoConfig();
   const absFrame = toFrame(absTimeSec, fps);
 
-  const rootP = spring({ frame: Math.max(0, absFrame - toFrame(206.4, fps)), fps, config: { damping: 24, stiffness: 90 } });
-  const branchL = absFrame >= toFrame(209.7, fps) ? spring({ frame: absFrame - toFrame(209.7, fps), fps, config: { damping: 24, stiffness: 92 } }) : 0;
-  const branchR = absFrame >= toFrame(213.0, fps) ? spring({ frame: absFrame - toFrame(213.0, fps), fps, config: { damping: 24, stiffness: 92 } }) : 0;
-  const bottomLines = absFrame >= toFrame(216.2, fps) ? spring({ frame: absFrame - toFrame(216.2, fps), fps, config: { damping: 24, stiffness: 92 } }) : 0;
-  const conclP = absFrame >= toFrame(219.44, fps) ? spring({ frame: absFrame - toFrame(219.44, fps), fps, config: { damping: 16, stiffness: 130 } }) : 0;
+  const rootP = spring({
+    frame: Math.max(0, absFrame - toFrame(206.34, fps)),
+    fps,
+    config: { damping: 24, stiffness: 130 },
+  });
+  const leftLine = interpolate(absFrame, [toFrame(210.0, fps), toFrame(211.0, fps)], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const leftBox =
+    absFrame >= toFrame(210.3, fps)
+      ? spring({
+          frame: absFrame - toFrame(210.3, fps),
+          fps,
+          config: { damping: 24, stiffness: 140 },
+        })
+      : 0;
+  const rightLine = interpolate(absFrame, [toFrame(213.0, fps), toFrame(214.0, fps)], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const rightBox =
+    absFrame >= toFrame(213.3, fps)
+      ? spring({
+          frame: absFrame - toFrame(213.3, fps),
+          fps,
+          config: { damping: 24, stiffness: 140 },
+        })
+      : 0;
+  const mergeLine = interpolate(absFrame, [toFrame(216.0, fps), toFrame(217.2, fps)], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const finalBox =
+    absFrame >= toFrame(218.8, fps)
+      ? spring({
+          frame: absFrame - toFrame(218.8, fps),
+          fps,
+          config: { damping: 22, stiffness: 150 },
+        })
+      : 0;
 
   return (
-    <div style={{ position: "relative", width: 968, height: 960, opacity: sceneOpacity }}>
-      <svg width={968} height={960} viewBox="0 0 968 960" fill="none" style={{ position: "absolute", inset: 0 }}>
-        <path d="M484 210 V275" stroke={HUSHUN_V2_COLORS.ink} strokeWidth={4} strokeLinecap="round" strokeDasharray={80} strokeDashoffset={80 * (1 - Math.max(branchL, branchR))} />
-        <path d="M484 275 H232 V345" stroke={HUSHUN_V2_COLORS.ink} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={340} strokeDashoffset={340 * (1 - branchL)} />
-        <path d="M484 275 H736 V345" stroke={HUSHUN_V2_COLORS.ink} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={340} strokeDashoffset={340 * (1 - branchR)} />
-        <path d="M232 610 V680 H484 V740" stroke={HUSHUN_V2_COLORS.ink} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={400} strokeDashoffset={400 * (1 - bottomLines)} />
-        <path d="M736 610 V680 H484" stroke={HUSHUN_V2_COLORS.ink} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={340} strokeDashoffset={340 * (1 - bottomLines)} />
+    <div style={{ position: "absolute", left: 48, top: 470, width: 984, height: 930 }}>
+      {/* Garis konektor SVG presisi */}
+      <svg
+        width={984}
+        height={930}
+        viewBox="0 0 984 930"
+        style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
+      >
+        {/* Cabang Kiri */}
+        <path
+          d="M 492 178 L 492 238 L 236 238 L 236 300"
+          fill="none"
+          stroke={HUSHUN_V2_COLORS.accent}
+          strokeWidth={5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          pathLength={100}
+          strokeDasharray={100}
+          strokeDashoffset={100 * (1 - leftLine)}
+        />
+        {/* Cabang Kanan */}
+        <path
+          d="M 492 178 L 492 238 L 748 238 L 748 300"
+          fill="none"
+          stroke={HUSHUN_V2_COLORS.accent}
+          strokeWidth={5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          pathLength={100}
+          strokeDasharray={100}
+          strokeDashoffset={100 * (1 - rightLine)}
+        />
+        {/* Garis Penggabung Bawah */}
+        <path
+          d="M 236 566 L 236 632 L 492 632 L 492 688"
+          fill="none"
+          stroke={HUSHUN_V2_COLORS.secondary}
+          strokeWidth={5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          pathLength={100}
+          strokeDasharray={100}
+          strokeDashoffset={100 * (1 - mergeLine)}
+        />
+        <path
+          d="M 748 566 L 748 632 L 492 632 L 492 688"
+          fill="none"
+          stroke={HUSHUN_V2_COLORS.secondary}
+          strokeWidth={5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          pathLength={100}
+          strokeDasharray={100}
+          strokeDashoffset={100 * (1 - mergeLine)}
+        />
       </svg>
 
-      <div style={{ position: "absolute", top: 30, left: 164, width: 640, height: 180, backgroundColor: HUSHUN_V2_COLORS.ivory, border: `2.5px solid ${HUSHUN_V2_COLORS.border}`, borderRadius: 22, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", boxShadow: "0 10px 24px rgba(30,30,30,0.06)", opacity: rootP }}>
-        <div style={{ fontFamily: INTER_FONT, fontSize: 38, fontWeight: 800, color: HUSHUN_V2_COLORS.accent, letterSpacing: "0.04em" }}>QUDRATULLAH</div>
-        <div style={{ marginTop: 6, fontFamily: INTER_FONT, fontSize: 28, fontWeight: 600, color: HUSHUN_V2_COLORS.ink }}>Kekuasaan Allah Ta&apos;ala</div>
+      {/* Kotak Akar Atas */}
+      <div
+        style={{
+          position: "absolute",
+          left: 162,
+          top: 0,
+          width: 660,
+          opacity: rootP,
+          transform: `scale(${interpolate(rootP, [0, 1], [0.92, 1])})`,
+        }}
+      >
+        <EditorialCard style={{ padding: "26px 32px", textAlign: "center" }}>
+          <div
+            dir="rtl"
+            style={{
+              fontFamily: AMIRI_FONT,
+              fontSize: 44,
+              fontWeight: 700,
+              color: HUSHUN_V2_COLORS.accent,
+              lineHeight: 1.35,
+            }}
+          >
+            قُدْرَةُ اللهِ تَعَالَى
+          </div>
+          <div
+            style={{
+              fontFamily: SERIF_FONT,
+              fontSize: 29,
+              fontWeight: 700,
+              color: HUSHUN_V2_COLORS.ink,
+              marginTop: 6,
+            }}
+          >
+            Qudratullah (Kekuasaan Allah)
+          </div>
+        </EditorialCard>
       </div>
 
-      <div style={{ position: "absolute", top: 345, left: 16, width: 432, height: 265, backgroundColor: HUSHUN_V2_COLORS.ivory, border: `2px solid ${HUSHUN_V2_COLORS.border}`, borderRadius: 22, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: 24, boxShadow: "0 10px 24px rgba(30,30,30,0.06)", opacity: branchL }}>
-        <div style={{ fontFamily: INTER_FONT, fontSize: 21, fontWeight: 800, color: HUSHUN_V2_COLORS.accent, letterSpacing: "0.12em" }}>CABANG 01</div>
-        <div style={{ marginTop: 12, fontFamily: INTER_FONT, fontSize: 30, fontWeight: 700, color: HUSHUN_V2_COLORS.ink, lineHeight: 1.3 }}>Menghentikan Rotasi Bumi</div>
+      {/* CABANG 01 */}
+      <div
+        style={{
+          position: "absolute",
+          left: 12,
+          top: 300,
+          width: 448,
+          opacity: leftBox,
+          transform: `translateY(${interpolate(leftBox, [0, 1], [20, 0])}px)`,
+        }}
+      >
+        <EditorialCard style={{ padding: "28px 28px", minHeight: 266, textAlign: "center" }}>
+          <div
+            style={{
+              fontFamily: INTER_FONT,
+              fontSize: 22,
+              fontWeight: 800,
+              letterSpacing: "0.14em",
+              color: HUSHUN_V2_COLORS.accent,
+              marginBottom: 14,
+            }}
+          >
+            CABANG 01
+          </div>
+          <div
+            style={{
+              fontFamily: SERIF_FONT,
+              fontSize: 32,
+              fontWeight: 700,
+              color: HUSHUN_V2_COLORS.ink,
+              lineHeight: 1.35,
+            }}
+          >
+            Menghentikan Rotasi Bumi
+          </div>
+        </EditorialCard>
       </div>
 
-      <div style={{ position: "absolute", top: 345, right: 16, width: 432, height: 265, backgroundColor: HUSHUN_V2_COLORS.ivory, border: `2px solid ${HUSHUN_V2_COLORS.border}`, borderRadius: 22, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: 20, boxShadow: "0 10px 24px rgba(30,30,30,0.06)", opacity: branchR }}>
-        <div style={{ fontFamily: INTER_FONT, fontSize: 21, fontWeight: 800, color: HUSHUN_V2_COLORS.accent, letterSpacing: "0.12em" }}>CABANG 02</div>
-        <div style={{ marginTop: 10, fontFamily: INTER_FONT, fontSize: 26, fontWeight: 700, color: HUSHUN_V2_COLORS.ink, lineHeight: 1.32 }}>Mencabut Kelembaman Air Laut, Udara &amp; Seluruh Benda di Bumi</div>
+      {/* CABANG 02 */}
+      <div
+        style={{
+          position: "absolute",
+          left: 524,
+          top: 300,
+          width: 448,
+          opacity: rightBox,
+          transform: `translateY(${interpolate(rightBox, [0, 1], [20, 0])}px)`,
+        }}
+      >
+        <EditorialCard style={{ padding: "28px 26px", minHeight: 266, textAlign: "center" }}>
+          <div
+            style={{
+              fontFamily: INTER_FONT,
+              fontSize: 22,
+              fontWeight: 800,
+              letterSpacing: "0.14em",
+              color: HUSHUN_V2_COLORS.accent,
+              marginBottom: 14,
+            }}
+          >
+            CABANG 02
+          </div>
+          <div
+            style={{
+              fontFamily: SERIF_FONT,
+              fontSize: 28,
+              fontWeight: 700,
+              color: HUSHUN_V2_COLORS.ink,
+              lineHeight: 1.38,
+            }}
+          >
+            Mencabut Kelembaman Air Laut, Udara & Seluruh Benda di Bumi
+          </div>
+        </EditorialCard>
       </div>
 
-      <div style={{ position: "absolute", top: 740, left: 24, right: 24, backgroundColor: HUSHUN_V2_COLORS.ivory, border: `3px solid ${HUSHUN_V2_COLORS.accent}`, borderRadius: 22, padding: "28px 34px", textAlign: "center", boxShadow: "0 12px 28px rgba(184, 93, 67, 0.14)", opacity: conclP >= 0.01 ? 1 : 0, transform: `scale(${interpolate(conclP, [0, 1], [0.90, 1])})` }}>
-        <div style={{ fontFamily: INTER_FONT, fontSize: 21, fontWeight: 800, color: HUSHUN_V2_COLORS.accent, letterSpacing: "0.16em" }}>KESIMPULAN</div>
-        <div style={{ marginTop: 10, fontFamily: INTER_FONT, fontSize: 31, fontWeight: 700, color: HUSHUN_V2_COLORS.ink, lineHeight: 1.3 }}>Berhenti Serentak — Tenang Tanpa Tsunami &amp; Tanpa Kehancuran</div>
+      {/* KESIMPULAN */}
+      <div
+        style={{
+          position: "absolute",
+          left: 52,
+          top: 688,
+          width: 880,
+          opacity: finalBox > 0.01 ? 1 : 0,
+          transform: `scale(${interpolate(finalBox, [0, 1], [0.92, 1])})`,
+        }}
+      >
+        <div
+          style={{
+            backgroundColor: HUSHUN_V2_COLORS.accent,
+            borderRadius: 20,
+            padding: "28px 36px",
+            boxShadow: "0 20px 44px rgba(184, 93, 67, 0.28)",
+            textAlign: "center",
+          }}
+        >
+          <div
+            style={{
+              fontFamily: INTER_FONT,
+              fontSize: 21,
+              fontWeight: 800,
+              letterSpacing: "0.16em",
+              color: "rgba(255, 253, 248, 0.85)",
+              marginBottom: 8,
+            }}
+          >
+            KESIMPULAN
+          </div>
+          <div
+            style={{
+              fontFamily: SERIF_FONT,
+              fontSize: 31,
+              fontWeight: 700,
+              color: "#FFFDF8",
+              lineHeight: 1.36,
+            }}
+          >
+            Berhenti Serentak — Tenang Tanpa Tsunami & Tanpa Kehancuran
+          </div>
+        </div>
       </div>
     </div>
   );
 };
 
-const METODE_ITEMS = [
-  { num: "01", title: "Ayat Al-Qur'an", sub: "Surah Yasin, ayat 38", appearAt: 24.1 },
-  { num: "02", title: "Riwayat Hadis", sub: "HR. Ahmad • Nabi Yusya' bin Nun as.", appearAt: 25.05 },
-  { num: "03", title: "Pandangan Imam Al-Ghazali", sub: "Tahafut al-Falasifah (hlm. 239)", appearAt: 26.4 },
-  { num: "04", title: "Jawaban Syaikh Husain Al-Jisr", sub: "Kitab Al-Hushun al-Hamidiyyah", appearAt: 28.0 },
-] as const;
-
-const GHAZALI_EXAMPLES = [
-  { left: "Api", right: "Terbakar", startSec: 152.28 },
-  { left: "Minum", right: "Segar", startSec: 153.6 },
-  { left: "Bergerak", right: "Terus Melaju", startSec: 154.9 },
-] as const;
-
-const HushunV2SceneView: React.FC<{ scene: HushunV2SceneConfig }> = ({
-  scene,
-}) => {
-  const localFrame = useCurrentFrame();
+/** Kartu penutup V2: Rujukan Utama • Tamat dengan sampul emas 268×386 */
+const ClosingView: React.FC = () => {
+  const f = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const absFrame = scene.startFrame + localFrame;
-  const absTimeSec = absFrame / fps;
-  const dur = Math.max(1, scene.durationInFrames);
+  const p = spring({ frame: f, fps, config: { damping: 24, stiffness: 120 } });
+  const textP = interpolate(f, [18, 42], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
 
-  const fadeIn = interpolate(localFrame, [0, TRANSITION_FRAMES], [0, 1], {
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 64,
+        right: 64,
+        top: 500,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        textAlign: "center",
+        gap: 34,
+      }}
+    >
+      <div
+        style={{
+          width: 268,
+          height: 386,
+          borderRadius: 14,
+          border: `3px solid ${HUSHUN_V2_COLORS.gold}`,
+          overflow: "hidden",
+          boxShadow:
+            "0 26px 56px rgba(30, 22, 14, 0.28), 0 8px 20px rgba(30, 22, 14, 0.16)",
+          opacity: p,
+          transform: `scale(${interpolate(p, [0, 1], [0.9, 1])})`,
+        }}
+      >
+        <Img
+          src={staticFile("images/cover_husun.jpg")}
+          style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+        />
+      </div>
+
+      <EditorialCard
+        style={{
+          width: "100%",
+          padding: "36px 42px",
+          opacity: textP,
+          transform: `translateY(${interpolate(textP, [0, 1], [18, 0])}px)`,
+        }}
+      >
+        <div
+          style={{
+            fontFamily: SERIF_FONT,
+            fontSize: 36,
+            fontWeight: 700,
+            lineHeight: 1.48,
+            color: HUSHUN_V2_COLORS.ink,
+          }}
+        >
+          Hukum kelembaman berlaku sebagai{" "}
+          <span style={{ color: HUSHUN_V2_COLORS.accent }}>sunnatullah</span> dalam kondisi
+          normal — Mukjizat adalah pengecualian di bawah kendali{" "}
+          <span style={{ color: HUSHUN_V2_COLORS.accent }}>Sang Pencipta</span>.
+        </div>
+        <div
+          style={{
+            marginTop: 24,
+            fontFamily: INTER_FONT,
+            fontSize: 24,
+            fontWeight: 600,
+            color: HUSHUN_V2_COLORS.secondary,
+          }}
+        >
+          Syaikh Husain Al-Jisr • Kitab Al-Hushun al-Hamidiyyah (hlm. 88–90)
+        </div>
+      </EditorialCard>
+    </div>
+  );
+};
+
+const SceneRenderer: React.FC<{ scene: HushunV2SceneConfig }> = ({ scene }) => {
+  const localFrame = useCurrentFrame();
+  const { fps, durationInFrames } = useVideoConfig();
+  const absTimeSec = scene.startSec + localFrame / fps;
+
+  const enterOp = interpolate(localFrame, [0, TRANSITION_FRAMES], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
-    easing: Easing.inOut(Easing.ease),
   });
-  const fadeOut = interpolate(localFrame, [dur - TRANSITION_FRAMES, dur], [1, 0], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.inOut(Easing.ease),
-  });
-  const sceneOpacity = Math.min(fadeIn, fadeOut);
+  const exitOp = interpolate(
+    localFrame,
+    [Math.max(0, durationInFrames - TRANSITION_FRAMES), durationInFrames],
+    [1, 0],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
+  );
+  const sceneOpacity = Math.min(enterOp, exitOp);
+
+  const isKitab =
+    scene.kind === "kitab-88" ||
+    scene.kind === "kitab-89" ||
+    scene.kind === "kitab-90" ||
+    scene.kind === "hikmah";
+
+  const showGhazaliExamples = scene.kind === "ghazali" && absTimeSec >= 152.2;
+  const showHikmahSky = scene.kind === "hikmah" && absTimeSec >= 252.0;
+
+  // Tentukan seberapa terang/jelas ilustrasi latar belakang agar tidak mengganggu teks
+  let veilOpacity = 0.68;
+  let artOffsetY = 0;
+  let artScale = 1.0;
+  if (scene.kind === "hook") {
+    veilOpacity = 0.14;
+    artOffsetY = 20;
+    artScale = 1.04;
+  } else if (scene.kind === "quran") {
+    veilOpacity = 0.56;
+    artOffsetY = 140;
+  } else if (scene.kind === "hadith") {
+    veilOpacity = 0.52;
+    artOffsetY = 160;
+  } else if (scene.kind === "whiteboard-inersia") {
+    veilOpacity = absTimeSec < 106.0 ? 0.14 : 0.36;
+    artOffsetY = absTimeSec < 106.0 ? 40 : -150;
+    artScale = 1.06;
+  } else if (scene.kind === "whiteboard-keraguan") {
+    veilOpacity = 0.34;
+    artOffsetY = -120;
+  } else if (scene.kind === "divider") {
+    veilOpacity = 0.72;
+  } else if (scene.kind === "hikmah" && showHikmahSky) {
+    veilOpacity = 0.18;
+    artOffsetY = 100;
+  } else if (scene.kind === "closing") {
+    veilOpacity = 0.72;
+  } else if (isKitab || scene.kind === "ghazali") {
+    veilOpacity = 0.8;
+  }
 
   return (
     <AbsoluteFill>
-      {/* 1. Hook Pembuka — ilustrasi tunggal BESAR (90%), di atas Hybrid F4 (top: 1630) */}
-      {scene.kind === "hook" && (
-        <MainStage top={230} bottom={360}>
-          <Img
-            src={staticFile(
-              absTimeSec >= 6.4 && absTimeSec < 12.2
-                ? "images/hushun/08_gedung_kokoh.jpg"
-                : "images/hushun/01_bumi_ombak_tenang.jpg"
-            )}
-            style={{
-              width: "90%",
-              maxHeight: 1080,
-              objectFit: "contain",
-              opacity: sceneOpacity,
-              transform: `scale(${interpolate(localFrame, [0, dur], [1.0, 1.05])})`,
-              ...ART_BLEND_STYLE,
-            }}
+      <EditorialBackdrop
+        art={
+          scene.kind === "whiteboard-inersia" && absTimeSec < 103.0
+            ? HUSHUN_V2_ART.solarSystem
+            : scene.bgArt
+        }
+        veilOpacity={veilOpacity}
+        artOffsetY={artOffsetY}
+        artScale={artScale}
+        sceneOpacity={sceneOpacity}
+      />
+
+      {/* Konten utama adegan */}
+      <div style={{ position: "absolute", inset: 0, opacity: sceneOpacity }}>
+        {scene.kind === "metode" && <MetodeView absTimeSec={absTimeSec} />}
+
+        {scene.kind === "divider" && scene.divider && (
+          <DividerView
+            number={scene.divider.number}
+            title={scene.divider.title}
+            subtitle={scene.divider.subtitle}
           />
-        </MainStage>
-      )}
+        )}
 
-      {/* 1b. Alur Pembahasan */}
-      {scene.kind === "metode" && (
-        <div
-          style={{
-            position: "absolute",
-            top: 250,
-            left: 72,
-            right: 72,
-            display: "flex",
-            flexDirection: "column",
-            gap: 28,
-            opacity: sceneOpacity,
-          }}
-        >
-          <h2 style={{ margin: 0, fontFamily: SERIF_FONT, fontSize: 56, fontWeight: 700, color: HUSHUN_V2_COLORS.ink }}>
-            Alur Pembahasan
-          </h2>
-          {METODE_ITEMS.map((item) => {
-            const p = absFrame >= toFrame(item.appearAt, fps) ? spring({ frame: absFrame - toFrame(item.appearAt, fps), fps, config: { damping: 24, stiffness: 88 } }) : 0;
-            return (
-              <div
-                key={item.num}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 26,
-                  backgroundColor: HUSHUN_V2_COLORS.ivory,
-                  border: `1.5px solid ${HUSHUN_V2_COLORS.border}`,
-                  borderLeft: `5px solid ${HUSHUN_V2_COLORS.accent}`,
-                  borderRadius: 16,
-                  padding: "28px 32px",
-                  boxShadow: "0 8px 24px rgba(30,30,30,0.06)",
-                  opacity: p,
-                }}
-              >
-                <div style={{ width: 64, height: 64, minWidth: 64, borderRadius: 999, border: `2px solid ${HUSHUN_V2_COLORS.accent}`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: INTER_FONT, fontSize: 28, fontWeight: 800, color: HUSHUN_V2_COLORS.accent }}>
-                  {item.num}
-                </div>
-                <div>
-                  <div style={{ fontFamily: SERIF_FONT, fontSize: 36, fontWeight: 700, color: HUSHUN_V2_COLORS.ink }}>{item.title}</div>
-                  <div style={{ fontFamily: INTER_FONT, fontSize: 24, fontWeight: 500, color: HUSHUN_V2_COLORS.secondary }}>{item.sub}</div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Divider */}
-      {scene.kind === "divider" && scene.divider && (
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "0 96px",
-            textAlign: "center",
-            gap: 22,
-            opacity: sceneOpacity,
-          }}
-        >
-          <div style={{ fontFamily: INTER_FONT, fontSize: 26, fontWeight: 800, letterSpacing: "0.24em", color: HUSHUN_V2_COLORS.accent }}>
-            BAGIAN {scene.divider.number}
-          </div>
-          <div style={{ width: 140, height: 3, backgroundColor: HUSHUN_V2_COLORS.accent }} />
-          <h2 style={{ margin: 0, fontFamily: SERIF_FONT, fontSize: 64, fontWeight: 700, color: HUSHUN_V2_COLORS.ink, lineHeight: 1.22 }}>
-            {scene.divider.title}
-          </h2>
-          {scene.divider.subtitle && (
-            <p style={{ margin: 0, fontFamily: INTER_FONT, fontSize: 28, fontStyle: "italic", color: HUSHUN_V2_COLORS.secondary, maxWidth: 780 }}>
-              {scene.divider.subtitle}
-            </p>
-          )}
-        </div>
-      )}
-
-      {/* 2. QS. Yasin: 38 — di atas Hybrid F4 */}
-      {scene.kind === "quran" && (
-        <MainStage top={230} bottom={360} gap={28} justify={absTimeSec < 54.2 ? "flex-start" : "center"}>
-          {absTimeSec < 54.2 ? (
-            <>
-              <ArabicVerseBlock
-                arabic={scene.arabicCard!.arabic}
-                caption={scene.arabicCard!.caption}
-                translation="“Dan matahari berjalan di tempat peredarannya. Demikianlah ketetapan Allah Yang Maha Perkasa lagi Maha Mengetahui.”"
-                showTranslationAtSec={46.9}
-                absTimeSec={absTimeSec}
-                fontSize={44}
-                opacity={sceneOpacity}
-              />
-              <Img
-                src={staticFile("images/hushun/05_quran_rehal.jpg")}
-                style={{
-                  width: "68%",
-                  maxHeight: 620,
-                  objectFit: "contain",
-                  opacity: sceneOpacity,
-                  ...ART_BLEND_STYLE,
-                }}
-              />
-            </>
-          ) : (
-            <Img
-              src={staticFile("images/hushun/04_orbit_siang_malam.jpg")}
-              style={{
-                width: "88%",
-                maxHeight: 1080,
-                objectFit: "contain",
-                opacity: sceneOpacity,
-                transform: `scale(${interpolate(absFrame, [toFrame(54.2, fps), toFrame(63.64, fps)], [1.0, 1.05], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })})`,
-                ...ART_BLEND_STYLE,
-              }}
-            />
-          )}
-        </MainStage>
-      )}
-
-      {/* 3. Hadis Nabi Yusya' — 06_baitul_maqdis tetap BESAR (86%) */}
-      {scene.kind === "hadith" && (
-        <MainStage top={230} bottom={360} gap={24}>
-          {scene.arabicCard && absTimeSec >= scene.arabicCard.startSec && (
-            <ArabicVerseBlock
-              arabic={scene.arabicCard.arabic}
-              caption={scene.arabicCard.caption}
-              translation="“Sesungguhnya matahari tidak pernah ditahan perjalanannya untuk seorang manusia pun, kecuali untuk Nabi Yusya' bin Nun alaihis salam, pada malam-malam ketika ia berjalan menaklukkan Baitul Maqdis.”"
-              showTranslationAtSec={77.82}
-              absTimeSec={absTimeSec}
-              fontSize={38}
-              opacity={sceneOpacity}
-            />
-          )}
-          <Img
-            src={staticFile("images/hushun/06_baitul_maqdis.jpg")}
-            style={{
-              width: "86%",
-              maxHeight: 820,
-              objectFit: "contain",
-              opacity: sceneOpacity,
-              ...ART_BLEND_STYLE,
-            }}
+        {scene.kind === "quran" && scene.arabicCard && (
+          <ArabicVersePanel
+            arabic={scene.arabicCard.arabic}
+            caption={scene.arabicCard.caption}
+            translation="Dan matahari berjalan di tempat peredarannya. Demikianlah ketetapan Allah Yang Maha Perkasa lagi Maha Mengetahui."
+            showTranslationAtSec={46.85}
+            absTimeSec={absTimeSec}
+            fontSize={scene.arabicCard.fontSize}
           />
-        </MainStage>
-      )}
+        )}
 
-      {/* 4. Papan Tulis 1 */}
-      {scene.kind === "whiteboard-inersia" && (
-        <MainStage top={230} bottom={360} gap={14} justify={absTimeSec < 106.74 ? "center" : "flex-start"}>
-          <WhiteboardInersiaStage absTimeSec={absTimeSec} sceneOpacity={sceneOpacity} />
-        </MainStage>
-      )}
-
-      {/* 5. Papan Tulis 2 */}
-      {scene.kind === "whiteboard-keraguan" && (
-        <MainStage top={230} bottom={360} gap={8} justify="flex-start">
-          <WhiteboardKeraguanStage absTimeSec={absTimeSec} sceneOpacity={sceneOpacity} />
-        </MainStage>
-      )}
-
-      {/* 6. Imam Al-Ghazali: Tahafut Hlm. 239 (Profil Besar V2 + sampul meluncur) -> 09_kitab_pena */}
-      {scene.kind === "ghazali" && absTimeSec < 151.9 && (
-        <KitabCameraHighlight
-          image="images/kitab_tahafut_239.png"
-          highlights={scene.highlights ?? []}
-          absTimeSec={absTimeSec}
-          coverImage="images/cover_tahafut.jpg"
-          headerTitle="Tahafut al-Falasifah (Mas'alah 17, Hlm. 239)"
-          footerBadge="Imam Al-Ghazali: Keterkaitan sebab & akibat bukan keharusan akal, melainkan takdir Allah."
-          maxImageHeight={470}
-          opacity={sceneOpacity}
-        />
-      )}
-      {scene.kind === "ghazali" && absTimeSec >= 151.9 && (
-        <MainStage top={220} bottom={360} gap={20}>
-          <Img
-            src={staticFile("images/hushun/09_kitab_pena.jpg")}
-            style={{
-              width: "56%",
-              maxHeight: 520,
-              objectFit: "contain",
-              opacity: sceneOpacity,
-              ...ART_BLEND_STYLE,
-            }}
+        {scene.kind === "hadith" && scene.arabicCard && (
+          <ArabicVersePanel
+            arabic={scene.arabicCard.arabic}
+            caption={scene.arabicCard.caption}
+            translation="Sesungguhnya matahari tidak pernah ditahan perjalanannya untuk seorang manusia pun, kecuali untuk Nabi Yusya' bin Nun as., pada malam-malam ketika ia berjalan menaklukkan Baitul Maqdis."
+            showTranslationAtSec={77.8}
+            absTimeSec={absTimeSec}
+            fontSize={scene.arabicCard.fontSize}
           />
-          {GHAZALI_EXAMPLES.map((ex) => {
-            const p = absFrame >= toFrame(ex.startSec, fps) ? spring({ frame: absFrame - toFrame(ex.startSec, fps), fps, config: { damping: 22, stiffness: 105 } }) : 0;
-            return (
-              <div
-                key={ex.left}
-                style={{
-                  width: "88%",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  backgroundColor: HUSHUN_V2_COLORS.ivory,
-                  border: `1.6px solid ${HUSHUN_V2_COLORS.border}`,
-                  borderRadius: 18,
-                  padding: "18px 30px",
-                  boxShadow: "0 8px 22px rgba(30,30,30,0.06)",
-                  opacity: p * sceneOpacity,
-                }}
-              >
-                <span style={{ fontFamily: SERIF_FONT, fontSize: 33, fontWeight: 700, color: HUSHUN_V2_COLORS.ink, width: "28%" }}>{ex.left}</span>
-                <span style={{ fontFamily: INTER_FONT, fontSize: 23, fontWeight: 800, color: "#FFFFFF", backgroundColor: HUSHUN_V2_COLORS.accent, padding: "7px 20px", borderRadius: 999 }}>≠ tidak wajib</span>
-                <span style={{ fontFamily: INTER_FONT, fontSize: 31, fontWeight: 700, color: HUSHUN_V2_COLORS.secondary, width: "30%", textAlign: "right" }}>{ex.right}</span>
-              </div>
-            );
-          })}
-        </MainStage>
-      )}
+        )}
 
-      {/* 7. Al-Hushun Hlm. 88 (Profil Besar V2 + sampul meluncur) */}
-      {scene.kind === "kitab-88" && (
-        <KitabCameraHighlight
-          image="images/kitab_hlm_88.png"
-          highlights={scene.highlights ?? []}
-          absTimeSec={absTimeSec}
-          coverImage="images/cover_husun.jpg"
-          headerTitle="Al-Hushun al-Hamidiyyah • Hlm. 88"
-          footerBadge="Syaikh Husain Al-Jisr • Kuasa Allah menggerakkan dan menghentikan matahari maupun bumi."
-          maxImageHeight={470}
-          opacity={sceneOpacity}
-        />
-      )}
+        {scene.kind === "whiteboard-inersia" && <InersiaView absTimeSec={absTimeSec} />}
 
-      {/* 8. Al-Hushun Hlm. 89 #1 (Profil Besar V2 + sampul meluncur) */}
-      {scene.kind === "kitab-89" && (
-        <KitabCameraHighlight
-          image="images/kitab_hlm_89.png"
-          highlights={scene.highlights ?? []}
-          absTimeSec={absTimeSec}
-          coverImage="images/cover_husun.jpg"
-          headerTitle="Al-Hushun al-Hamidiyyah • Hlm. 89"
-          footerBadge="سَلْبُ حَرَكَةِ الِاسْتِمْرَارِ — Mencabut gerak berkelanjutan dari air laut & seluruh benda."
-          maxImageHeight={470}
-          opacity={sceneOpacity}
-        />
-      )}
+        {scene.kind === "whiteboard-keraguan" && <KeraguanView absTimeSec={absTimeSec} />}
 
-      {/* 9. Bagan Tasyjir */}
-      {scene.kind === "tasyjir" && (
-        <MainStage top={280} bottom={360}>
-          <TasyjirStage absTimeSec={absTimeSec} sceneOpacity={sceneOpacity} />
-        </MainStage>
-      )}
-
-      {/* 10. Al-Hushun Hlm. 90 (Profil Besar V2 + sampul meluncur) */}
-      {scene.kind === "kitab-90" && (
-        <KitabCameraHighlight
-          image="images/kitab_hlm_90.png"
-          highlights={scene.highlights ?? []}
-          absTimeSec={absTimeSec}
-          coverImage="images/cover_husun.jpg"
-          headerTitle="Al-Hushun al-Hamidiyyah • Hlm. 90"
-          footerBadge="Bahasa pengamatan indrawi — seperti astronom menyebut “matahari terbit dan terbenam”."
-          maxImageHeight={470}
-          opacity={sceneOpacity}
-        />
-      )}
-
-      {/* 11. Kembali ke Hlm. 89 #2 (Profil Besar V2) -> 11_manusia_cahaya.jpg */}
-      {scene.kind === "hikmah" && absTimeSec < 252.5 && (
-        <KitabCameraHighlight
-          image="images/kitab_hlm_89.png"
-          highlights={scene.highlights ?? []}
-          absTimeSec={absTimeSec}
-          coverImage="images/cover_husun.jpg"
-          headerTitle="Al-Hushun al-Hamidiyyah • Hlm. 89"
-          footerBadge="Hikmah agung yang melahirkan hidayah & dikenang lintas generasi."
-          maxImageHeight={470}
-          opacity={sceneOpacity}
-        />
-      )}
-      {scene.kind === "hikmah" && absTimeSec >= 252.5 && (
-        <MainStage top={280} bottom={360}>
-          <Img
-            src={staticFile("images/hushun/11_manusia_cahaya.jpg")}
-            style={{
-              width: "88%",
-              maxHeight: 1080,
-              objectFit: "contain",
-              opacity: sceneOpacity,
-              transform: `scale(${interpolate(absFrame, [toFrame(252.5, fps), toFrame(261.6, fps)], [1.0, 1.05], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })})`,
-              ...ART_BLEND_STYLE,
-            }}
+        {scene.kind === "ghazali" && !showGhazaliExamples && scene.ibarotImage && (
+          <KitabCameraHighlight
+            image={scene.ibarotImage}
+            aspectRatio={scene.ibarotAspect ?? 1.5}
+            highlights={scene.highlights ?? []}
+            absTimeSec={absTimeSec}
+            coverImage="images/cover_tahafut.jpg"
+            headerTitle={"Tahafut al-Falasifah\nMas'alah 17 • Hlm. 239"}
+            footerBadge="“Keterkaitan antara sebab dan akibat bukanlah sebuah keharusan mutlak, melainkan atas takdir Allah.”"
           />
-        </MainStage>
-      )}
+        )}
 
-      {/* 12. Penutup Akhir — Rujukan Utama • Tamat dengan sampul 268×386 */}
-      {scene.kind === "closing" && (
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "0 86px 140px 86px",
-            textAlign: "center",
-            gap: 28,
-            opacity: sceneOpacity,
-          }}
-        >
-          <div style={{ fontFamily: INTER_FONT, fontSize: 22, fontWeight: 700, letterSpacing: "0.2em", color: HUSHUN_V2_COLORS.accent }}>
-            RUJUKAN UTAMA • TAMAT
-          </div>
-          <Img
-            src={staticFile("images/cover_husun.jpg")}
-            style={{
-              width: 268,
-              height: 386,
-              objectFit: "cover",
-              borderRadius: 14,
-              border: "3px solid #D4B475",
-              boxShadow: "0 22px 48px rgba(30, 22, 14, 0.25)",
-            }}
+        {scene.kind === "ghazali" && showGhazaliExamples && (
+          <GhazaliExamplesView absTimeSec={absTimeSec} />
+        )}
+
+        {scene.kind === "kitab-88" && scene.ibarotImage && (
+          <KitabCameraHighlight
+            image={scene.ibarotImage}
+            aspectRatio={scene.ibarotAspect ?? 2.45}
+            highlights={scene.highlights ?? []}
+            absTimeSec={absTimeSec}
+            coverImage="images/cover_husun.jpg"
+            headerTitle={"Al-Hushun al-Hamidiyyah\nHalaman 88"}
+            footerBadge="“Baik matahari yang berjalan maupun bumi yang berputar, Zat yang mampu menggerakkan keduanya kuasa menghentikannya.”"
           />
-          <div
-            style={{
-              fontFamily: SERIF_FONT,
-              fontSize: 40,
-              fontWeight: 700,
-              color: HUSHUN_V2_COLORS.ink,
-              lineHeight: 1.38,
-              opacity: interpolate(localFrame, [0, 18], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
-            }}
-          >
-            Hukum kelembaman berlaku sebagai{" "}
-            <span style={{ color: HUSHUN_V2_COLORS.accent }}>sunnatullah</span>{" "}
-            dalam kondisi normal
-          </div>
-          <div
-            style={{
-              fontFamily: SERIF_FONT,
-              fontSize: 40,
-              fontWeight: 700,
-              color: HUSHUN_V2_COLORS.ink,
-              lineHeight: 1.38,
-              opacity: interpolate(localFrame, [toFrame(4.2, fps), toFrame(5.0, fps)], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
-            }}
-          >
-            <span style={{ color: HUSHUN_V2_COLORS.accent }}>Mukjizat</span>{" "}
-            adalah pengecualian di bawah kendali Sang Pencipta.
-          </div>
-        </div>
-      )}
+        )}
+
+        {scene.kind === "kitab-89" && scene.ibarotImage && (
+          <KitabCameraHighlight
+            image={scene.ibarotImage}
+            aspectRatio={scene.ibarotAspect ?? 4.65}
+            highlights={scene.highlights ?? []}
+            absTimeSec={absTimeSec}
+            coverImage="images/cover_husun.jpg"
+            headerTitle={"Al-Hushun al-Hamidiyyah\nHalaman 89"}
+            footerBadge="سَلْبُ حَرَكَةِ الِاسْتِمْرَارِ — “Allah kuasa mencabut gerak berkelanjutan dari air laut sehingga tidak meluap ke daratan.”"
+          />
+        )}
+
+        {scene.kind === "tasyjir" && <TasyjirView absTimeSec={absTimeSec} />}
+
+        {scene.kind === "kitab-90" && scene.ibarotImage && (
+          <KitabCameraHighlight
+            image={scene.ibarotImage}
+            aspectRatio={scene.ibarotAspect ?? 3.41}
+            highlights={scene.highlights ?? []}
+            absTimeSec={absTimeSec}
+            coverImage="images/cover_husun.jpg"
+            headerTitle={"Al-Hushun al-Hamidiyyah\nHalaman 90"}
+            footerBadge="“Para ahli astronomi pun tetap berkata ‘matahari terbit dan terbenam’ mengikuti bahasa pengamatan manusia.”"
+          />
+        )}
+
+        {scene.kind === "hikmah" && !showHikmahSky && scene.ibarotImage && (
+          <KitabCameraHighlight
+            image={scene.ibarotImage}
+            aspectRatio={scene.ibarotAspect ?? 2.45}
+            highlights={scene.highlights ?? []}
+            absTimeSec={absTimeSec}
+            coverImage="images/cover_husun.jpg"
+            headerTitle={"Al-Hushun al-Hamidiyyah\nKembali ke Halaman 89"}
+            footerBadge="“Mukjizat hadir demi hikmah agung yang dikenang dan diceritakan dari generasi ke generasi.”"
+          />
+        )}
+
+        {scene.kind === "closing" && <ClosingView />}
+      </div>
     </AbsoluteFill>
   );
 };
 
 export const HushunV2Video: React.FC = () => {
   const frame = useCurrentFrame();
-  const { fps, durationInFrames } = useVideoConfig();
+  const { fps } = useVideoConfig();
   const absTimeSec = frame / fps;
-  const globalProgress = frame / Math.max(1, durationInFrames);
+  const progress = Math.min(1, frame / Math.max(1, HUSHUN_V2_TOTAL_FRAMES - 1));
 
   const activeScene =
-    HUSHUN_V2_SCENES.find(
-      (s) => frame >= s.startFrame && frame < s.startFrame + s.durationInFrames
-    ) ?? HUSHUN_V2_SCENES[HUSHUN_V2_SCENES.length - 1];
+    HUSHUN_V2_SCENES.find((s) => absTimeSec >= s.startSec && absTimeSec < s.endSec) ??
+    HUSHUN_V2_SCENES[HUSHUN_V2_SCENES.length - 1];
 
-  const isCompactSubtitle =
-    activeScene.kind === "tasyjir" ||
-    activeScene.kind === "whiteboard-inersia" ||
-    activeScene.kind === "whiteboard-keraguan";
+  const hideSubtitle = SUBTITLE_HIDDEN_RANGES.some(
+    ([start, end]) => absTimeSec >= start && absTimeSec <= end
+  );
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#F5EFE6" }}>
-      <Img
-        src={staticFile("images/bg_kertas_kosong.jpg")}
-        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
-      />
-
-      {/* Audio & potongan dipertahankan 100% */}
-      <Sequence from={0} durationInFrames={HUSHUN_V2_CUT_END_FRAME}>
+    <AbsoluteFill style={{ backgroundColor: HUSHUN_V2_COLORS.paperBg }}>
+      {/* Audio asli dipertahankan 100% dengan potongan yang sudah disepakati */}
+      <Sequence durationInFrames={HUSHUN_V2_CUT_END_FRAME}>
         <Audio src={staticFile(HUSHUN_V2_AUDIO_FILE)} endAt={HUSHUN_V2_CUT_END_FRAME} />
       </Sequence>
       <Sequence from={HUSHUN_V2_CUT_END_FRAME}>
-        <Audio src={staticFile(HUSHUN_V2_AUDIO_FILE)} startFrom={HUSHUN_V2_RESUME_START_FRAME} />
+        <Audio
+          src={staticFile(HUSHUN_V2_AUDIO_FILE)}
+          startFrom={HUSHUN_V2_RESUME_START_FRAME}
+        />
       </Sequence>
 
-      <EditorialHeader
-        label={getChapterHeaderLabel(activeScene)}
-        progress={globalProgress}
-      />
-
+      {/* Seluruh 17 adegan seragam */}
       {HUSHUN_V2_SCENES.map((scene) => (
         <Sequence
           key={scene.id}
-          name={scene.label}
           from={scene.startFrame}
           durationInFrames={scene.durationInFrames}
         >
-          <HushunV2SceneView scene={scene} />
+          <SceneRenderer scene={scene} />
         </Sequence>
       ))}
 
-      <KineticSubtitle
-        absTimeSec={absTimeSec}
-        sansFont={INTER_FONT}
-        serifFont={SERIF_FONT}
-        hiddenRanges={SUBTITLE_HIDDEN_RANGES}
-        compact={isCompactSubtitle}
+      {/* Header editorial konsisten di semua adegan */}
+      <EditorialHeader
+        label={activeScene.label}
+        title={activeScene.title}
+        progress={progress}
+        showTitle={activeScene.kind !== "divider"}
       />
 
-      <div style={{ position: "absolute", inset: 0, zIndex: 999, pointerEvents: "none" }}>
-        <WatermarkOverlay tone="light-bg" opacity={0.35} />
-      </div>
+      {/* Subtitle Hybrid F4 (Plus Jakarta Sans Bold 40px, top: 1630) */}
+      {!hideSubtitle && <KineticSubtitle absTimeSec={absTimeSec} />}
+
+      {/* Watermark MN global di layer paling atas */}
+      <WatermarkOverlay tone="light-bg" opacity={0.35} />
     </AbsoluteFill>
   );
 };
