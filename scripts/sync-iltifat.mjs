@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -18,7 +19,6 @@ const AUDIO_EXTS = new Set([
   ".opus",
   ".webm",
 ]);
-const IGNORE_KEYWORDS = ["gerhana", "wudu", "idzar"];
 const APPROX_RATIOS = [0.095, 0.24, 0.44, 0.52, 0.575, 0.628, 0.68, 0.735, 0.79];
 
 const CUE_PHRASES = [
@@ -51,43 +51,18 @@ const OUT_AUDIO_ABS = path.join(ROOT_DIR, "public", OUT_AUDIO_REL);
 const OUT_TIMING_ABS = path.join(ROOT_DIR, "src", "config", "iltifatTiming.json");
 
 function findSourceAudio() {
-  const entries = fs.readdirSync(ROOT_DIR, { withFileTypes: true });
-  const candidates = [];
-
-  for (const entry of entries) {
-    if (!entry.isFile()) continue;
-    const ext = path.extname(entry.name).toLowerCase();
-    if (!AUDIO_EXTS.has(ext)) continue;
-    const fullPath = path.join(ROOT_DIR, entry.name);
-    const stat = fs.statSync(fullPath);
-    if (stat.size <= 0) continue;
-    candidates.push({
-      name: entry.name,
-      lower: entry.name.toLowerCase(),
-      ext,
-      fullPath,
-      size: stat.size,
-    });
+  const saved = fs.existsSync(OUT_TIMING_ABS)
+    ? JSON.parse(fs.readFileSync(OUT_TIMING_ABS, 'utf8')) : {};
+  const name = process.env.ILTIFAT_AUDIO || saved.sourceFile;
+  if (!name || path.basename(name) !== name || !AUDIO_EXTS.has(path.extname(name).toLowerCase())) {
+    throw new Error('Tentukan ILTIFAT_AUDIO dengan nama rekaman di root repo.');
   }
-
-  if (candidates.length === 0) return null;
-
-  const iltifatMatches = candidates
-    .filter((c) => c.lower.includes("iltifat"))
-    .sort((a, b) => b.size - a.size);
-  if (iltifatMatches.length > 0) {
-    return iltifatMatches[0];
+  const fullPath = path.join(ROOT_DIR, name);
+  if (!fs.existsSync(fullPath) || !fs.lstatSync(fullPath).isFile() || !fs.statSync(fullPath).size) {
+    throw new Error('Rekaman Iltifat tidak tersedia: ' + name);
   }
-
-  const filtered = candidates
-    .filter((c) => !IGNORE_KEYWORDS.some((kw) => c.lower.includes(kw)))
-    .sort((a, b) => b.size - a.size);
-
-  if (filtered.length > 0) {
-    return filtered[0];
-  }
-
-  return null;
+  const audioSha256 = createHash('sha256').update(fs.readFileSync(fullPath)).digest('hex');
+  return {name, fullPath, ext: path.extname(name).toLowerCase(), audioSha256, saved};
 }
 
 function hasCommand(cmd) {
@@ -95,10 +70,10 @@ function hasCommand(cmd) {
   return res.status === 0;
 }
 
-function ensureConvertedAudio(source) {
-  fs.mkdirSync(path.dirname(OUT_AUDIO_ABS), { recursive: true });
+function ensureConvertedAudio(source, target) {
+  fs.mkdirSync(path.dirname(target), { recursive: true });
   if (source.ext === ".mp3") {
-    fs.copyFileSync(source.fullPath, OUT_AUDIO_ABS);
+    fs.copyFileSync(source.fullPath, target);
     return;
   }
 
@@ -115,7 +90,7 @@ function ensureConvertedAudio(source) {
     "libmp3lame",
     "-q:a",
     "3",
-    OUT_AUDIO_ABS,
+    target,
   ];
   const res = spawnSync("ffmpeg", args, { stdio: "pipe", encoding: "utf8" });
   if (res.status !== 0) {
@@ -274,7 +249,7 @@ for cue in cues:
     else:
         found.append({"time": None, "score": round(best_score, 3), "matched": False})
 
-print(json.dumps({"engine": engine, "found": found}))
+print(json.dumps({"engine": engine, "found": found, "words": [w for seg in segments for w in seg["words"]]}))
 `;
 
   const res = spawnSync(
@@ -297,6 +272,7 @@ print(json.dumps({"engine": engine, "found": found}))
       );
       return {
         method: `${parsed.engine} (${matchedCount}/9 cues matched)`,
+        words: parsed.words,
         transitionSeconds: enforceMinSpacing(times, duration),
       };
     }
@@ -443,63 +419,30 @@ function writeDryRun() {
 
 function main() {
   const source = findSourceAudio();
-  let activeAudioPath = null;
-  let sourceName = null;
-
-  if (source) {
-    console.log(
-      `Found root audio: "${source.name}" (${(source.size / (1024 * 1024)).toFixed(2)} MB)`
-    );
-    ensureConvertedAudio(source);
-    activeAudioPath = OUT_AUDIO_ABS;
-    sourceName = source.name;
-  } else if (fs.existsSync(OUT_AUDIO_ABS) && fs.statSync(OUT_AUDIO_ABS).size > 0) {
-    console.log(`No root audio found; reusing existing ${OUT_AUDIO_REL}`);
-    activeAudioPath = OUT_AUDIO_ABS;
-    sourceName = OUT_AUDIO_REL;
-  } else {
-    console.warn("No audio file found in root or public/audio/iltifat_full.mp3. Writing dry-run timing.");
-    writeDryRun();
-    return;
-  }
-
+  const sourceName = source.name;
+  const activeAudioPath = OUT_AUDIO_ABS + '.pending.mp3';
+  const { saved, audioSha256 } = source;
+  ensureConvertedAudio(source, activeAudioPath);
   const durationSeconds = getDurationSeconds(activeAudioPath);
   const totalFrames = Math.ceil(durationSeconds * FPS);
 
-  // Preserve exact Whisper-aligned timing if already committed (e.g. in CI without Whisper)
-  const whisperAlignment = tryWhisperAlignment(activeAudioPath, durationSeconds);
-  if (!whisperAlignment && fs.existsSync(OUT_TIMING_ABS)) {
-    try {
-      const existing = JSON.parse(fs.readFileSync(OUT_TIMING_ABS, "utf8"));
-      if (
-        existing &&
-        existing.hasAudio === true &&
-        typeof existing.method === "string" &&
-        existing.method.includes("whisper") &&
-        Array.isArray(existing.marks) &&
-        existing.marks.length === 11 &&
-        Math.abs((existing.totalFrames || 0) - totalFrames) <= 5
-      ) {
-        console.log(
-          `Audio converted to ${OUT_AUDIO_REL}; preserving existing exact Whisper marks (${existing.method}).`
-        );
-        printSummaryTable(
-          existing.marks,
-          existing.totalFrames,
-          `${existing.method} (preserved)`,
-          sourceName
-        );
-        return;
-      }
-    } catch {
-      // ignore invalid JSON and recompute
-    }
+  const valid = saved.hasAudio && saved.audioSha256 === audioSha256 && saved.fps === FPS &&
+    saved.audioPath === OUT_AUDIO_REL && saved.totalFrames === totalFrames &&
+    /whisper/i.test(saved.method) && Array.isArray(saved.marks) && saved.marks.length === 11 &&
+    saved.marks[0] === 0 && saved.marks.at(-1) === totalFrames &&
+    saved.marks.every((n, i, a) => Number.isInteger(n) && (!i || n > a[i-1]));
+  if (valid && process.env.ILTIFAT_RESYNC !== '1') {
+    fs.renameSync(activeAudioPath, OUT_AUDIO_ABS);
+    console.log('Audio identik. Mempertahankan timing Whisper.');
+    return;
   }
-
-  const alignment =
-    whisperAlignment || alignWithSilenceDetect(activeAudioPath, durationSeconds);
-
+  const alignment = tryWhisperAlignment(activeAudioPath, durationSeconds);
+  if (!alignment || !alignment.words?.length) {
+    fs.rmSync(activeAudioPath, {force: true});
+    throw new Error('Timing tidak terverifikasi. Jalankan sinkronisasi lokal dengan Whisper dan periksa rekaman sebelum render.');
+  }
   const marks = buildMarks(alignment.transitionSeconds, totalFrames);
+  fs.renameSync(activeAudioPath, OUT_AUDIO_ABS);
 
   const payload = {
     hasAudio: true,
@@ -509,6 +452,8 @@ function main() {
     totalFrames,
     marks,
     method: alignment.method,
+    audioSha256,
+    words: alignment.words,
     sourceFile: sourceName,
   };
 
