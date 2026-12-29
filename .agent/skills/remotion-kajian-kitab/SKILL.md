@@ -94,7 +94,32 @@ Untuk keterbacaan optimal di layar HP vertikal (`1080×1920`), gunakan profil be
 
 ## 6. Alur Audio, Validasi & Render
 1. Dengarkan/transkripsi audio asli (jangan hapus atau ubah file audio asli; salin ke nama bersih bila perlu).
-2. Hitung durasi otomatis di `src/Root.tsx` menggunakan `calculateMetadata` + `getWavDurationInSeconds`.
-3. Pisahkan file komposisi baru (jangan menimpa atau menghapus komposisi/workflow lama).
-4. Jalankan `npx tsc --noEmit` dan pastikan **0 error**.
-5. Tinjau frame awal, pertengahan dan akhir setiap sapuan dari MP4. Pastikan sorotan tidak meluber, berhenti pada kata yang tepat dan bertahan sampai frasa selesai. Ikuti izin pengguna untuk unggah, pilihan cabang dan pemicu render.
+2. Bila perlu memotong frasa pembuka/penutup (mis. *"Bagian dua."* atau ajakan tautan penutup), analisis amplop RMS untuk menemukan jeda hening penuh, potong lossless ke file baru `*-cut.wav` dengan fade-in `10ms` / fade-out `30ms`, lalu sesuaikan timestamp scene & subtitle.
+3. Hitung durasi otomatis di `src/Root.tsx` menggunakan `calculateMetadata` + `getWavDurationInSeconds`.
+4. Pisahkan file komposisi baru (jangan menimpa atau menghapus komposisi/workflow lama).
+5. Jalankan `npx tsc --noEmit` dan pastikan **0 error**.
+6. Pada workflow GitHub Actions render MP4, selalu lindungi langkah `apt-get` agar tidak menggantung:
+   - `timeout-minutes: 5`
+   - `DEBIAN_FRONTEND: noninteractive`
+   - `--no-install-recommends`
+   - `-o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 -o Acquire::Retries=2 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold`
+7. Tinjau frame awal, pertengahan dan akhir setiap sapuan dari MP4. Pastikan sorotan tidak meluber, berhenti pada kata yang tepat dan bertahan sampai frasa selesai. Ikuti izin pengguna untuk unggah, pilihan cabang dan pemicu render.
+
+## 7. Standar Tambahan Terverifikasi (Seri Mukjizat Part 1–3)
+- **Transisi Sampul Kitab Tengah → Kiri Atas → Baru Keluar Ibarot**:
+  - `frame 0–14`: sampul kitab tampil besar di tengah (`440×630`, `left: (1080-440)/2`, `top: 620`, border emas `3px solid #D4B475`, bayangan tegas).
+  - `frame 14–32`: jeda singkat agar sampul terbaca jelas.
+  - `frame 32–56`: sampul meluncur halus & mengecil (`Easing.inOut(Easing.cubic)`) ke `{ left: 68, top: 472, width: 168, height: 246 }`.
+  - `frame 48–66`: bingkai ganda krem (`paper`), nama kitab, scan ibarot `968px`, dan kapsul terjemahan bawah muncul setelah sampul sampai di pojok kiri atas.
+  - Stabilo kuning `#FFDC36` RTL (`mixBlendMode: "multiply"`, satu lapisan saja) baru mulai menyapu pada `delaySec >= 2.4` agar tidak mendahului ibarot.
+- **Subtitle Hybrid F4 Aman di Layar 1080px**:
+  - Gunakan `@remotion/google-fonts/PlusJakartaSans` Bold `700`, `top: 1630`, `left: 48`, `right: 48`, `transform: "translateY(-50%)"`, `whiteSpace: "pre-wrap"`, `textAlign: "center"`, `lineHeight: 1.38`.
+  - Gunakan **`fontSize: 40`** untuk mencegah teks panjang (>40 karakter/baris) terpotong ke pinggir (`52px` hanya aman bila setiap baris ≤37 karakter).
+  - Warna: kata aktif `#A3482C`, kata terdahulu `#211E1B`, kata berikutnya `visibility: "hidden"`.
+- **Tasyjir Tepat Mengikuti Audio (`absTimeSec`)**:
+  - Hindari delay frame tetap (`enter(18)`, `enter(26)`). Teruskan `absTimeSec={(scene.startFrame + localFrame) / fps}` dari scene ke komponen visual.
+  - Gunakan helper `revealAt(triggerSec)` yang mengembalikan `0` saat `absTimeSec < triggerSec`, dan memicu `spring` tepat pada detik kata pemicu diucapkan.
+  - Pertahankan ruang tata letak kotak yang belum muncul agar grid tidak bergeser.
+- **Kartu Akhir *Rujukan Utama • Tamat***:
+  - Tampilkan sampul kitab rujukan utama (`268×386`, `border: 3px solid #D4B475`, bayangan tegas) di dalam kartu penutup.
+
