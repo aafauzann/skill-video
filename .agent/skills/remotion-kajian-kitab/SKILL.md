@@ -85,12 +85,32 @@ Untuk keterbacaan optimal di layar HP vertikal (`1080×1920`), gunakan profil be
 4. Gunakan validateCaptions untuk memeriksa teks, urutan, durasi, dan batas waktu. Jika waktu belum tersedia, dengarkan audio dan tandai kata secara manual. Jangan menebak waktu dari panjang kata. Jangan memakai waktu Part 2 untuk narasi lain. Pertahankan LetterSubtitle sebagai opsi bila pengguna meminta efek per huruf.
 5. Jalankan `node scripts/test-subtitle-sync.mjs` (Node 22.13+). Dengarkan MP4 sambil membaca teks pada kecepatan normal, terutama sesudah jeda, di setiap pergantian adegan dan menjelang akhir. Koreksi setiap frasa yang mendahului atau tertinggal lebih dari 0,15 detik. Tes struktur tidak dapat menilai kecocokan ucapan.
 
-## Tasyjir mengikuti narator
+## Tasyjir mengikuti narator (`sync.cjs` — Wajib)
 
-- Pertahankan desain asli, termasuk susunan kotak, teks, posisi, ukuran, warna, garis dan ilustrasi. Pertahankan ruang kotak yang belum muncul agar tata letak stabil.
-- Catat waktu kata pemicu dari narasi final. Munculkan kotak dan ruas garisnya bersama pemicu. Pertahankan cabang terdahulu. Munculkan contoh dan kesimpulan saat disebut. Hindari jeda tetap berdasarkan urutan kotak.
-- Bila pengantar selesai sebelum rincian disebut, tampilkan kembali bagan yang sama saat narator menyebut tiap poin, lalu lanjutkan ilustrasi rincian. Part 2 memakai susunan 2 × 2 dengan satu, dua, tiga dan empat kotak pada masing-masing penyebutan.
-- Periksa frame sebelum dan sesudah setiap pemicu. Cocokkan lagi dengan audio serta pastikan bagian kitab dan subtitle tidak tertutup.
+Jangan pernah menebak angka detik pemicu secara manual atau memakai `delay` relatif (`startF + 22`, `startF + 38`) untuk cabang *tasyjir*, kartu perbandingan, diagram SVG, atau sorotan stabilo kitab.
+
+### Alur wajib sebelum menulis atau merevisi timing
+```sh
+S=.agent/skills/remotion-kajian-kitab
+# 1. Cetak seluruh transkrip Whisper bertimestamp (tambahkan --cut jika ada potongan <Audio />)
+node "$S/sync.cjs" dump src/subtitles.json --cut=261.6:265.65
+
+# 2. Cari detik persis kata pemicu (toleran ejaan dengar Whisper seperti kelembaban/Mu Jisat/Al-Husn)
+node "$S/sync.cjs" find src/subtitles.json "hukum kelembaman" "direm mendadak" "tidak ada gelombang"
+
+# 3. Verifikasi seluruh pemicu adegan terhadap transkrip (exit code 1 bila drift > batas!)
+node "$S/sync.cjs" verify src/subtitles.json src/sync-anchors.json --max-drift=0.35 --cut=261.6:265.65
+```
+
+### Aturan anti-meleset (hasil audit bug nyata)
+1. **Satu sumber detik absolut (`absTimeSec`)**: Teruskan `absTimeSec = scene.startSec + localFrame / fps` ke semua komponen visual. Kunci setiap kartu, cabang, dan garis SVG ke detik absolut kata pemicu di `subtitles.json` — **bukan** `localFrame` tetap atau `delay` berurutan (`startF + 18/36/54`).
+2. **Urutan visual mengikuti urutan ucap**: Bila narator menyebut premis dulu lalu kesimpulan di akhir kalimat (mis. *"seluruh benda langit → bukan kehendaknya sendiri → tunduk mutlak → ketetapan Allah"*), susun kemunculan *tasyjir* atas-ke-bawah dalam urutan yang **sama persis** dengan alur bicara.
+3. **Pecah sub-elemen SVG per kata pemicu**: Jangan tampilkan semua panah/label diagram sekaligus saat kotak utama muncul (contoh: pada analogi bus direm, munculkan gambar bus saat *"naik bus"*, panah `REM` saat *"direm mendadak"*, dan panah inersia saat *"terdorong ke depan"*).
+4. **Garis konektor tanpa ujung menggantung**: Ikat `opacity` atau `strokeDashoffset` garis penghubung ke node **tujuan** (`nodes[i + 1]`), bukan node asal (`nodes[i]`), agar tidak ada garis gantung sebelum kotak berikutnya masuk.
+5. **Kompensasi potongan audio (`endAt` / `startFrom`)**: Untuk setiap `<Sequence>` audio yang melompati segmen yang dipotong (`cutEnd` → `resumeStart`), wajib gunakan `videoSec = audioSec - (resumeStart - cutEnd)` (flag `--cut=cutEnd:resumeStart` di `sync.cjs`). Jangan memakai timestamp mentah `subtitles.json` untuk adegan setelah potongan!
+6. **Jeda sampul kitab & stabilo RTL**: Pada `<KitabCameraHighlight />`, tunggu animasi luncur sampul selesai (`~1.87s` / `56 frame`) dan mulai sapuan stabilo tepat saat kalimat kutipan dibacakan (bukan saat narator baru menyebut judul kitab).
+7. **Verifikasi 2 titik frame per pemicu**: Sebelum render penuh, selalu render *still frame* **sebelum** pemicu penting (pastikan node belum bocor terlalu awal) dan **sesudah** pemicu (pastikan teks subtitle dan kotak/harakat tidak bertabrakan).
+8. **Pertahankan desain & ruang tata letak**: Pertahankan ruang kotak yang belum muncul agar grid stabil, dan bila pengantar selesai sebelum rincian disebut, tampilkan kembali bagan yang sama saat tiap poin disebut.
 
 ## 6. Alur Audio, Validasi & Render
 1. Dengarkan/transkripsi audio asli (jangan hapus atau ubah file audio asli; salin ke nama bersih bila perlu).
