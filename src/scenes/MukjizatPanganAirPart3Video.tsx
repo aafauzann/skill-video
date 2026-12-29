@@ -11,7 +11,9 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { Subtitle } from "../components/Subtitle";
+import { validateCaptions } from "../components/subtitleTiming";
+import { loadFont as loadJakarta } from "@remotion/google-fonts/PlusJakartaSans";
+import { hybridCaptionsPart3 } from "./mukjizatPart3Timing";
 import { WatermarkOverlay } from "../components/WatermarkOverlay";
 import { MukjizatPart3Visual } from "../components/mukjizat/MukjizatPart3Visuals";
 import {
@@ -25,6 +27,53 @@ import {
 } from "../data/mukjizat-pangan-air-part3";
 
 export { MUKJIZAT3_FPS, MUKJIZAT3_TOTAL_FRAMES };
+
+validateCaptions(hybridCaptionsPart3, MUKJIZAT3_TOTAL_FRAMES / MUKJIZAT3_FPS);
+
+const { fontFamily: jakarta } = loadJakarta("normal", {
+  weights: ["700"],
+  subsets: ["latin"],
+});
+
+const HybridSubtitle: React.FC<{ time: number }> = ({ time }) => {
+  const cue = hybridCaptionsPart3.find(
+    (c) => time >= c.startSec && time < c.endSec
+  );
+  if (!cue) return null;
+  const lines = cue.segments[0].text.split("\n");
+  const firstLineWords = lines[0].split(" ").length;
+  return (
+    <div
+      style={{
+        position: "absolute",
+        top: 1630,
+        left: 0,
+        right: 0,
+        transform: "translateY(-50%)",
+        whiteSpace: "pre",
+        textAlign: "center",
+        fontFamily: jakarta,
+        fontWeight: 700,
+        fontSize: 52,
+        lineHeight: 1.34,
+        pointerEvents: "none",
+      }}
+    >
+      {cue.words.map((word, i) => (
+        <span
+          key={i}
+          style={{
+            visibility: time < word.startSec ? "hidden" : "visible",
+            color: time < word.endSec ? "#A3482C" : "#211E1B",
+          }}
+        >
+          {i === 0 ? "" : i === firstLineWords ? "\n" : " "}
+          {word.text}
+        </span>
+      ))}
+    </div>
+  );
+};
 
 const { fontFamily: INTER_FONT } = loadInter("normal", {
   weights: ["400", "500", "600", "700"],
@@ -76,7 +125,6 @@ const Mukjizat3SceneView: React.FC<{ scene: Mukjizat3SceneConfig }> = ({
   const localFrame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const localTimeSec = localFrame / fps;
-  const absTimeSec = (scene.startFrame + localFrame) / fps;
   const dur = Math.max(1, scene.durationInFrames);
 
   const fadeIn = interpolate(
@@ -440,13 +488,6 @@ const Mukjizat3SceneView: React.FC<{ scene: Mukjizat3SceneConfig }> = ({
         </div>
       )}
 
-      {/* Subtitle zona aman bawah dengan sorotan berjalan per kata */}
-      <Subtitle
-        cues={scene.subtitles}
-        currentTimeSec={absTimeSec}
-        fontFamily={INTER_FONT}
-        wordByWord
-      />
     </AbsoluteFill>
   );
 };
@@ -454,11 +495,12 @@ const Mukjizat3SceneView: React.FC<{ scene: Mukjizat3SceneConfig }> = ({
 /**
  * Komposisi video edukasi vertikal:
  * "Mukjizat Nabi Muhammad: Tuduhan Sulap, Hikmah Lapar & Sunnatullah — Bagian 3"
- * (1080×1920, 30 fps, ~120,26 detik).
+ * (1080×1920, 30 fps, ~115,50 detik) — Hybrid F4 subtitle, V2 Profil Besar 968px,
+ * animasi kitab tengah -> kiri atas, stabilo RTL, dan sampul kitab di kartu penutup.
  */
 export const MukjizatPanganAirPart3Video: React.FC = () => {
   const frame = useCurrentFrame();
-  const { durationInFrames } = useVideoConfig();
+  const { durationInFrames, fps } = useVideoConfig();
   const totalProgress = Math.min(1, Math.max(0, frame / Math.max(1, durationInFrames)));
 
   return (
@@ -475,6 +517,9 @@ export const MukjizatPanganAirPart3Video: React.FC = () => {
           <Mukjizat3SceneView scene={scene} />
         </Sequence>
       ))}
+
+      {/* Subtitle Hybrid F4 (Plus Jakarta Sans Bold 700, absolut frame / fps) */}
+      <HybridSubtitle time={frame / fps} />
 
       {/* Garis progres tipis terracotta di tepi atas */}
       <div
