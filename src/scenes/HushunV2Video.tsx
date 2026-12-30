@@ -2238,12 +2238,12 @@ const SceneRenderer: React.FC<{ scene: HushunV2SceneConfig }> = ({ scene }) => {
   if (scene.kind === "hook") {
     if (absTimeSec < 3.56) {
       resolvedArt = HUSHUN_V2_ART.earthOcean;
-      veilOpacity = 0.8;
+      veilOpacity = 0.94;
       artOffsetY = 50;
       artScale = 1.04;
     } else if (absTimeSec < 6.68) {
       resolvedArt = HUSHUN_V2_ART.oceanLayers;
-      veilOpacity = 0.82;
+      veilOpacity = 0.94;
       artOffsetY = 170;
       artScale = 1.05;
     } else if (absTimeSec < 9.1) {
@@ -2263,7 +2263,7 @@ const SceneRenderer: React.FC<{ scene: HushunV2SceneConfig }> = ({ scene }) => {
       artScale = 1.0;
     } else {
       resolvedArt = HUSHUN_V2_ART.solarSystem;
-      veilOpacity = 0.82;
+      veilOpacity = 0.94;
       artOffsetY = 90;
       artScale = 1.0;
     }

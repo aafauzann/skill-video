@@ -258,23 +258,23 @@ export const AnimatedEarthOcean: React.FC<{
               })}
             >
               <rect
-                x="-115"
+                x="-142"
                 y="-26"
-                width="230"
-                height="48"
-                rx="24"
+                width="284"
+                height="50"
+                rx="25"
                 fill={ACCENT}
                 stroke={IVORY}
                 strokeWidth="3"
               />
               <text
                 x="0"
-                y="6"
+                y="7"
                 textAnchor="middle"
                 fontFamily="Inter, sans-serif"
-                fontSize="22"
+                fontSize="21"
                 fontWeight="800"
-                letterSpacing="2"
+                letterSpacing="1.6"
                 fill={IVORY}
               >
                 STOP MENDADAK!
@@ -283,8 +283,19 @@ export const AnimatedEarthOcean: React.FC<{
           )}
         </g>
 
-        {/* Lapisan ombak laut bergerak di bawah bumi */}
-        <g transform="translate(0, 686)">
+        {/* Lapisan ombak laut bergerak dengan tepi memudar halus */}
+        <defs>
+          <linearGradient id={`${clipId}-wave-fade`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="white" stopOpacity="0" />
+            <stop offset="10%" stopColor="white" stopOpacity="1" />
+            <stop offset="90%" stopColor="white" stopOpacity="1" />
+            <stop offset="100%" stopColor="white" stopOpacity="0" />
+          </linearGradient>
+          <mask id={`${clipId}-wave-mask`}>
+            <rect x="0" y="0" width="760" height="180" fill={`url(#${clipId}-wave-fade)`} />
+          </mask>
+        </defs>
+        <g transform="translate(0, 686)" mask={`url(#${clipId}-wave-mask)`}>
           <path d={wavePath(52, 13, 0.017, waveShift * 0.7)} fill={WATER_MID} opacity="0.52" />
           <path d={waveCrest(52, 13, 0.017, waveShift * 0.7)} fill="none" stroke={SLATE} strokeWidth="2.8" />
 
@@ -402,14 +413,14 @@ export const AnimatedOceanLayers: React.FC<{
           {/* Percikan air saat gelombang tsunami meluap */}
           {surgeP > 0.2 &&
             [0, 1, 2, 3, 4, 5].map((i) => {
-              const cx = 240 + surgeP * 370 + i * 24 + Math.sin(waveT + i) * 14;
-              const cy = 128 - (i % 3) * 28 - Math.abs(Math.cos(waveT * 1.4 + i)) * 26;
+              const cx = 230 + surgeP * 370 + i * 24 + Math.sin(waveT + i) * 12;
+              const cy = 148 - (i % 3) * 20 - Math.abs(Math.cos(waveT * 1.4 + i)) * 22;
               return (
                 <circle
                   key={i}
                   cx={cx}
                   cy={cy}
-                  r={4 + (i % 3) * 2.4}
+                  r={4 + (i % 3) * 2.2}
                   fill={WATER_MID}
                   stroke={INK}
                   strokeWidth="1.5"
@@ -447,7 +458,7 @@ export const AnimatedOceanLayers: React.FC<{
               })}
               <text
                 x="440"
-                y="64"
+                y="38"
                 textAnchor="middle"
                 fontFamily="Inter, sans-serif"
                 fontSize="24"
@@ -656,10 +667,10 @@ export const AnimatedSolarSystem: React.FC<{
         {isPausedSun && (
           <g transform={`scale(${interpolate(pauseP, [0, 1], [1.45, 1])})`} opacity={pauseP}>
             <circle cx="0" cy="0" r="114" fill="none" stroke={ACCENT} strokeWidth="4.5" strokeDasharray="16 10" />
-            <rect x="-102" y="122" width="204" height="36" rx="18" fill={ACCENT} stroke={IVORY} strokeWidth="2" />
+            <rect x="-136" y="122" width="272" height="40" rx="20" fill={ACCENT} stroke={IVORY} strokeWidth="2.5" />
             <text
               x="0"
-              y="147"
+              y="148"
               textAnchor="middle"
               fontFamily="Inter, sans-serif"
               fontSize="17"
@@ -856,8 +867,8 @@ export const AnimatedInertiaBus: React.FC<{
   const poleOffset = roadDist % 320;
 
   return (
-    <div style={{ width: "100%" }}>
-      <svg width="100%" height="260" viewBox="0 0 880 260" style={{ display: "block", overflow: "visible" }}>
+    <div style={{ width: "100%", overflow: "hidden", borderRadius: 10 }}>
+      <svg width="100%" height="260" viewBox="0 0 880 260" style={{ display: "block" }}>
         {/* Langit & garis latar belakang parallax */}
         <line x1="20" y1="206" x2="860" y2="206" stroke={INK} strokeWidth="3.5" />
 
