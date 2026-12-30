@@ -725,317 +725,302 @@ const HookScene: React.FC<{ absTimeSec: number; fps: number }> = ({
 /* ============================================================================
  *  ADEGAN 02: RUKUN 1 — DUA SALURAN LEHER (13.50 → 38.00s)
  * ========================================================================== */
-const Rukun1Scene: React.FC<{ absTimeSec: number; fps: number }> = ({
-  absTimeSec,
-  fps,
-}) => {
-  const ar = getReveal(absTimeSec, SEMBE_TRIGGERS.r1Ar, fps, 16);
-  const diagram = getReveal(absTimeSec, SEMBE_TRIGGERS.r1Arti, fps, 18);
+const Rukun1Scene: React.FC<{
+  absTimeSec: number;
+  fps: number;
+  sceneOpacity: number;
+}> = ({ absTimeSec, fps, sceneOpacity }) => {
+  const ar = getReveal(absTimeSec, SEMBE_TRIGGERS.r1Ar, fps, 14);
   const sengaja = getReveal(absTimeSec, SEMBE_TRIGGERS.r1Sengaja, fps, 14);
   const haram = getReveal(absTimeSec, SEMBE_TRIGGERS.r1Haram, fps, 14);
-  const tengkuk = getReveal(absTimeSec, SEMBE_TRIGGERS.r1Tengkuk, fps, 18);
+  const tengkuk = getReveal(absTimeSec, SEMBE_TRIGGERS.r1Tengkuk, fps, 16);
 
-  const cutSweep = interpolate(
-    absTimeSec,
-    [SEMBE_TRIGGERS.r1Arti + 0.4, SEMBE_TRIGGERS.r1Arti + 1.5],
-    [0, 1],
-    {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: Easing.out(Easing.cubic),
-    }
-  );
+  // Fungsi crossfade halus antar 5 ilustrasi anatomi (0..1)
+  const stageOpacity = (start: number, end: number, isFirst = false, isLast = false) => {
+    const fade = 0.35;
+    const enter = isFirst
+      ? 1
+      : interpolate(absTimeSec, [start - 0.1, start + fade], [0, 1], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+          easing: Easing.out(Easing.cubic),
+        });
+    const exit = isLast
+      ? 1
+      : interpolate(absTimeSec, [end - fade, end + 0.05], [1, 0], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+          easing: Easing.in(Easing.cubic),
+        });
+    return Math.max(0, Math.min(1, enter * exit));
+  };
+
+  const opBase = stageOpacity(13.5, SEMBE_TRIGGERS.r1Arti, true, false);
+  const opCross = stageOpacity(SEMBE_TRIGGERS.r1Arti, SEMBE_TRIGGERS.r1Sengaja);
+  const opSah = stageOpacity(SEMBE_TRIGGERS.r1Sengaja, SEMBE_TRIGGERS.r1Haram);
+  const opHaram = stageOpacity(SEMBE_TRIGGERS.r1Haram, SEMBE_TRIGGERS.r1Tengkuk);
+  const opTengkuk = stageOpacity(SEMBE_TRIGGERS.r1Tengkuk, 38.5, false, true);
+
+  const imgStyle = (localOp: number): React.CSSProperties => ({
+    position: "absolute",
+    top: 496,
+    left: "50%",
+    width: 590,
+    height: 590,
+    objectFit: "contain",
+    mixBlendMode: "multiply",
+    opacity: localOp * sceneOpacity,
+    transform: `translateX(-50%) scale(${0.97 + localOp * 0.03})`,
+    pointerEvents: "none",
+  });
+
+  // Tentukan keterangan aktif di bawah ilustrasi
+  const activeStage =
+    absTimeSec >= SEMBE_TRIGGERS.r1Tengkuk
+      ? {
+          kind: "makruh" as const,
+          label: "DARI ARAH TENGKUK",
+          desc: "Berdosa karena menyiksa — tetap halal bila kedua saluran cepat terputus saat masih hidup stabil",
+          color: SEMBE_COLORS.makruh,
+          bg: SEMBE_COLORS.makruhBg,
+        }
+      : absTimeSec >= SEMBE_TRIGGERS.r1Haram
+      ? {
+          kind: "haram" as const,
+          label: "TIDAK SAH • HARAM",
+          desc: "Terpotong tanpa sengaja atau masih tersisa sedikit saja saluran yang belum putus",
+          color: SEMBE_COLORS.haram,
+          bg: SEMBE_COLORS.haramBg,
+        }
+      : absTimeSec >= SEMBE_TRIGGERS.r1Sengaja
+      ? {
+          kind: "halal" as const,
+          label: "SAH & HALAL",
+          desc: "Dipotong sengaja dari depan saat hidup stabil (hayat mustaqirrah) — bukan kejang sekarat",
+          color: SEMBE_COLORS.halal,
+          bg: SEMBE_COLORS.halalBg,
+        }
+      : absTimeSec >= SEMBE_TRIGGERS.r1Arti
+      ? {
+          kind: "halal" as const,
+          label: "PENAMPANG LINTANG LEHER",
+          desc: "Al-Hulqum (napas) & Al-Mari' (makanan) wajib terputus sempurna",
+          color: SEMBE_COLORS.secondary,
+          bg: SEMBE_COLORS.ivory,
+        }
+      : {
+          kind: "halal" as const,
+          label: "ANATOMI LEHER HEWAN",
+          desc: "Dua saluran utama di bagian depan leher yang wajib diputus",
+          color: SEMBE_COLORS.secondary,
+          bg: SEMBE_COLORS.ivory,
+        };
 
   return (
-    <div
-      style={{
-        position: "absolute",
-        top: 335,
-        left: 56,
-        right: 56,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        gap: 20,
-      }}
-    >
-      <div style={{ width: "100%", opacity: ar.opacity, transform: ar.transform }}>
+    <>
+      {/* Kartu Ibarot Arab (di atas ilustrasi) */}
+      <div
+        style={{
+          position: "absolute",
+          top: 320,
+          left: 56,
+          right: 56,
+          opacity: ar.opacity * sceneOpacity,
+          transform: ar.transform,
+        }}
+      >
         <ArabicIbarotCard
           arabic={SEMBE_ARABIC.rukun1}
           meaning="Memotong seluruh saluran napas dan saluran makanan."
-          fontSize={52}
+          fontSize={48}
+          style={{ padding: "18px 28px" }}
         />
       </div>
 
-      {/* Diagram penampang leher SVG */}
-      <EditorialCard
-        style={{
-          width: "100%",
-          padding: "24px 30px",
-          opacity: diagram.opacity,
-          transform: diagram.transform,
-        }}
-      >
-        <div
+      {/* 5 Ilustrasi Line-Art Murni — langsung di bawah AbsoluteFill agar mixBlendMode multiply bersih tanpa kotak putih */}
+      <Img src={staticFile(SEMBE_ASSETS.anatomiBase)} style={imgStyle(opBase)} />
+      <Img src={staticFile(SEMBE_ASSETS.penampangLeher)} style={imgStyle(opCross)} />
+      <Img src={staticFile(SEMBE_ASSETS.anatomiSah)} style={imgStyle(opSah)} />
+      <Img src={staticFile(SEMBE_ASSETS.anatomiHaram)} style={imgStyle(opHaram)} />
+      <Img src={staticFile(SEMBE_ASSETS.anatomiTengkuk)} style={imgStyle(opTengkuk)} />
+
+      {/* Label penunjuk SVG khusus saat penampang lintang tampil */}
+      {opCross > 0.02 && (
+        <svg
+          viewBox="0 0 1080 590"
           style={{
-            fontFamily: INTER_FONT,
-            fontSize: 21,
-            fontWeight: 700,
-            letterSpacing: "0.08em",
-            color: SEMBE_COLORS.secondary,
-            textAlign: "center",
-            marginBottom: 10,
+            position: "absolute",
+            top: 496,
+            left: 0,
+            width: 1080,
+            height: 590,
+            opacity: opCross * sceneOpacity,
+            pointerEvents: "none",
           }}
         >
-          SKEMA DUA SALURAN WAJIB PUTUS
-        </div>
-        <svg viewBox="0 0 860 220" width="100%" style={{ display: "block" }}>
-          {/* Outline leher netral */}
-          <rect
-            x="210"
-            y="20"
-            width="440"
-            height="180"
-            rx="90"
-            fill="#F3ECE0"
-            stroke="#C9BFA9"
-            strokeWidth="3"
-          />
-          {/* Saluran Napas (Al-Hulqum) */}
-          <circle
-            cx="365"
-            cy="112"
-            r="52"
-            fill="#E5ECF0"
-            stroke={SEMBE_COLORS.secondary}
-            strokeWidth="4"
-          />
-          <text
-            x="365"
-            y="108"
-            textAnchor="middle"
-            fontFamily={INTER_FONT}
-            fontSize="20"
-            fontWeight="700"
-            fill={SEMBE_COLORS.secondary}
-          >
+          {/* Al-Hulqum (lingkaran atas) */}
+          <line x1="600" y1="180" x2="735" y2="148" stroke={SEMBE_COLORS.secondary} strokeWidth="2.5" />
+          <circle cx="600" cy="180" r="5" fill={SEMBE_COLORS.secondary} />
+          <text x="748" y="146" fontFamily={INTER_FONT} fontSize="24" fontWeight="700" fill={SEMBE_COLORS.secondary}>
             Al-Hulqum
           </text>
-          <text
-            x="365"
-            y="132"
-            textAnchor="middle"
-            fontFamily={INTER_FONT}
-            fontSize="16"
-            fill={SEMBE_COLORS.inkMuted}
-          >
+          <text x="748" y="172" fontFamily={INTER_FONT} fontSize="19" fill={SEMBE_COLORS.inkMuted}>
             Saluran Napas
           </text>
 
-          {/* Saluran Makanan (Al-Mari') */}
-          <circle
-            cx="495"
-            cy="112"
-            r="52"
-            fill="#F6E9E4"
-            stroke={SEMBE_COLORS.accent}
-            strokeWidth="4"
-          />
-          <text
-            x="495"
-            y="108"
-            textAnchor="middle"
-            fontFamily={INTER_FONT}
-            fontSize="20"
-            fontWeight="700"
-            fill={SEMBE_COLORS.accent}
-          >
+          {/* Al-Mari' (oval tengah) */}
+          <line x1="590" y1="258" x2="735" y2="258" stroke={SEMBE_COLORS.accent} strokeWidth="2.5" />
+          <circle cx="590" cy="258" r="5" fill={SEMBE_COLORS.accent} />
+          <text x="748" y="254" fontFamily={INTER_FONT} fontSize="24" fontWeight="700" fill={SEMBE_COLORS.accent}>
             Al-Mari'
           </text>
-          <text
-            x="495"
-            y="132"
-            textAnchor="middle"
-            fontFamily={INTER_FONT}
-            fontSize="16"
-            fill={SEMBE_COLORS.inkMuted}
-          >
-            Makanan
+          <text x="748" y="280" fontFamily={INTER_FONT} fontSize="19" fill={SEMBE_COLORS.inkMuted}>
+            Saluran Makanan
           </text>
 
-          {/* Garis potong terracotta teranimasi */}
-          <line
-            x1="180"
-            y1="112"
-            x2={180 + 500 * cutSweep}
-            y2="112"
-            stroke={SEMBE_COLORS.haram}
-            strokeWidth="5"
-            strokeDasharray="12 8"
-            strokeLinecap="round"
-          />
-          <text
-            x="105"
-            y="110"
-            textAnchor="middle"
-            fontFamily={INTER_FONT}
-            fontSize="18"
-            fontWeight="700"
-            fill={SEMBE_COLORS.halal}
-            opacity={cutSweep}
-          >
-            DEPAN ✓
+          {/* Al-Wadajain (dua oval emas) */}
+          <line x1="468" y1="226" x2="345" y2="196" stroke={SEMBE_COLORS.makruh} strokeWidth="2.5" />
+          <circle cx="468" cy="226" r="5" fill={SEMBE_COLORS.makruh} />
+          <text x="332" y="192" textAnchor="end" fontFamily={INTER_FONT} fontSize="23" fontWeight="700" fill={SEMBE_COLORS.makruh}>
+            Al-Wadajain
           </text>
-          <text
-            x="105"
-            y="132"
-            textAnchor="middle"
-            fontFamily={INTER_FONT}
-            fontSize="15"
-            fill={SEMBE_COLORS.inkMuted}
-            opacity={cutSweep}
-          >
-            (arah benar)
+          <text x="332" y="218" textAnchor="end" fontFamily={INTER_FONT} fontSize="18" fill={SEMBE_COLORS.inkMuted}>
+            Dua Urat Leher
           </text>
-          <text
-            x="758"
-            y="110"
-            textAnchor="middle"
-            fontFamily={INTER_FONT}
-            fontSize="18"
-            fontWeight="700"
-            fill={SEMBE_COLORS.makruh}
-            opacity={tengkuk.opacity}
-          >
-            TENGKUK !
+
+          {/* Tulang Leher (tengkuk) */}
+          <line x1="628" y1="392" x2="735" y2="410" stroke={SEMBE_COLORS.inkMuted} strokeWidth="2.2" />
+          <circle cx="628" cy="392" r="4.5" fill={SEMBE_COLORS.inkMuted} />
+          <text x="748" y="408" fontFamily={INTER_FONT} fontSize="21" fontWeight="700" fill={SEMBE_COLORS.inkMuted}>
+            Tulang Leher
           </text>
-          <text
-            x="758"
-            y="132"
-            textAnchor="middle"
-            fontFamily={INTER_FONT}
-            fontSize="15"
-            fill={SEMBE_COLORS.inkMuted}
-            opacity={tengkuk.opacity}
-          >
-            (berdosa)
+          <text x="748" y="432" fontFamily={INTER_FONT} fontSize="18" fill={SEMBE_COLORS.inkMuted}>
+            Sisi Tengkuk
           </text>
         </svg>
-      </EditorialCard>
+      )}
 
-      {/* Baris status */}
-      <div style={{ display: "flex", gap: 18, width: "100%" }}>
-        <div
-          style={{
-            flex: 1,
-            backgroundColor: SEMBE_COLORS.halalBg,
-            border: `2px solid ${SEMBE_COLORS.halal}`,
-            borderRadius: 18,
-            padding: "20px 22px",
-            display: "flex",
-            gap: 14,
-            alignItems: "flex-start",
-            opacity: sengaja.opacity,
-            transform: sengaja.transform,
-          }}
-        >
-          <StatusBadge kind="halal" />
-          <div>
-            <div
-              style={{
-                fontFamily: INTER_FONT,
-                fontSize: 23,
-                fontWeight: 700,
-                color: SEMBE_COLORS.halal,
-              }}
-            >
-              Sengaja &amp; Hidup Stabil
-            </div>
-            <div
-              style={{
-                fontFamily: INTER_FONT,
-                fontSize: 20,
-                color: SEMBE_COLORS.ink,
-                marginTop: 4,
-                lineHeight: 1.35,
-              }}
-            >
-              Bukan sekadar kejang sekarat
-            </div>
-          </div>
-        </div>
-
-        <div
-          style={{
-            flex: 1,
-            backgroundColor: SEMBE_COLORS.haramBg,
-            border: `2px solid ${SEMBE_COLORS.haram}`,
-            borderRadius: 18,
-            padding: "20px 22px",
-            display: "flex",
-            gap: 14,
-            alignItems: "flex-start",
-            opacity: haram.opacity,
-            transform: haram.transform,
-          }}
-        >
-          <StatusBadge kind="haram" />
-          <div>
-            <div
-              style={{
-                fontFamily: INTER_FONT,
-                fontSize: 23,
-                fontWeight: 700,
-                color: SEMBE_COLORS.haram,
-              }}
-            >
-              Tersisa Sedikit → Haram
-            </div>
-            <div
-              style={{
-                fontFamily: INTER_FONT,
-                fontSize: 20,
-                color: SEMBE_COLORS.ink,
-                marginTop: 4,
-                lineHeight: 1.35,
-              }}
-            >
-              Atau terpotong tanpa sengaja
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Catatan menyembelih dari arah tengkuk */}
+      {/* Keterangan status aktif tepat di bawah ilustrasi */}
       <div
         style={{
-          width: "100%",
-          backgroundColor: SEMBE_COLORS.makruhBg,
-          borderLeft: `6px solid ${SEMBE_COLORS.makruh}`,
-          borderRadius: 14,
-          padding: "18px 24px",
+          position: "absolute",
+          top: 1094,
+          left: 56,
+          right: 56,
+          backgroundColor: activeStage.bg,
+          border: `2px solid ${activeStage.color}`,
+          borderRadius: 18,
+          padding: "20px 26px",
           display: "flex",
-          gap: 16,
           alignItems: "center",
-          opacity: tengkuk.opacity,
-          transform: tengkuk.transform,
+          gap: 18,
+          boxShadow: "0 12px 28px rgba(30, 22, 14, 0.08)",
+          opacity: sceneOpacity,
         }}
       >
-        <StatusBadge kind="makruh" size={32} />
-        <div
-          style={{
-            fontFamily: INTER_FONT,
-            fontSize: 22,
-            lineHeight: 1.4,
-            color: SEMBE_COLORS.ink,
-          }}
-        >
-          <strong>Dari arah tengkuk:</strong> berdosa karena menyiksa, namun{" "}
-          <strong>tetap halal</strong> jika kedua saluran cepat terputus saat masih
-          hidup stabil.
+        {absTimeSec >= SEMBE_TRIGGERS.r1Sengaja && (
+          <StatusBadge kind={activeStage.kind} size={38} />
+        )}
+        <div style={{ flex: 1 }}>
+          <div
+            style={{
+              fontFamily: INTER_FONT,
+              fontSize: 22,
+              fontWeight: 800,
+              letterSpacing: "0.06em",
+              color: activeStage.color,
+            }}
+          >
+            {activeStage.label}
+          </div>
+          <div
+            style={{
+              fontFamily: INTER_FONT,
+              fontSize: 22,
+              color: SEMBE_COLORS.ink,
+              marginTop: 4,
+              lineHeight: 1.38,
+            }}
+          >
+            {activeStage.desc}
+          </div>
         </div>
       </div>
-    </div>
+
+      {/* Ringkasan 3 poin (muncul bertahap & tetap jadi referensi bawah) */}
+      <div
+        style={{
+          position: "absolute",
+          top: 1252,
+          left: 56,
+          right: 56,
+          display: "flex",
+          gap: 14,
+          opacity: sceneOpacity,
+        }}
+      >
+        {[
+          {
+            label: "✓ Depan & Utuh",
+            sub: "Hidup stabil",
+            color: SEMBE_COLORS.halal,
+            bg: SEMBE_COLORS.halalBg,
+            op: sengaja.opacity,
+            active: absTimeSec >= SEMBE_TRIGGERS.r1Sengaja && absTimeSec < SEMBE_TRIGGERS.r1Haram,
+          },
+          {
+            label: "✗ Tersisa Sedikit",
+            sub: "Hukumnya haram",
+            color: SEMBE_COLORS.haram,
+            bg: SEMBE_COLORS.haramBg,
+            op: haram.opacity,
+            active: absTimeSec >= SEMBE_TRIGGERS.r1Haram && absTimeSec < SEMBE_TRIGGERS.r1Tengkuk,
+          },
+          {
+            label: "! Arah Tengkuk",
+            sub: "Berdosa, tetap halal*",
+            color: SEMBE_COLORS.makruh,
+            bg: SEMBE_COLORS.makruhBg,
+            op: tengkuk.opacity,
+            active: absTimeSec >= SEMBE_TRIGGERS.r1Tengkuk,
+          },
+        ].map((pill) => (
+          <div
+            key={pill.label}
+            style={{
+              flex: 1,
+              backgroundColor: pill.bg,
+              border: `${pill.active ? 2.5 : 1.5}px solid ${pill.color}`,
+              borderRadius: 14,
+              padding: "14px 14px",
+              textAlign: "center",
+              opacity: 0.25 + pill.op * 0.75,
+            }}
+          >
+            <div
+              style={{
+                fontFamily: INTER_FONT,
+                fontSize: 20,
+                fontWeight: 800,
+                color: pill.color,
+              }}
+            >
+              {pill.label}
+            </div>
+            <div
+              style={{
+                fontFamily: INTER_FONT,
+                fontSize: 17,
+                color: SEMBE_COLORS.inkMuted,
+                marginTop: 2,
+              }}
+            >
+              {pill.sub}
+            </div>
+          </div>
+        ))}
+      </div>
+    </>
   );
 };
 
@@ -1620,45 +1605,48 @@ const Rukun4Scene: React.FC<{ absTimeSec: number; fps: number }> = ({
 /* ============================================================================
  *  ADEGAN 06: JEMBATAN 3 HAL PENTING (104.80 → 108.45s)
  * ========================================================================== */
-const BridgeScene: React.FC<{ absTimeSec: number; fps: number }> = ({
-  absTimeSec,
-  fps,
-}) => {
+const BridgeScene: React.FC<{
+  absTimeSec: number;
+  fps: number;
+  sceneOpacity: number;
+}> = ({ absTimeSec, fps, sceneOpacity }) => {
   const card = getReveal(absTimeSec, SEMBE_TRIGGERS.bridge3 - 1.2, fps, 20);
   return (
-    <div
-      style={{
-        position: "absolute",
-        top: 380,
-        left: 72,
-        right: 72,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        gap: 28,
-      }}
-    >
+    <>
       <Img
         src={staticFile(SEMBE_ASSETS.kitabLineArt)}
         style={{
-          width: 460,
+          position: "absolute",
+          top: 375,
+          left: "50%",
+          width: 440,
           height: "auto",
           mixBlendMode: "multiply",
-          opacity: card.opacity * 0.9,
-          transform: `translateY(${(1 - card.progress) * 14}px)`,
+          opacity: card.opacity * 0.9 * sceneOpacity,
+          transform: `translateX(-50%) translateY(${(1 - card.progress) * 14}px)`,
+          pointerEvents: "none",
         }}
       />
-      <EditorialCard
+      <div
         style={{
-          width: "100%",
-          opacity: card.opacity,
-          transform: card.transform,
-          display: "flex",
-          flexDirection: "column",
-          gap: 18,
-          padding: "30px 36px",
+          position: "absolute",
+          top: 840,
+          left: 72,
+          right: 72,
+          opacity: sceneOpacity,
         }}
       >
+        <EditorialCard
+          style={{
+            width: "100%",
+            opacity: card.opacity,
+            transform: card.transform,
+            display: "flex",
+            flexDirection: "column",
+            gap: 18,
+            padding: "30px 36px",
+          }}
+        >
         {[
           { num: "05", text: "Sembelihan untuk Selain Allah" },
           { num: "06", text: "Adab yang Makruh Saat Menyembelih" },
@@ -1699,7 +1687,8 @@ const BridgeScene: React.FC<{ absTimeSec: number; fps: number }> = ({
           </div>
         ))}
       </EditorialCard>
-    </div>
+      </div>
+    </>
   );
 };
 
@@ -2482,27 +2471,42 @@ const SceneWrapper: React.FC<{
         opacity={sceneOpacity}
       />
 
-      <div style={{ position: "absolute", inset: 0, opacity: sceneOpacity }}>
-        {scene.kind === "hook" && <HookScene absTimeSec={absTimeSec} fps={fps} />}
-        {scene.kind === "rukun1" && <Rukun1Scene absTimeSec={absTimeSec} fps={fps} />}
-        {scene.kind === "rukun2" && <Rukun2Scene absTimeSec={absTimeSec} fps={fps} />}
-        {scene.kind === "rukun3" && <Rukun3Scene absTimeSec={absTimeSec} fps={fps} />}
-        {scene.kind === "rukun4" && <Rukun4Scene absTimeSec={absTimeSec} fps={fps} />}
-        {scene.kind === "bridge" && <BridgeScene absTimeSec={absTimeSec} fps={fps} />}
-        {scene.kind === "poin5" && <Poin5Scene absTimeSec={absTimeSec} fps={fps} />}
-        {scene.kind === "poin6" && <Poin6Scene absTimeSec={absTimeSec} fps={fps} />}
-        {scene.kind === "poin7" && <Poin7Scene absTimeSec={absTimeSec} fps={fps} />}
-        {scene.kind === "pengecualian" && (
-          <PengecualianScene absTimeSec={absTimeSec} fps={fps} />
-        )}
-        {scene.kind === "sumber" && (
-          <SumberRujukanScene
-            sceneStartSec={scene.startSec}
-            absTimeSec={absTimeSec}
-            fps={fps}
-          />
-        )}
-      </div>
+      {scene.kind === "rukun1" && (
+        <Rukun1Scene
+          absTimeSec={absTimeSec}
+          fps={fps}
+          sceneOpacity={sceneOpacity}
+        />
+      )}
+      {scene.kind === "bridge" && (
+        <BridgeScene
+          absTimeSec={absTimeSec}
+          fps={fps}
+          sceneOpacity={sceneOpacity}
+        />
+      )}
+
+      {scene.kind !== "rukun1" && scene.kind !== "bridge" && (
+        <div style={{ position: "absolute", inset: 0, opacity: sceneOpacity }}>
+          {scene.kind === "hook" && <HookScene absTimeSec={absTimeSec} fps={fps} />}
+          {scene.kind === "rukun2" && <Rukun2Scene absTimeSec={absTimeSec} fps={fps} />}
+          {scene.kind === "rukun3" && <Rukun3Scene absTimeSec={absTimeSec} fps={fps} />}
+          {scene.kind === "rukun4" && <Rukun4Scene absTimeSec={absTimeSec} fps={fps} />}
+          {scene.kind === "poin5" && <Poin5Scene absTimeSec={absTimeSec} fps={fps} />}
+          {scene.kind === "poin6" && <Poin6Scene absTimeSec={absTimeSec} fps={fps} />}
+          {scene.kind === "poin7" && <Poin7Scene absTimeSec={absTimeSec} fps={fps} />}
+          {scene.kind === "pengecualian" && (
+            <PengecualianScene absTimeSec={absTimeSec} fps={fps} />
+          )}
+          {scene.kind === "sumber" && (
+            <SumberRujukanScene
+              sceneStartSec={scene.startSec}
+              absTimeSec={absTimeSec}
+              fps={fps}
+            />
+          )}
+        </div>
+      )}
     </AbsoluteFill>
   );
 };

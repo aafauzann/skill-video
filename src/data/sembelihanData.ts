@@ -38,6 +38,11 @@ export const SEMBE_ASSETS = {
   rehalBg: "images/hushun/05_quran_rehal.jpg",
   kitabPenaBg: "images/hushun/09_kitab_pena.jpg",
   kitabLineArt: "images/mukjizat/lineart-kitab-terbuka.jpg",
+  anatomiBase: "images/sembelihan/anatomi-leher-base.jpg",
+  anatomiSah: "images/sembelihan/anatomi-leher-sah.jpg",
+  anatomiHaram: "images/sembelihan/anatomi-leher-haram.jpg",
+  anatomiTengkuk: "images/sembelihan/anatomi-leher-tengkuk.jpg",
+  penampangLeher: "images/sembelihan/penampang-leher.jpg",
 } as const;
 
 export interface KitabSource {
