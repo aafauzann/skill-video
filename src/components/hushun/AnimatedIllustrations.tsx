@@ -1,13 +1,15 @@
-import React, { useId } from "react";
+import React from "react";
 import { Easing, interpolate, spring, useVideoConfig } from "remotion";
+import { RealisticEarth } from "./RealisticEarth";
 
 const INK = "#1E1E1E";
 const PAPER = "#F5EFE6";
 const IVORY = "#FFFDF8";
 const ACCENT = "#B85D43"; // Muted Terracotta
 const SLATE = "#4A5D6E"; // Slate Blue-Gray
-const WATER_LIGHT = "#C9D8E2";
-const WATER_MID = "#8EA8BA";
+const WATER_LIGHT = "#BFD2DF";
+const WATER_MID = "#7D9DB3";
+const WATER_DEEP = "#456882";
 const SAND = "#E6D2B8";
 const EARTH_CLAY = "#C9967D";
 const GOLD = "#D4B475";
@@ -15,305 +17,267 @@ const GOLD = "#D4B475";
 const toFrame = (sec: number, fps: number) => Math.round(sec * fps);
 
 /**
- * 1) Bumi berputar + ombak laut bergerak, dengan opsi berhenti mendadak (haltAtSec).
- * Selaras dengan gaya tinta arang, terracotta, & slate di atas kertas krem #F5EFE6.
+ * 1) Bumi 3D REALISTIS berputar + ombak laut penuh selebar layar (1080px),
+ *    berhenti mendadak di haltAtSec dengan getaran kejut & gelombang cincin.
+ *    Menggunakan pure paper canvas tanpa gambar statis transparan di belakang.
  */
 export const AnimatedEarthOcean: React.FC<{
   absTimeSec: number;
   haltAtSec?: number;
   top?: number;
-  size?: number;
-}> = ({ absTimeSec, haltAtSec = 2.52, top = 500, size = 620 }) => {
+  globeSize?: number;
+}> = ({ absTimeSec, haltAtSec = 2.52, top = 465, globeSize = 570 }) => {
   const { fps } = useVideoConfig();
-  const clipId = useId().replace(/:/g, "");
   const absFrame = toFrame(absTimeSec, fps);
   const haltFrame = toFrame(haltAtSec, fps);
 
-  // Fase rotasi berjalan cepat lalu mengerem mendadak di haltAtSec
+  // West -> East (lonDeg berkurang seiring waktu), berhenti di ~110° (Indonesia/Asia/Australia!)
   const spinTime =
     absTimeSec < haltAtSec
       ? absTimeSec
       : haltAtSec +
-        interpolate(absTimeSec, [haltAtSec, haltAtSec + 0.35], [0, 0.14], {
+        interpolate(absTimeSec, [haltAtSec, haltAtSec + 0.38], [0, 0.14], {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
           easing: Easing.out(Easing.cubic),
         });
 
+  const targetStopLon = 108; // Indonesia, Asia Tenggara, Australia, India & Arab di depan!
+  const lonDeg = targetStopLon + (haltAtSec - spinTime) * 58;
+
   const isHalting = absTimeSec >= haltAtSec;
   const haltDeltaF = Math.max(0, absFrame - haltFrame);
 
-  // Getaran kejut mikro saat bumi berhenti mendadak
   const shakeX = isHalting
     ? Math.sin(haltDeltaF * 1.9) * Math.exp(-haltDeltaF * 0.18) * 14
     : 0;
   const shockP = isHalting
-    ? interpolate(haltDeltaF, [0, 22], [0, 1], {
+    ? interpolate(haltDeltaF, [0, 26], [0, 1], {
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
         easing: Easing.out(Easing.cubic),
       })
     : 0;
 
-  // Geseran benua di dalam klip bola bumi (efek 3D berputar)
-  const lonOffset = ((spinTime * 88) % 360) - 180;
-  const waveShift = spinTime * 115;
+  const waveShift = spinTime * 155;
 
-  const wavePath = (baseY: number, amp: number, freq: number, phase: number) => {
-    const pts: string[] = [`M 0 180`, `L 0 ${baseY}`];
-    for (let x = 0; x <= 760; x += 20) {
-      const y = baseY + Math.sin((x + phase) * freq) * amp + Math.cos((x - phase * 0.6) * freq * 1.7) * (amp * 0.32);
+  const fullWavePath = (baseY: number, amp: number, freq: number, phase: number) => {
+    const pts: string[] = [`M 0 260`, `L 0 ${baseY}`];
+    for (let x = 0; x <= 1080; x += 24) {
+      const y =
+        baseY +
+        Math.sin((x + phase) * freq) * amp +
+        Math.cos((x - phase * 0.55) * freq * 1.65) * (amp * 0.34);
       pts.push(`L ${x} ${y.toFixed(1)}`);
     }
-    pts.push(`L 760 180 Z`);
+    pts.push(`L 1080 260 Z`);
     return pts.join(" ");
   };
 
-  const waveCrest = (baseY: number, amp: number, freq: number, phase: number) => {
+  const fullWaveCrest = (baseY: number, amp: number, freq: number, phase: number) => {
     const pts: string[] = [];
-    for (let x = 0; x <= 760; x += 16) {
-      const y = baseY + Math.sin((x + phase) * freq) * amp + Math.cos((x - phase * 0.6) * freq * 1.7) * (amp * 0.32);
+    for (let x = 0; x <= 1080; x += 24) {
+      const y =
+        baseY +
+        Math.sin((x + phase) * freq) * amp +
+        Math.cos((x - phase * 0.55) * freq * 1.65) * (amp * 0.34);
       pts.push(`${x === 0 ? "M" : "L"} ${x} ${y.toFixed(1)}`);
     }
     return pts.join(" ");
   };
 
-  // Panah orbit mengelilingi bumi
   const arrowOpacity = isHalting
-    ? interpolate(haltDeltaF, [0, 10], [1, 0.35], {
+    ? interpolate(haltDeltaF, [0, 12], [1, 0.3], {
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
       })
     : 1;
 
+  const center = globeSize / 2;
+
   return (
     <div
       style={{
         position: "absolute",
-        left: 0,
-        right: 0,
-        top,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
+        inset: 0,
         pointerEvents: "none",
       }}
     >
-      <svg
-        width={size}
-        height={size * 1.18}
-        viewBox="0 0 760 890"
-        style={{ display: "block", overflow: "visible" }}
+      {/* Hero Realistic Spinning Globe */}
+      <div
+        style={{
+          position: "absolute",
+          left: (1080 - globeSize) / 2 + shakeX,
+          top,
+          width: globeSize,
+          height: globeSize,
+        }}
       >
-        <defs>
-          <clipPath id={clipId}>
-            <circle cx="380" cy="340" r="218" />
-          </clipPath>
-        </defs>
+        <RealisticEarth
+          size={globeSize}
+          resolution={440}
+          lonDeg={lonDeg}
+          tiltDeg={6}
+          axisRollDeg={10}
+          atmosphere={1}
+        />
 
-        {/* Gelombang kejut saat berhenti mendadak */}
-        {isHalting && shockP > 0.01 && (
-          <g>
-            <circle
-              cx="380"
-              cy="340"
-              r={218 + shockP * 96}
-              fill="none"
-              stroke={ACCENT}
-              strokeWidth={Math.max(1, 7 * (1 - shockP))}
-              opacity={1 - shockP}
-            />
-            <circle
-              cx="380"
-              cy="340"
-              r={218 + shockP * 54}
-              fill="none"
-              stroke={INK}
-              strokeWidth={Math.max(1, 4 * (1 - shockP))}
-              strokeDasharray="12 10"
-              opacity={(1 - shockP) * 0.8}
-            />
-          </g>
-        )}
-
-        {/* Grup globe dengan micro-shake */}
-        <g transform={`translate(${shakeX.toFixed(1)}, 0)`}>
-          {/* Halo atmosfer lembut */}
-          <circle cx="380" cy="340" r="236" fill="rgba(142, 168, 186, 0.16)" />
-
-          {/* Bola laut dasar */}
-          <circle cx="380" cy="340" r="218" fill={WATER_LIGHT} stroke={INK} strokeWidth="4.5" />
-
-          {/* Isi berputar di dalam klip bumi */}
-          <g clipPath={`url(#${clipId})`}>
-            {/* Garis lintang */}
-            {[205, 272, 340, 408, 475].map((latY) => (
-              <path
-                key={latY}
-                d={`M 140 ${latY} Q 380 ${latY + (latY - 340) * 0.16} 620 ${latY}`}
+        {/* Poros rotasi, panah arah putar & gelombang kejut di atas globe */}
+        <svg
+          width={globeSize + 200}
+          height={globeSize + 180}
+          viewBox={`${-100} ${-90} ${globeSize + 200} ${globeSize + 180}`}
+          style={{
+            position: "absolute",
+            left: -100,
+            top: -90,
+            pointerEvents: "none",
+            overflow: "visible",
+          }}
+        >
+          {/* Gelombang kejut saat bumi berhenti mendadak */}
+          {isHalting && shockP > 0.01 && (
+            <g>
+              <circle
+                cx={center}
+                cy={center}
+                r={globeSize * 0.49 + shockP * 115}
                 fill="none"
-                stroke="rgba(74, 93, 110, 0.35)"
-                strokeWidth="2"
+                stroke={ACCENT}
+                strokeWidth={Math.max(1.5, 7.5 * (1 - shockP))}
+                opacity={1 - shockP}
               />
-            ))}
+              <circle
+                cx={center}
+                cy={center}
+                r={globeSize * 0.49 + shockP * 65}
+                fill="none"
+                stroke={SLATE}
+                strokeWidth={Math.max(1, 4.5 * (1 - shockP))}
+                strokeDasharray="14 10"
+                opacity={(1 - shockP) * 0.85}
+              />
+            </g>
+          )}
 
-            {/* Garis bujur berputar */}
-            {[-240, -160, -80, 0, 80, 160, 240].map((offset) => {
-              const rx = Math.sin((((offset + lonOffset) % 360) * Math.PI) / 180) * 218;
-              return (
-                <ellipse
-                  key={offset}
-                  cx="380"
-                  cy="340"
-                  rx={Math.max(2, Math.abs(rx))}
-                  ry="218"
-                  fill="none"
-                  stroke="rgba(74, 93, 110, 0.3)"
-                  strokeWidth="2"
-                />
-              );
-            })}
-
-            {/* Benua editorial (digeser melingkar agar terasa berputar 3D) */}
-            {[-460, 0, 460].map((shift) => {
-              const x = shift + lonOffset * 1.25;
-              return (
-                <g key={shift} transform={`translate(${x.toFixed(1)}, 0)`}>
-                  <path
-                    d="M 270 198 C 310 185, 360 205, 348 250 C 338 286, 305 292, 290 326 C 278 358, 308 395, 286 438 C 266 472, 240 442, 244 398 C 248 356, 232 325, 246 285 C 254 256, 248 214, 270 198 Z"
-                    fill={EARTH_CLAY}
-                    stroke={INK}
-                    strokeWidth="2.8"
-                    opacity="0.88"
-                  />
-                  <path
-                    d="M 412 184 C 460 176, 518 202, 502 252 C 492 276, 468 274, 456 296 C 482 318, 512 344, 492 396 C 474 442, 434 454, 424 416 C 414 374, 396 346, 408 308 C 418 276, 388 228, 412 184 Z"
-                    fill={EARTH_CLAY}
-                    stroke={INK}
-                    strokeWidth="2.8"
-                    opacity="0.88"
-                  />
-                </g>
-              );
-            })}
-
-            {/* Bayangan sisi malam lembut */}
-            <path
-              d="M 465 110 C 390 220, 390 460, 465 570 L 630 570 L 630 110 Z"
-              fill="rgba(30, 30, 30, 0.1)"
+          {/* Poros miring halus */}
+          <g transform={`rotate(10, ${center}, ${center})`} opacity="0.65">
+            <line
+              x1={center}
+              y1={-46}
+              x2={center}
+              y2={globeSize + 46}
+              stroke={SLATE}
+              strokeWidth="2.5"
+              strokeDasharray="8 8"
             />
+            <circle cx={center} cy={-46} r="5.5" fill={ACCENT} />
+            <circle cx={center} cy={globeSize + 46} r="5.5" fill={ACCENT} />
           </g>
 
-          {/* Poros miring bumi */}
-          <line x1="342" y1="88" x2="418" y2="592" stroke={INK} strokeWidth="2.5" strokeDasharray="8 8" opacity="0.55" />
-          <circle cx="342" cy="88" r="5" fill={ACCENT} />
-          <circle cx="418" cy="592" r="5" fill={ACCENT} />
-
-          {/* Panah rotasi melengkung di sekeliling bumi */}
+          {/* Panah rotasi melengkung Barat -> Timur */}
           <g opacity={arrowOpacity}>
             <path
-              d="M 132 392 C 150 470, 560 470, 626 312"
+              d={`M ${center - globeSize * 0.56} ${center + globeSize * 0.08} C ${center - globeSize * 0.35} ${center + globeSize * 0.44}, ${center + globeSize * 0.45} ${center + globeSize * 0.42}, ${center + globeSize * 0.58} ${center - globeSize * 0.05}`}
               fill="none"
               stroke={isHalting ? ACCENT : INK}
-              strokeWidth="4"
+              strokeWidth="4.5"
               strokeLinecap="round"
             />
             <polyline
-              points="604,332 626,312 636,341"
+              points={`${center + globeSize * 0.53},${center + globeSize * 0.01} ${center + globeSize * 0.58},${center - globeSize * 0.05} ${center + globeSize * 0.62},${center + globeSize * 0.03}`}
               fill="none"
               stroke={isHalting ? ACCENT : INK}
-              strokeWidth="4"
+              strokeWidth="4.5"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
             <path
-              d="M 176 206 C 216 142, 286 108, 356 108"
+              d={`M ${center - globeSize * 0.42} ${center - globeSize * 0.39} C ${center - globeSize * 0.2} ${center - globeSize * 0.58}, ${center + globeSize * 0.2} ${center - globeSize * 0.58}, ${center + globeSize * 0.4} ${center - globeSize * 0.41}`}
               fill="none"
-              stroke={INK}
+              stroke={SLATE}
               strokeWidth="3.2"
               strokeLinecap="round"
               strokeDasharray="10 8"
             />
             <polyline
-              points="336,96 358,108 336,122"
+              points={`${center + globeSize * 0.34},${center - globeSize * 0.46} ${center + globeSize * 0.42},${center - globeSize * 0.40} ${center + globeSize * 0.33},${center - globeSize * 0.35}`}
               fill="none"
-              stroke={INK}
+              stroke={SLATE}
               strokeWidth="3.2"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
           </g>
+        </svg>
 
-          {/* Label STOP saat direm */}
-          {isHalting && (
-            <g
-              transform={`translate(380, 620) scale(${interpolate(
-                Math.min(1, haltDeltaF / 12),
-                [0, 1],
-                [0.75, 1]
-              )})`}
-              opacity={interpolate(haltDeltaF, [0, 8], [0, 1], {
+        {/* Pill STOP MENDADAK! */}
+        {isHalting && (
+          <div
+            style={{
+              position: "absolute",
+              left: 0,
+              right: 0,
+              bottom: -78,
+              display: "flex",
+              justifyContent: "center",
+              opacity: interpolate(haltDeltaF, [0, 8], [0, 1], {
                 extrapolateLeft: "clamp",
                 extrapolateRight: "clamp",
-              })}
+              }),
+              transform: `scale(${interpolate(Math.min(1, haltDeltaF / 12), [0, 1], [0.78, 1])})`,
+            }}
+          >
+            <div
+              style={{
+                padding: "12px 34px",
+                borderRadius: 999,
+                backgroundColor: ACCENT,
+                border: `3px solid ${IVORY}`,
+                boxShadow: "0 12px 26px rgba(184, 93, 67, 0.28)",
+                fontFamily: "Inter, sans-serif",
+                fontSize: 23,
+                fontWeight: 800,
+                letterSpacing: "0.12em",
+                color: IVORY,
+                whiteSpace: "nowrap",
+              }}
             >
-              <rect
-                x="-142"
-                y="-26"
-                width="284"
-                height="50"
-                rx="25"
-                fill={ACCENT}
-                stroke={IVORY}
-                strokeWidth="3"
-              />
-              <text
-                x="0"
-                y="7"
-                textAnchor="middle"
-                fontFamily="Inter, sans-serif"
-                fontSize="21"
-                fontWeight="800"
-                letterSpacing="1.6"
-                fill={IVORY}
-              >
-                STOP MENDADAK!
-              </text>
-            </g>
-          )}
-        </g>
+              STOP MENDADAK!
+            </div>
+          </div>
+        )}
+      </div>
 
-        {/* Lapisan ombak laut bergerak dengan tepi memudar halus */}
-        <defs>
-          <linearGradient id={`${clipId}-wave-fade`} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="white" stopOpacity="0" />
-            <stop offset="10%" stopColor="white" stopOpacity="1" />
-            <stop offset="90%" stopColor="white" stopOpacity="1" />
-            <stop offset="100%" stopColor="white" stopOpacity="0" />
-          </linearGradient>
-          <mask id={`${clipId}-wave-mask`}>
-            <rect x="0" y="0" width="760" height="180" fill={`url(#${clipId}-wave-fade)`} />
-          </mask>
-        </defs>
-        <g transform="translate(0, 686)" mask={`url(#${clipId}-wave-mask)`}>
-          <path d={wavePath(52, 13, 0.017, waveShift * 0.7)} fill={WATER_MID} opacity="0.52" />
-          <path d={waveCrest(52, 13, 0.017, waveShift * 0.7)} fill="none" stroke={SLATE} strokeWidth="2.8" />
+      {/* Ombak laut penuh selebar layar 1080px di bawah bumi */}
+      <svg
+        width="1080"
+        height="250"
+        viewBox="0 0 1080 250"
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 1225,
+          display: "block",
+        }}
+      >
+        <path d={fullWavePath(72, 16, 0.013, waveShift * 0.72)} fill={WATER_DEEP} opacity="0.28" />
+        <path d={fullWaveCrest(72, 16, 0.013, waveShift * 0.72)} fill="none" stroke={SLATE} strokeWidth="2.8" />
 
-          <path d={wavePath(82, 16, 0.021, -waveShift * 1.1)} fill={WATER_LIGHT} opacity="0.92" />
-          <path d={waveCrest(82, 16, 0.021, -waveShift * 1.1)} fill="none" stroke={INK} strokeWidth="3.2" />
+        <path d={fullWavePath(112, 20, 0.016, -waveShift * 1.08)} fill={WATER_MID} opacity="0.62" />
+        <path d={fullWaveCrest(112, 20, 0.016, -waveShift * 1.08)} fill="none" stroke={INK} strokeWidth="3.2" />
 
-          <path d={wavePath(118, 10, 0.026, waveShift * 1.45)} fill={PAPER} opacity="0.9" />
-          <path d={waveCrest(118, 10, 0.026, waveShift * 1.45)} fill="none" stroke={SLATE} strokeWidth="2.2" />
-        </g>
+        <path d={fullWavePath(160, 14, 0.02, waveShift * 1.4)} fill={WATER_LIGHT} opacity="0.92" />
+        <path d={fullWaveCrest(160, 14, 0.02, waveShift * 1.4)} fill="none" stroke={SLATE} strokeWidth="2.6" />
+
+        <path d={fullWavePath(204, 10, 0.024, -waveShift * 0.8)} fill={PAPER} opacity="0.95" />
       </svg>
     </div>
   );
 };
 
 /**
- * 2) Penampang lapisan samudra & kerak bumi beranimasi.
- * - mode="calm": ombak tenang mengalir (Hook Beat 2: air laut tidak tumpah?)
- * - mode="tsunami": kerak bergetar di joltAtSec, ombak naik meluap besar di tsunamiAtSec!
+ * 2) Penampang samudra & kerak bumi beranimasi MAKSIMAL (lebar 1000px).
  */
 export const AnimatedOceanLayers: React.FC<{
   absTimeSec: number;
@@ -330,7 +294,7 @@ export const AnimatedOceanLayers: React.FC<{
   const joltDelta = Math.max(0, absFrame - toFrame(joltAtSec, fps));
   const crustShake =
     isTsunamiMode && absTimeSec >= joltAtSec
-      ? Math.sin(joltDelta * 2.2) * Math.exp(-joltDelta * 0.14) * 12
+      ? Math.sin(joltDelta * 2.2) * Math.exp(-joltDelta * 0.14) * 14
       : 0;
 
   const surgeP =
@@ -338,7 +302,7 @@ export const AnimatedOceanLayers: React.FC<{
       ? spring({
           frame: absFrame - toFrame(tsunamiAtSec, fps),
           fps,
-          config: { damping: 16, stiffness: 90 },
+          config: { damping: 16, stiffness: 88 },
         })
       : 0;
 
@@ -352,30 +316,29 @@ export const AnimatedOceanLayers: React.FC<{
       : 0;
 
   const crestY = (x: number, phaseOffset = 0) => {
-    const base = 225 + Math.sin(x * 0.018 + waveT + phaseOffset) * 11;
+    const base = 248 + Math.sin(x * 0.016 + waveT + phaseOffset) * 12;
     if (!isTsunamiMode) {
-      return base + Math.cos(x * 0.032 - waveT * 0.9) * 5;
+      return base + Math.cos(x * 0.028 - waveT * 0.9) * 6;
     }
-    // Gelombang pasang raksasa menyapu ke kanan menuju daratan!
-    const peakCenter = 220 + surgeP * 380;
-    const dist = (x - peakCenter) / 145;
+    const peakCenter = 250 + surgeP * 420;
+    const dist = (x - peakCenter) / 160;
     const gaussian = Math.exp(-dist * dist);
-    return base - gaussian * surgeP * 142;
+    return base - gaussian * surgeP * 148;
   };
 
   const buildSurface = (phaseOffset = 0) => {
-    const pts: string[] = [`M 60 330`];
-    for (let x = 60; x <= 820; x += 16) {
+    const pts: string[] = [`M 40 358`];
+    for (let x = 40; x <= 940; x += 18) {
       pts.push(`L ${x} ${crestY(x, phaseOffset).toFixed(1)}`);
     }
-    pts.push(`L 820 330 Z`);
+    pts.push(`L 940 358 Z`);
     return pts.join(" ");
   };
 
   const buildCrestLine = (phaseOffset = 0) => {
     const pts: string[] = [];
-    for (let x = 60; x <= 820; x += 16) {
-      pts.push(`${x === 60 ? "M" : "L"} ${x} ${crestY(x, phaseOffset).toFixed(1)}`);
+    for (let x = 40; x <= 940; x += 18) {
+      pts.push(`${x === 40 ? "M" : "L"} ${x} ${crestY(x, phaseOffset).toFixed(1)}`);
     }
     return pts.join(" ");
   };
@@ -400,27 +363,27 @@ export const AnimatedOceanLayers: React.FC<{
         pointerEvents: "none",
       }}
     >
-      <svg width="920" height="530" viewBox="0 0 880 510" style={{ display: "block", overflow: "visible" }}>
+      <svg width="1000" height="570" viewBox="0 0 980 560" style={{ display: "block", overflow: "visible" }}>
         <g transform={`translate(${crustShake.toFixed(1)}, 0)`}>
-          {/* Bagian belakang blok air (kedalaman) */}
-          <path d={buildSurface(1.1)} fill={WATER_MID} opacity="0.58" />
-          <path d={buildCrestLine(1.1)} fill="none" stroke={SLATE} strokeWidth="2.5" />
+          {/* Bagian belakang kedalaman laut */}
+          <path d={buildSurface(1.1)} fill={WATER_MID} opacity="0.62" />
+          <path d={buildCrestLine(1.1)} fill="none" stroke={SLATE} strokeWidth="2.8" />
 
-          {/* Bagian depan blok air */}
-          <path d={buildSurface(0)} fill={WATER_LIGHT} opacity="0.92" />
-          <path d={buildCrestLine(0)} fill="none" stroke={INK} strokeWidth="3.5" />
+          {/* Bagian depan permukaan laut */}
+          <path d={buildSurface(0)} fill={WATER_LIGHT} opacity="0.94" />
+          <path d={buildCrestLine(0)} fill="none" stroke={INK} strokeWidth="3.8" />
 
-          {/* Percikan air saat gelombang tsunami meluap */}
+          {/* Percikan air saat gelombang tsunami meluap (aman di bawah teks judul) */}
           {surgeP > 0.2 &&
             [0, 1, 2, 3, 4, 5].map((i) => {
-              const cx = 230 + surgeP * 370 + i * 24 + Math.sin(waveT + i) * 12;
-              const cy = 148 - (i % 3) * 20 - Math.abs(Math.cos(waveT * 1.4 + i)) * 22;
+              const cx = 250 + surgeP * 400 + i * 28 + Math.sin(waveT + i) * 14;
+              const cy = 172 - (i % 3) * 20 - Math.abs(Math.cos(waveT * 1.4 + i)) * 22;
               return (
                 <circle
                   key={i}
                   cx={cx}
                   cy={cy}
-                  r={4 + (i % 3) * 2.2}
+                  r={4.5 + (i % 3) * 2.2}
                   fill={WATER_MID}
                   stroke={INK}
                   strokeWidth="1.5"
@@ -429,71 +392,72 @@ export const AnimatedOceanLayers: React.FC<{
               );
             })}
 
-          {/* Garis arus maju di atas air saat tsunami */}
+          {/* Arus & label saat tsunami */}
           {surgeArrowsP > 0.01 && (
             <g opacity={surgeArrowsP}>
-              {[250, 410].map((yShift, idx) => {
-                const startX = 140 + ((absTimeSec * 220 + idx * 90) % 220);
+              {[255, 455].map((yShift, idx) => {
+                const startX = 130 + ((absTimeSec * 230 + idx * 100) % 240);
                 return (
                   <g key={yShift}>
                     <line
                       x1={startX}
                       y1={yShift - 110}
-                      x2={startX + 120}
+                      x2={startX + 135}
                       y2={yShift - 110}
                       stroke={ACCENT}
-                      strokeWidth="6"
+                      strokeWidth="6.5"
                       strokeLinecap="round"
                     />
                     <polyline
-                      points={`${startX + 100},${yShift - 126} ${startX + 124},${yShift - 110} ${startX + 100},${yShift - 94}`}
+                      points={`${startX + 112},${yShift - 126} ${startX + 138},${yShift - 110} ${startX + 112},${yShift - 94}`}
                       fill="none"
                       stroke={ACCENT}
-                      strokeWidth="6"
+                      strokeWidth="6.5"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
                   </g>
                 );
               })}
+              <rect x="242" y="16" width="496" height="48" rx="24" fill={ACCENT} stroke={IVORY} strokeWidth="2.5" />
               <text
-                x="440"
-                y="38"
+                x="490"
+                y="49"
                 textAnchor="middle"
                 fontFamily="Inter, sans-serif"
-                fontSize="24"
+                fontSize="23"
                 fontWeight="800"
-                letterSpacing="2"
-                fill={ACCENT}
+                letterSpacing="1.8"
+                fill={IVORY}
               >
                 AIR LAUT MELUAP KE DARATAN!
               </text>
             </g>
           )}
 
-          {/* Mode tenang: panah penahan halus + tanda tanya */}
+          {/* Mode tenang (Hook Beat 2) */}
           {!isTsunamiMode && calmCheckP > 0.01 && (
             <g opacity={calmCheckP}>
-              {[240, 440, 640].map((cx) => (
+              {[250, 490, 730].map((cx) => (
                 <g key={cx}>
-                  <line x1={cx} y1="126" x2={cx} y2="188" stroke={SLATE} strokeWidth="4" strokeLinecap="round" />
+                  <line x1={cx} y1="142" x2={cx} y2="206" stroke={SLATE} strokeWidth="4.5" strokeLinecap="round" />
                   <polyline
-                    points={`${cx - 12},174 ${cx},190 ${cx + 12},174`}
+                    points={`${cx - 13},191 ${cx},208 ${cx + 13},191`}
                     fill="none"
                     stroke={SLATE}
-                    strokeWidth="4"
+                    strokeWidth="4.5"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
                 </g>
               ))}
-              <rect x="290" y="68" width="300" height="44" rx="22" fill={IVORY} stroke={ACCENT} strokeWidth="2.5" />
+              <rect x="305" y="74" width="370" height="50" rx="25" fill={IVORY} stroke={ACCENT} strokeWidth="2.8" />
               <text
-                x="440"
-                y="98"
+                x="490"
+                y="108"
                 textAnchor="middle"
                 fontFamily="Inter, sans-serif"
-                fontSize="20"
+                fontSize="22"
                 fontWeight="800"
                 letterSpacing="1.6"
                 fill={ACCENT}
@@ -503,43 +467,40 @@ export const AnimatedOceanLayers: React.FC<{
             </g>
           )}
 
-          {/* Mini rumah daratan di sisi kanan saat tsunami */}
+          {/* Mini rumah daratan kanan saat tsunami */}
           {isTsunamiMode && (
-            <g transform="translate(718, 224)">
-              <rect x="0" y="42" width="76" height="58" fill={IVORY} stroke={INK} strokeWidth="3" />
-              <polygon points="-8,44 38,6 84,44" fill={EARTH_CLAY} stroke={INK} strokeWidth="3" />
-              <rect x="16" y="64" width="16" height="22" fill={SLATE} />
-              <rect x="46" y="60" width="16" height="16" fill={WATER_LIGHT} stroke={INK} strokeWidth="2" />
+            <g transform="translate(822, 246)">
+              <rect x="0" y="46" width="84" height="64" fill={IVORY} stroke={INK} strokeWidth="3.2" />
+              <polygon points="-10,48 42,6 94,48" fill={EARTH_CLAY} stroke={INK} strokeWidth="3.2" />
+              <rect x="18" y="70" width="18" height="26" fill={SLATE} />
+              <rect x="50" y="64" width="18" height="18" fill={WATER_LIGHT} stroke={INK} strokeWidth="2" />
             </g>
           )}
 
-          {/* Lapisan sedimen pasir */}
-          <rect x="60" y="324" width="760" height="44" fill={SAND} stroke={INK} strokeWidth="3.5" />
-          {/* Lapisan tanah liat terracotta */}
-          <rect x="60" y="368" width="760" height="44" fill={EARTH_CLAY} stroke={INK} strokeWidth="3.5" />
-          {/* Lapisan batuan dasar gelap */}
-          <rect x="60" y="412" width="760" height="62" fill="#46433E" stroke={INK} strokeWidth="3.5" />
-          {/* Tekstur garis patahan */}
-          <path d="M 190 412 L 155 474 M 360 412 L 405 474 M 595 412 L 560 474" stroke={INK} strokeWidth="2.5" opacity="0.55" />
+          {/* Lapisan sedimen, tanah liat, dan batuan dasar */}
+          <rect x="40" y="352" width="900" height="48" fill={SAND} stroke={INK} strokeWidth="3.8" />
+          <rect x="40" y="400" width="900" height="48" fill={EARTH_CLAY} stroke={INK} strokeWidth="3.8" />
+          <rect x="40" y="448" width="900" height="72" fill="#46433E" stroke={INK} strokeWidth="3.8" />
+          <path d="M 190 448 L 150 520 M 400 448 L 448 520 M 670 448 L 630 520" stroke={INK} strokeWidth="2.8" opacity="0.55" />
 
-          {/* Panah rem pada kerak bumi di mode tsunami */}
+          {/* Label rem kerak bumi */}
           {isTsunamiMode && absTimeSec >= joltAtSec && (
             <g opacity={interpolate(joltDelta, [0, 8], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}>
-              <line x1="205" y1="444" x2="88" y2="444" stroke={GOLD} strokeWidth="6" strokeLinecap="round" />
+              <line x1="218" y1="484" x2="78" y2="484" stroke={GOLD} strokeWidth="6.5" strokeLinecap="round" />
               <polyline
-                points="108,430 86,444 108,458"
+                points="100,468 74,484 100,500"
                 fill="none"
                 stroke={GOLD}
-                strokeWidth="6"
+                strokeWidth="6.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
               <text
-                x="440"
-                y="452"
+                x="490"
+                y="493"
                 textAnchor="middle"
                 fontFamily="Inter, sans-serif"
-                fontSize="22"
+                fontSize="24"
                 fontWeight="800"
                 letterSpacing="2"
                 fill={IVORY}
@@ -555,10 +516,7 @@ export const AnimatedOceanLayers: React.FC<{
 };
 
 /**
- * 3) Tata surya bergerak bergaya astronomi klasik (selaras 10_tata_surya.jpg).
- * - mode="orbit": seluruh planet berevolusi mulus mengelilingi matahari.
- * - mode="pause-sun": matahari dikunci halo penahan di pauseAtSec (Hook Beat 6).
- * - mode="earth-spin": menyorot bumi & rotasi porosnya (Inersia 94.9–102.5s).
+ * 3) Tata surya bergerak penuh (dengan Bumi 3D REALISTIS berevolusi & berotasi!).
  */
 export const AnimatedSolarSystem: React.FC<{
   absTimeSec: number;
@@ -588,30 +546,32 @@ export const AnimatedSolarSystem: React.FC<{
 
   const t = isPausedSun ? pauseAtSec + (absTimeSec - pauseAtSec) * 0.08 : absTimeSec;
   const coronaRot = t * 14;
+  const scaleFactor = size / 860;
 
   const planets = [
-    { r: 122, speed: 1.08, angle0: 0.4, size: 11, fill: SLATE },
-    { r: 176, speed: 0.72, angle0: 2.3, size: 16, fill: EARTH_CLAY },
-    { r: 242, speed: 0.48, angle0: -0.9, size: 22, fill: WATER_MID, hasMoon: true, isEarth: true },
-    { r: 308, speed: 0.34, angle0: 1.4, size: 15, fill: ACCENT },
-    { r: 368, speed: 0.22, angle0: 3.7, size: 28, fill: GOLD, hasRing: true },
+    { r: 122, speed: 1.08, angle0: 0.4, size: 12, fill: SLATE },
+    { r: 176, speed: 0.72, angle0: 2.3, size: 17, fill: EARTH_CLAY },
+    { r: 242, speed: 0.48, angle0: -0.9, size: 32, fill: WATER_MID, hasMoon: true, isEarth: true },
+    { r: 308, speed: 0.34, angle0: 1.4, size: 16, fill: ACCENT },
+    { r: 368, speed: 0.22, angle0: 3.7, size: 30, fill: GOLD, hasRing: true },
   ];
 
-  // Sinar matahari bergelombang ala ukiran klasik
+  const earthPlanet = planets[2];
+  const earthAng = earthPlanet.angle0 + t * earthPlanet.speed;
+  const earthX = Math.cos(earthAng) * earthPlanet.r;
+  const earthY = Math.sin(earthAng) * earthPlanet.r;
+  const earthPixelSize = (mode === "earth-spin" ? 86 : 64) * scaleFactor;
+
   const rays = Array.from({ length: 18 }, (_, i) => {
     const deg = i * 20;
     const isMajor = i % 2 === 0;
     return (
       <path
         key={i}
-        d={
-          isMajor
-            ? "M 0 -64 Q 7 -86 0 -106"
-            : "M 0 -64 Q -5 -78 0 -90"
-        }
+        d={isMajor ? "M 0 -66 Q 7 -90 0 -112" : "M 0 -66 Q -5 -80 0 -94"}
         fill="none"
         stroke={isMajor ? ACCENT : GOLD}
-        strokeWidth={isMajor ? 3.5 : 2.5}
+        strokeWidth={isMajor ? 3.8 : 2.6}
         strokeLinecap="round"
         transform={`rotate(${deg})`}
       />
@@ -631,138 +591,175 @@ export const AnimatedSolarSystem: React.FC<{
         pointerEvents: "none",
       }}
     >
-      <svg width={size} height={size} viewBox="-430 -430 860 860" style={{ display: "block", overflow: "visible" }}>
-        {/* Garis salib astronomi */}
-        <line x1="-415" y1="0" x2="415" y2="0" stroke={SLATE} strokeWidth="1.5" strokeDasharray="8 10" opacity="0.45" />
-        <line x1="0" y1="-415" x2="0" y2="415" stroke={SLATE} strokeWidth="1.5" strokeDasharray="8 10" opacity="0.45" />
+      <div style={{ position: "relative", width: size, height: size }}>
+        <svg
+          width={size}
+          height={size}
+          viewBox="-430 -430 860 860"
+          style={{ display: "block", overflow: "visible" }}
+        >
+          {/* Garis salib astronomi */}
+          <line x1="-415" y1="0" x2="415" y2="0" stroke={SLATE} strokeWidth="1.5" strokeDasharray="8 10" opacity="0.45" />
+          <line x1="0" y1="-415" x2="0" y2="415" stroke={SLATE} strokeWidth="1.5" strokeDasharray="8 10" opacity="0.45" />
 
-        {/* Cincin orbit */}
-        {planets.map((p) => (
+          {/* Cincin orbit */}
+          {planets.map((p) => (
+            <circle
+              key={p.r}
+              cx="0"
+              cy="0"
+              r={p.r}
+              fill="none"
+              stroke={p.isEarth && mode === "earth-spin" ? ACCENT : INK}
+              strokeWidth={p.isEarth && mode === "earth-spin" ? 3.2 : 1.7}
+              strokeDasharray={p.isEarth ? undefined : "7 9"}
+              opacity={p.isEarth && mode === "earth-spin" ? 0.85 : 0.45}
+            />
+          ))}
+
+          {/* Korona & matahari */}
+          <g transform={`rotate(${coronaRot.toFixed(1)})`}>{rays}</g>
           <circle
-            key={p.r}
             cx="0"
             cy="0"
-            r={p.r}
-            fill="none"
-            stroke={p.isEarth && mode === "earth-spin" ? ACCENT : INK}
-            strokeWidth={p.isEarth && mode === "earth-spin" ? 3 : 1.7}
-            strokeDasharray={p.isEarth ? undefined : "7 9"}
-            opacity={p.isEarth && mode === "earth-spin" ? 0.85 : 0.48}
+            r={60 + Math.sin(absTimeSec * 2.4) * 2.5}
+            fill={ACCENT}
+            stroke={INK}
+            strokeWidth="3.5"
           />
-        ))}
+          <circle cx="0" cy="0" r="45" fill="none" stroke={GOLD} strokeWidth="2" strokeDasharray="6 6" opacity="0.72" />
 
-        {/* Korona & matahari */}
-        <g transform={`rotate(${coronaRot.toFixed(1)})`}>{rays}</g>
-        <circle
-          cx="0"
-          cy="0"
-          r={58 + Math.sin(absTimeSec * 2.4) * 2.5}
-          fill={ACCENT}
-          stroke={INK}
-          strokeWidth="3.5"
-        />
-        <circle cx="0" cy="0" r="44" fill="none" stroke={GOLD} strokeWidth="2" strokeDasharray="6 6" opacity="0.7" />
-
-        {/* Halo pengunci ketika matahari ditahan */}
-        {isPausedSun && (
-          <g transform={`scale(${interpolate(pauseP, [0, 1], [1.45, 1])})`} opacity={pauseP}>
-            <circle cx="0" cy="0" r="114" fill="none" stroke={ACCENT} strokeWidth="4.5" strokeDasharray="16 10" />
-            <rect x="-136" y="122" width="272" height="40" rx="20" fill={ACCENT} stroke={IVORY} strokeWidth="2.5" />
-            <text
-              x="0"
-              y="148"
-              textAnchor="middle"
-              fontFamily="Inter, sans-serif"
-              fontSize="17"
-              fontWeight="800"
-              letterSpacing="1.6"
-              fill={IVORY}
-            >
-              MATAHARI DITAHAN
-            </text>
-          </g>
-        )}
-
-        {/* Planet-planet berevolusi */}
-        {planets.map((p, idx) => {
-          const ang = p.angle0 + t * p.speed;
-          const px = Math.cos(ang) * p.r;
-          const py = Math.sin(ang) * p.r;
-          const moonAng = absTimeSec * 3.1;
-          return (
-            <g key={idx} transform={`translate(${px.toFixed(1)}, ${py.toFixed(1)})`}>
-              {p.hasRing && (
-                <ellipse
-                  cx="0"
-                  cy="0"
-                  rx="46"
-                  ry="14"
-                  transform="rotate(-22)"
-                  fill="none"
-                  stroke={INK}
-                  strokeWidth="2.8"
-                />
-              )}
-              <circle cx="0" cy="0" r={p.size} fill={p.fill} stroke={INK} strokeWidth="2.8" />
-              {p.hasMoon && (
-                <>
-                  <circle cx="0" cy="0" r="44" fill="none" stroke={SLATE} strokeWidth="1.4" strokeDasharray="4 5" opacity="0.7" />
-                  <circle
-                    cx={Math.cos(moonAng) * 44}
-                    cy={Math.sin(moonAng) * 44}
-                    r="6.5"
-                    fill={IVORY}
-                    stroke={INK}
-                    strokeWidth="2"
-                  />
-                </>
-              )}
-              {/* Indikator rotasi poros bumi */}
-              {p.isEarth && mode === "earth-spin" && (
-                <g transform={`rotate(${(absTimeSec * 120) % 360})`}>
-                  <path
-                    d="M -34 0 A 34 34 0 0 1 26 -22"
-                    fill="none"
-                    stroke={ACCENT}
-                    strokeWidth="3.5"
-                    strokeLinecap="round"
-                  />
-                  <polyline points="14,-28 28,-22 20,-10" fill="none" stroke={ACCENT} strokeWidth="3.5" strokeLinecap="round" />
-                </g>
-              )}
+          {/* Halo pengunci ketika matahari ditahan */}
+          {isPausedSun && (
+            <g transform={`scale(${interpolate(pauseP, [0, 1], [1.45, 1])})`} opacity={pauseP}>
+              <circle cx="0" cy="0" r="118" fill="none" stroke={ACCENT} strokeWidth="4.5" strokeDasharray="16 10" />
+              <rect x="-140" y="128" width="280" height="44" rx="22" fill={ACCENT} stroke={IVORY} strokeWidth="2.5" />
+              <text
+                x="0"
+                y="157"
+                textAnchor="middle"
+                fontFamily="Inter, sans-serif"
+                fontSize="18"
+                fontWeight="800"
+                letterSpacing="1.6"
+                fill={IVORY}
+              >
+                MATAHARI DITAHAN
+              </text>
             </g>
-          );
-        })}
+          )}
 
-        {/* Label penjelasan mode earth-spin */}
-        {mode === "earth-spin" && (
-          <g>
-            <rect x="-250" y="348" width="500" height="46" rx="23" fill={IVORY} stroke={ACCENT} strokeWidth="2.5" />
-            <text
-              x="0"
-              y="379"
-              textAnchor="middle"
-              fontFamily="Inter, sans-serif"
-              fontSize="20"
-              fontWeight="800"
-              letterSpacing="1.2"
-              fill={ACCENT}
-            >
-              BUMI BERPUTAR PADA POROSNYA
-            </text>
-          </g>
-        )}
-      </svg>
+          {/* Planet non-Bumi + orbit Bulan */}
+          {planets.map((p, idx) => {
+            const ang = p.angle0 + t * p.speed;
+            const px = Math.cos(ang) * p.r;
+            const py = Math.sin(ang) * p.r;
+            const moonAng = absTimeSec * 3.1;
+            const moonR = mode === "earth-spin" ? 64 : 52;
+            return (
+              <g key={idx} transform={`translate(${px.toFixed(1)}, ${py.toFixed(1)})`}>
+                {p.hasRing && (
+                  <ellipse
+                    cx="0"
+                    cy="0"
+                    rx="49"
+                    ry="15"
+                    transform="rotate(-22)"
+                    fill="none"
+                    stroke={INK}
+                    strokeWidth="2.8"
+                  />
+                )}
+                {!p.isEarth && (
+                  <circle cx="0" cy="0" r={p.size} fill={p.fill} stroke={INK} strokeWidth="2.8" />
+                )}
+                {p.hasMoon && (
+                  <>
+                    <circle
+                      cx="0"
+                      cy="0"
+                      r={moonR}
+                      fill="none"
+                      stroke={SLATE}
+                      strokeWidth="1.5"
+                      strokeDasharray="4 5"
+                      opacity="0.7"
+                    />
+                    <circle
+                      cx={Math.cos(moonAng) * moonR}
+                      cy={Math.sin(moonAng) * moonR}
+                      r="7"
+                      fill={IVORY}
+                      stroke={INK}
+                      strokeWidth="2"
+                    />
+                  </>
+                )}
+                {p.isEarth && mode === "earth-spin" && (
+                  <g transform={`rotate(${(absTimeSec * 120) % 360})`}>
+                    <path
+                      d="M -52 0 A 52 52 0 0 1 40 -34"
+                      fill="none"
+                      stroke={ACCENT}
+                      strokeWidth="4"
+                      strokeLinecap="round"
+                    />
+                    <polyline
+                      points="26,-40 42,-34 34,-20"
+                      fill="none"
+                      stroke={ACCENT}
+                      strokeWidth="4"
+                      strokeLinecap="round"
+                    />
+                  </g>
+                )}
+              </g>
+            );
+          })}
+
+          {mode === "earth-spin" && (
+            <g>
+              <rect x="-256" y="346" width="512" height="48" rx="24" fill={IVORY} stroke={ACCENT} strokeWidth="2.5" />
+              <text
+                x="0"
+                y="378"
+                textAnchor="middle"
+                fontFamily="Inter, sans-serif"
+                fontSize="20"
+                fontWeight="800"
+                letterSpacing="1.2"
+                fill={ACCENT}
+              >
+                BUMI BERPUTAR PADA POROSNYA
+              </text>
+            </g>
+          )}
+        </svg>
+
+        {/* Bumi 3D REALISTIS melaju tepat di koordinat orbitnya! */}
+        <div
+          style={{
+            position: "absolute",
+            left: (430 + earthX) * scaleFactor - earthPixelSize / 2,
+            top: (430 + earthY) * scaleFactor - earthPixelSize / 2,
+            pointerEvents: "none",
+          }}
+        >
+          <RealisticEarth
+            size={earthPixelSize}
+            resolution={128}
+            lonDeg={110 - absTimeSec * 82}
+            tiltDeg={8}
+            atmosphere={0.9}
+          />
+        </div>
+      </div>
     </div>
   );
 };
 
 /**
  * 4) Simulasi Fisika Bus Melaju -> Rem Mendadak -> Gaya Mempertahankan Diri (Inersia)!
- * Disinkronkan tepat ke audio Whisper:
- * - 117.02s: bus melaju kencang (jalan & pohon bergerak, roda berputar, asap knalpot)
- * - 120.52s: REM mendadak (lampu rem menyala, ban berasap, bekas rem, bodi menukik!)
- * - 122.90s: penumpang terlempar maju & panah inersia "Mempertahankan gerak maju"
  */
 export const AnimatedInertiaBus: React.FC<{
   absTimeSec: number;
@@ -776,8 +773,7 @@ export const AnimatedInertiaBus: React.FC<{
   const brakeFrame = toFrame(brakeSec, fps);
   const lurchFrame = toFrame(lurchSec, fps);
 
-  // Jarak tempuh jalanan (kecepatan penuh lalu mengerem sampai 0 di brakeSec + 0.65s)
-  const cruiseSpeed = 520; // px/s
+  const cruiseSpeed = 520;
   const decelDur = 0.65;
   const elapsed = Math.max(0, absTimeSec - startSec);
   const cruiseDur = brakeSec - startSec;
@@ -789,7 +785,6 @@ export const AnimatedInertiaBus: React.FC<{
     speedRatio = 1;
   } else if (elapsed <= cruiseDur + decelDur) {
     const dt = elapsed - cruiseDur;
-    // Percepatan negatif konstan menuju berhenti
     roadDist = cruiseDur * cruiseSpeed + cruiseSpeed * dt - (cruiseSpeed / (2 * decelDur)) * dt * dt;
     speedRatio = Math.max(0, 1 - dt / decelDur);
   } else {
@@ -797,14 +792,12 @@ export const AnimatedInertiaBus: React.FC<{
     speedRatio = 0;
   }
 
-  // Masuknya bus ke tengah layar
   const enterX = interpolate(absFrame, [startFrame, startFrame + 28], [-220, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
 
-  // Pengereman & efek menukik hidung bus (nose dive physics)
   const isBraking = absTimeSec >= brakeSec;
   const brakeDeltaF = Math.max(0, absFrame - brakeFrame);
   const pitchDeg = isBraking
@@ -813,7 +806,6 @@ export const AnimatedInertiaBus: React.FC<{
     : 0;
   const suspensionBounce = speedRatio > 0.05 ? Math.sin(absTimeSec * 22) * 1.8 * speedRatio : 0;
 
-  // Gerak penumpang terdorong ke depan (efek mempertahankan gerak maju!)
   const passengerLean =
     absTimeSec >= brakeSec
       ? interpolate(absFrame, [brakeFrame, brakeFrame + 14], [0, 18], {
@@ -853,7 +845,6 @@ export const AnimatedInertiaBus: React.FC<{
       })
     : 0;
 
-  // Status fase di label bawah
   const phaseLabel =
     absTimeSec < brakeSec
       ? "FASE 1 • BUS MELAJU KENCANG (v →)"
@@ -867,231 +858,203 @@ export const AnimatedInertiaBus: React.FC<{
   const poleOffset = roadDist % 320;
 
   return (
-    <div style={{ width: "100%", overflow: "hidden", borderRadius: 10 }}>
-      <svg width="100%" height="260" viewBox="0 0 880 260" style={{ display: "block" }}>
-        {/* Langit & garis latar belakang parallax */}
-        <line x1="20" y1="206" x2="860" y2="206" stroke={INK} strokeWidth="3.5" />
+    <div style={{ width: "100%" }}>
+      <div style={{ width: "100%", overflow: "hidden", borderRadius: 12 }}>
+        <svg width="100%" height="268" viewBox="0 0 880 268" style={{ display: "block" }}>
+          <line x1="16" y1="210" x2="864" y2="210" stroke={INK} strokeWidth="3.5" />
 
-        {/* Pohon / tiang jalan bergerak ke kiri saat bus melaju */}
-        {[-1, 0, 1, 2, 3].map((k) => {
-          const px = 860 - ((poleOffset + k * 320 + 960) % 1280) + 120;
-          return (
-            <g key={k} transform={`translate(${px.toFixed(1)}, 0)`} opacity="0.45">
-              <line x1="0" y1="126" x2="0" y2="206" stroke={SLATE} strokeWidth="3" />
-              <circle cx="0" cy="116" r="22" fill={WATER_LIGHT} stroke={SLATE} strokeWidth="2.5" />
-            </g>
-          );
-        })}
-
-        {/* Marka jalan putus-putus bergerak */}
-        {Array.from({ length: 13 }, (_, i) => {
-          const x = i * 84 - roadOffset;
-          return (
-            <rect
-              key={i}
-              x={x}
-              y="222"
-              width="44"
-              height="6"
-              rx="3"
-              fill={SLATE}
-              opacity="0.7"
-            />
-          );
-        })}
-
-        {/* Garis angin kecepatan saat melaju */}
-        {speedRatio > 0.2 &&
-          [78, 114, 148].map((y, idx) => {
-            const lx = 90 + ((absTimeSec * 420 + idx * 70) % 130);
+          {/* Pohon / tiang parallax */}
+          {[-1, 0, 1, 2, 3].map((k) => {
+            const px = 860 - ((poleOffset + k * 320 + 960) % 1280) + 120;
             return (
-              <line
-                key={y}
-                x1={lx + enterX}
-                y1={y}
-                x2={lx + 42 * speedRatio + enterX}
-                y2={y}
-                stroke={SLATE}
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                opacity={0.45 * speedRatio}
-              />
-            );
-          })}
-
-        {/* Bekas rem hitam di aspal */}
-        {skidWidth > 2 && (
-          <g transform={`translate(${enterX.toFixed(1)}, 0)`}>
-            <line x1={276 - skidWidth} y1="207" x2="276" y2="207" stroke={INK} strokeWidth="6" strokeLinecap="round" opacity="0.6" />
-            <line x1={526 - skidWidth} y1="207" x2="526" y2="207" stroke={INK} strokeWidth="6" strokeLinecap="round" opacity="0.6" />
-          </g>
-        )}
-
-        {/* Asap knalpot saat berjalan */}
-        {speedRatio > 0.25 &&
-          [0, 1, 2].map((i) => {
-            const p = ((absTimeSec * 2.2 + i * 0.33) % 1);
-            return (
-              <circle
-                key={i}
-                cx={176 - p * 68 + enterX}
-                cy={186 - p * 18}
-                r={5 + p * 10}
-                fill={SLATE}
-                opacity={(1 - p) * 0.32 * speedRatio}
-              />
-            );
-          })}
-
-        {/* Asap debu rem saat direm mendadak */}
-        {isBraking &&
-          brakeDeltaF < 42 &&
-          [0, 1, 2].map((i) => {
-            const p = Math.min(1, brakeDeltaF / 42);
-            return (
-              <g key={i} opacity={(1 - p) * 0.72}>
-                <circle cx={276 - p * (36 + i * 18) + enterX} cy={200 - p * (14 + i * 8)} r={7 + p * 12} fill="#D6CCC2" stroke={SLATE} strokeWidth="1.2" />
-                <circle cx={526 - p * (30 + i * 16) + enterX} cy={200 - p * (16 + i * 8)} r={7 + p * 12} fill="#D6CCC2" stroke={SLATE} strokeWidth="1.2" />
+              <g key={k} transform={`translate(${px.toFixed(1)}, 0)`} opacity="0.42">
+                <line x1="0" y1="130" x2="0" y2="210" stroke={SLATE} strokeWidth="3" />
+                <circle cx="0" cy="120" r="22" fill={WATER_LIGHT} stroke={SLATE} strokeWidth="2.5" />
               </g>
             );
           })}
 
-        {/* Grup utama Bus (masuk + pitch nose dive saat rem + suspension bounce) */}
-        <g transform={`translate(${enterX.toFixed(1)}, ${suspensionBounce.toFixed(1)})`}>
-          <g transform={`rotate(${pitchDeg.toFixed(2)}, 526, 178)`}>
-            {/* Bodi bus */}
-            <rect x="190" y="64" width="404" height="114" rx="18" fill={PAPER} stroke={INK} strokeWidth="4" />
-            {/* Garis sabuk terracotta editorial */}
-            <rect x="192" y="138" width="400" height="16" fill={ACCENT} opacity="0.88" />
-            {/* Atap bus */}
-            <path d="M 218 64 L 566 64 Q 584 64 584 74 L 200 74 Q 200 64 218 64 Z" fill={SLATE} opacity="0.2" />
-            {/* Lampu depan */}
-            <rect x="586" y="140" width="12" height="18" rx="4" fill={GOLD} stroke={INK} strokeWidth="2" />
-            {/* Lampu REM belakang menyala terang saat direm! */}
-            <rect
-              x="182"
-              y="136"
-              width="12"
-              height="24"
-              rx="4"
-              fill={isBraking ? "#D93829" : "#9A6B5C"}
-              stroke={INK}
-              strokeWidth="2"
-            />
-            {isBraking && (
-              <circle cx="174" cy="148" r={16 + Math.sin(brakeDeltaF * 0.8) * 3} fill="rgba(217,56,41,0.32)" />
-            )}
+          {/* Marka jalan bergerak */}
+          {Array.from({ length: 13 }, (_, i) => {
+            const x = i * 84 - roadOffset;
+            return <rect key={i} x={x} y="226" width="44" height="6" rx="3" fill={SLATE} opacity="0.7" />;
+          })}
 
-            {/* Jendela + penumpang yang terdorong maju akibat inersia! */}
-            {[224, 304, 384].map((wx, idx) => (
-              <g key={wx}>
-                <rect x={wx} y="80" width="68" height="48" rx="7" fill={IVORY} stroke={SLATE} strokeWidth="2.5" />
-                {/* Gantungan tangan / strap di dalam bus */}
+          {/* Garis angin kecepatan */}
+          {speedRatio > 0.2 &&
+            [82, 118, 152].map((y, idx) => {
+              const lx = 90 + ((absTimeSec * 420 + idx * 70) % 130);
+              return (
                 <line
-                  x1={wx + 16}
-                  y1="82"
-                  x2={wx + 16 + Math.sin((strapSwing * Math.PI) / 180) * 18}
-                  y2={82 + Math.cos((strapSwing * Math.PI) / 180) * 18}
+                  key={y}
+                  x1={lx + enterX}
+                  y1={y}
+                  x2={lx + 42 * speedRatio + enterX}
+                  y2={y}
                   stroke={SLATE}
-                  strokeWidth="2"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  opacity={0.45 * speedRatio}
                 />
-                {/* Bayangan posisi awal penumpang (ghost) saat terlempar maju */}
-                {passengerLean > 6 && (
-                  <g opacity="0.28">
-                    <circle cx={wx + 32} cy="99" r="7" fill={SLATE} />
-                    <line x1={wx + 32} y1="106" x2={wx + 32} y2="128" stroke={SLATE} strokeWidth="6" strokeLinecap="round" />
-                  </g>
-                )}
-                {/* Penumpang aktif — condong ke depan sesuai gaya kelembaman */}
-                <g transform={`translate(${wx + 32}, 126) rotate(${passengerLean.toFixed(1)})`}>
-                  <line x1="0" y1="0" x2="0" y2="-20" stroke={idx === 1 ? ACCENT : INK} strokeWidth="7" strokeLinecap="round" />
-                  <circle cx="0" cy="-28" r="8" fill={idx === 1 ? ACCENT : INK} />
-                  {/* Tangan menahan ke depan saat direm */}
-                  {passengerLean > 4 && (
-                    <line x1="0" y1="-15" x2="14" y2="-19" stroke={idx === 1 ? ACCENT : INK} strokeWidth="4" strokeLinecap="round" />
+              );
+            })}
+
+          {/* Bekas rem hitam di aspal */}
+          {skidWidth > 2 && (
+            <g transform={`translate(${enterX.toFixed(1)}, 0)`}>
+              <line x1={276 - skidWidth} y1="211" x2="276" y2="211" stroke={INK} strokeWidth="6" strokeLinecap="round" opacity="0.6" />
+              <line x1={526 - skidWidth} y1="211" x2="526" y2="211" stroke={INK} strokeWidth="6" strokeLinecap="round" opacity="0.6" />
+            </g>
+          )}
+
+          {/* Asap knalpot */}
+          {speedRatio > 0.25 &&
+            [0, 1, 2].map((i) => {
+              const p = (absTimeSec * 2.2 + i * 0.33) % 1;
+              return (
+                <circle
+                  key={i}
+                  cx={176 - p * 68 + enterX}
+                  cy={190 - p * 18}
+                  r={5 + p * 10}
+                  fill={SLATE}
+                  opacity={(1 - p) * 0.32 * speedRatio}
+                />
+              );
+            })}
+
+          {/* Debu rem saat direm mendadak */}
+          {isBraking &&
+            brakeDeltaF < 42 &&
+            [0, 1, 2].map((i) => {
+              const p = Math.min(1, brakeDeltaF / 42);
+              return (
+                <g key={i} opacity={(1 - p) * 0.72}>
+                  <circle cx={276 - p * (36 + i * 18) + enterX} cy={204 - p * (14 + i * 8)} r={7 + p * 12} fill="#D6CCC2" stroke={SLATE} strokeWidth="1.2" />
+                  <circle cx={526 - p * (30 + i * 16) + enterX} cy={204 - p * (16 + i * 8)} r={7 + p * 12} fill="#D6CCC2" stroke={SLATE} strokeWidth="1.2" />
+                </g>
+              );
+            })}
+
+          {/* Bodi Bus */}
+          <g transform={`translate(${enterX.toFixed(1)}, ${suspensionBounce.toFixed(1)})`}>
+            <g transform={`rotate(${pitchDeg.toFixed(2)}, 526, 182)`}>
+              <rect x="190" y="68" width="404" height="114" rx="18" fill={PAPER} stroke={INK} strokeWidth="4" />
+              <rect x="192" y="142" width="400" height="16" fill={ACCENT} opacity="0.9" />
+              <path d="M 218 68 L 566 68 Q 584 68 584 78 L 200 78 Q 200 68 218 68 Z" fill={SLATE} opacity="0.2" />
+              <rect x="586" y="144" width="12" height="18" rx="4" fill={GOLD} stroke={INK} strokeWidth="2" />
+              <rect
+                x="182"
+                y="140"
+                width="12"
+                height="24"
+                rx="4"
+                fill={isBraking ? "#D93829" : "#9A6B5C"}
+                stroke={INK}
+                strokeWidth="2"
+              />
+              {isBraking && (
+                <circle cx="174" cy="152" r={16 + Math.sin(brakeDeltaF * 0.8) * 3} fill="rgba(217,56,41,0.32)" />
+              )}
+
+              {[224, 304, 384].map((wx, idx) => (
+                <g key={wx}>
+                  <rect x={wx} y="84" width="68" height="48" rx="7" fill={IVORY} stroke={SLATE} strokeWidth="2.5" />
+                  <line
+                    x1={wx + 16}
+                    y1="86"
+                    x2={wx + 16 + Math.sin((strapSwing * Math.PI) / 180) * 18}
+                    y2={86 + Math.cos((strapSwing * Math.PI) / 180) * 18}
+                    stroke={SLATE}
+                    strokeWidth="2"
+                  />
+                  {passengerLean > 6 && (
+                    <g opacity="0.26">
+                      <circle cx={wx + 32} cy="103" r="7" fill={SLATE} />
+                      <line x1={wx + 32} y1="110" x2={wx + 32} y2="132" stroke={SLATE} strokeWidth="6" strokeLinecap="round" />
+                    </g>
                   )}
+                  <g transform={`translate(${wx + 32}, 130) rotate(${passengerLean.toFixed(1)})`}>
+                    <line x1="0" y1="0" x2="0" y2="-20" stroke={idx === 1 ? ACCENT : INK} strokeWidth="7" strokeLinecap="round" />
+                    <circle cx="0" cy="-28" r="8" fill={idx === 1 ? ACCENT : INK} />
+                    {passengerLean > 4 && (
+                      <line x1="0" y1="-15" x2="14" y2="-19" stroke={idx === 1 ? ACCENT : INK} strokeWidth="4" strokeLinecap="round" />
+                    )}
+                  </g>
+                </g>
+              ))}
+
+              <rect x="470" y="84" width="110" height="48" rx="8" fill={WATER_LIGHT} stroke={SLATE} strokeWidth="2.5" opacity="0.88" />
+              <g transform={`translate(508, 130) rotate(${(passengerLean * 0.72).toFixed(1)})`}>
+                <line x1="0" y1="0" x2="0" y2="-18" stroke={INK} strokeWidth="7" strokeLinecap="round" />
+                <circle cx="0" cy="-26" r="7.5" fill={INK} />
+              </g>
+              <line x1="546" y1="130" x2="532" y2="112" stroke={INK} strokeWidth="3.5" strokeLinecap="round" />
+            </g>
+
+            {[276, 526].map((cx) => (
+              <g key={cx} transform={`translate(${cx}, 182)`}>
+                <circle cx="0" cy="0" r="28" fill={INK} />
+                <circle cx="0" cy="0" r="14" fill={PAPER} stroke={SLATE} strokeWidth="2.5" />
+                <g transform={`rotate(${wheelAngle.toFixed(1)})`}>
+                  <line x1="-12" y1="0" x2="12" y2="0" stroke={INK} strokeWidth="2.8" />
+                  <line x1="0" y1="-12" x2="0" y2="12" stroke={INK} strokeWidth="2.8" />
                 </g>
               </g>
             ))}
+          </g>
 
-            {/* Kaca depan supir */}
-            <rect x="470" y="80" width="110" height="48" rx="8" fill={WATER_LIGHT} stroke={SLATE} strokeWidth="2.5" opacity="0.88" />
-            <g transform={`translate(508, 126) rotate(${(passengerLean * 0.72).toFixed(1)})`}>
-              <line x1="0" y1="0" x2="0" y2="-18" stroke={INK} strokeWidth="7" strokeLinecap="round" />
-              <circle cx="0" cy="-26" r="7.5" fill={INK} />
+          {!isBraking && (
+            <g transform={`translate(${enterX.toFixed(1)}, 0)`}>
+              <line x1="622" y1="122" x2="736" y2="122" stroke={SLATE} strokeWidth="6" strokeLinecap="round" />
+              <polyline points="714,106 738,122 714,138" fill="none" stroke={SLATE} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+              <text x="680" y="96" textAnchor="middle" fontFamily="Inter, sans-serif" fontSize="20" fontWeight="800" fill={SLATE}>
+                MELAJU
+              </text>
             </g>
-            {/* Setir */}
-            <line x1="546" y1="126" x2="532" y2="108" stroke={INK} strokeWidth="3.5" strokeLinecap="round" />
-          </g>
+          )}
 
-          {/* Roda berputar (di bawah sumbu bodi, tepat di atas aspal y=206) */}
-          {[276, 526].map((cx) => (
-            <g key={cx} transform={`translate(${cx}, 178)`}>
-              <circle cx="0" cy="0" r="28" fill={INK} />
-              <circle cx="0" cy="0" r="14" fill={PAPER} stroke={SLATE} strokeWidth="2.5" />
-              <g transform={`rotate(${wheelAngle.toFixed(1)})`}>
-                <line x1="-12" y1="0" x2="12" y2="0" stroke={INK} strokeWidth="2.8" />
-                <line x1="0" y1="-12" x2="0" y2="12" stroke={INK} strokeWidth="2.8" />
-              </g>
+          {isBraking && (
+            <g opacity={remArrowP} transform={`translate(${enterX.toFixed(1)}, 0)`}>
+              <line x1="164" y1="112" x2="48" y2="112" stroke={SLATE} strokeWidth="6.5" strokeLinecap="round" />
+              <polyline points="70,96 46,112 70,128" fill="none" stroke={SLATE} strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
+              <text x="108" y="84" textAnchor="middle" fontFamily="Inter, sans-serif" fontSize="21" fontWeight="800" fill={SLATE}>
+                GAYA REM
+              </text>
             </g>
-          ))}
-        </g>
+          )}
 
-        {/* Panah kecepatan maju saat belum direm */}
-        {!isBraking && (
-          <g transform={`translate(${enterX.toFixed(1)}, 0)`}>
-            <line x1="622" y1="118" x2="736" y2="118" stroke={SLATE} strokeWidth="6" strokeLinecap="round" />
-            <polyline points="714,102 738,118 714,134" fill="none" stroke={SLATE} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-            <text x="680" y="92" textAnchor="middle" fontFamily="Inter, sans-serif" fontSize="20" fontWeight="800" fill={SLATE}>
-              MELAJU
-            </text>
-          </g>
-        )}
+          {lurchArrowP > 0.01 && (
+            <g opacity={lurchArrowP}>
+              <line x1="616" y1="112" x2="758" y2="112" stroke={ACCENT} strokeWidth="7.5" strokeLinecap="round" />
+              <polyline points="732,92 762,112 732,132" fill="none" stroke={ACCENT} strokeWidth="7.5" strokeLinecap="round" strokeLinejoin="round" />
+              <text x="692" y="80" textAnchor="middle" fontFamily="Inter, sans-serif" fontSize="20" fontWeight="800" fill={ACCENT}>
+                INERSIA!
+              </text>
+              <text x="720" y="160" textAnchor="middle" fontFamily="Merriweather, Georgia, serif" fontSize="21" fontWeight="700" fill={ACCENT}>
+                Tubuh tetap
+              </text>
+              <text x="720" y="186" textAnchor="middle" fontFamily="Merriweather, Georgia, serif" fontSize="21" fontWeight="700" fill={ACCENT}>
+                terdorong maju
+              </text>
+            </g>
+          )}
 
-        {/* Panah GAYA REM ke kiri (muncul saat direm 120.52s) */}
-        {isBraking && (
-          <g opacity={remArrowP} transform={`translate(${enterX.toFixed(1)}, 0)`}>
-            <line x1="164" y1="108" x2="48" y2="108" stroke={SLATE} strokeWidth="6.5" strokeLinecap="round" />
-            <polyline points="70,92 46,108 70,124" fill="none" stroke={SLATE} strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
-            <text x="108" y="80" textAnchor="middle" fontFamily="Inter, sans-serif" fontSize="21" fontWeight="800" fill={SLATE}>
-              GAYA REM
-            </text>
-          </g>
-        )}
+          {isBraking && (
+            <g opacity={Math.max(0.4, lurchArrowP)}>
+              <path d="M 278 48 Q 400 14 524 46" fill="none" stroke={ACCENT} strokeWidth="4.5" strokeDasharray="10 7" strokeLinecap="round" />
+              <polyline points="504,32 526,46 502,56" fill="none" stroke={ACCENT} strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+              <text x="400" y="24" textAnchor="middle" fontFamily="Inter, sans-serif" fontSize="17" fontWeight="800" letterSpacing="1" fill={ACCENT}>
+                MEMPERTAHANKAN GERAK
+              </text>
+            </g>
+          )}
+        </svg>
+      </div>
 
-        {/* Panah besar INERSIA ke depan (muncul saat badan terdorong maju 122.90s) */}
-        {lurchArrowP > 0.01 && (
-          <g opacity={lurchArrowP}>
-            <line x1="616" y1="108" x2="758" y2="108" stroke={ACCENT} strokeWidth="7.5" strokeLinecap="round" />
-            <polyline points="732,88 762,108 732,128" fill="none" stroke={ACCENT} strokeWidth="7.5" strokeLinecap="round" strokeLinejoin="round" />
-            <text x="692" y="76" textAnchor="middle" fontFamily="Inter, sans-serif" fontSize="20" fontWeight="800" fill={ACCENT}>
-              INERSIA!
-            </text>
-            <text x="720" y="156" textAnchor="middle" fontFamily="Merriweather, Georgia, serif" fontSize="21" fontWeight="700" fill={ACCENT}>
-              Tubuh tetap
-            </text>
-            <text x="720" y="182" textAnchor="middle" fontFamily="Merriweather, Georgia, serif" fontSize="21" fontWeight="700" fill={ACCENT}>
-              terdorong maju
-            </text>
-          </g>
-        )}
-
-        {/* Panah melengkung di atas atap bus menunjukkan momentum mempertahankan diri */}
-        {isBraking && (
-          <g opacity={Math.max(0.4, lurchArrowP)}>
-            <path d="M 278 44 Q 400 8 524 42" fill="none" stroke={ACCENT} strokeWidth="4.5" strokeDasharray="10 7" strokeLinecap="round" />
-            <polyline points="504,28 526,42 502,52" fill="none" stroke={ACCENT} strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
-            <text x="400" y="20" textAnchor="middle" fontFamily="Inter, sans-serif" fontSize="17" fontWeight="800" letterSpacing="1" fill={ACCENT}>
-              MEMPERTAHANKAN GERAK
-            </text>
-          </g>
-        )}
-      </svg>
-
-      {/* Bar status fase */}
       <div
         style={{
-          marginTop: 8,
+          marginTop: 10,
           padding: "10px 20px",
           borderRadius: 12,
           backgroundColor: absTimeSec < brakeSec ? "rgba(74, 93, 110, 0.1)" : "rgba(184, 93, 67, 0.12)",
@@ -1111,13 +1074,13 @@ export const AnimatedInertiaBus: React.FC<{
 };
 
 /**
- * 5) Pendulum inersia berayun mulus (menggantikan extra_03_pendulum_inersia.jpg statis).
+ * 5) Pendulum inersia berayun mulus (ukuran besar & bersih tanpa gambar belakang).
  */
 export const AnimatedPendulum: React.FC<{
   absTimeSec: number;
   top?: number;
   opacity?: number;
-}> = ({ absTimeSec, top = 450, opacity = 1 }) => {
+}> = ({ absTimeSec, top = 430, opacity = 1 }) => {
   const angleDeg = Math.sin(absTimeSec * 2.15) * 34;
   const velocitySign = Math.cos(absTimeSec * 2.15) >= 0 ? 1 : -1;
 
@@ -1134,50 +1097,46 @@ export const AnimatedPendulum: React.FC<{
         pointerEvents: "none",
       }}
     >
-      <svg width="820" height="820" viewBox="0 0 820 820" style={{ display: "block", overflow: "visible" }}>
-        {/* Penyangga atas */}
-        <rect x="330" y="96" width="160" height="22" rx="6" fill={SLATE} stroke={INK} strokeWidth="3.5" />
-        <line x1="270" y1="96" x2="550" y2="96" stroke={INK} strokeWidth="4" />
-        <circle cx="410" cy="126" r="14" fill={IVORY} stroke={INK} strokeWidth="3.5" />
+      <svg width="900" height="880" viewBox="0 0 860 840" style={{ display: "block", overflow: "visible" }}>
+        <rect x="345" y="88" width="170" height="24" rx="6" fill={SLATE} stroke={INK} strokeWidth="3.5" />
+        <line x1="270" y1="88" x2="590" y2="88" stroke={INK} strokeWidth="4.5" />
+        <circle cx="430" cy="120" r="15" fill={IVORY} stroke={INK} strokeWidth="3.5" />
 
-        {/* Busur jejak ayunan */}
-        <line x1="410" y1="126" x2="410" y2="660" stroke={SLATE} strokeWidth="2" strokeDasharray="8 10" opacity="0.5" />
-        <path d="M 140 530 A 480 480 0 0 0 680 530" fill="none" stroke={SLATE} strokeWidth="2.5" strokeDasharray="10 10" opacity="0.65" />
-        <path d="M 190 480 A 420 420 0 0 0 630 480" fill="none" stroke={INK} strokeWidth="1.5" strokeDasharray="6 8" opacity="0.4" />
+        <line x1="430" y1="120" x2="430" y2="680" stroke={SLATE} strokeWidth="2" strokeDasharray="8 10" opacity="0.55" />
+        <path d="M 140 540 A 500 500 0 0 0 720 540" fill="none" stroke={SLATE} strokeWidth="2.8" strokeDasharray="10 10" opacity="0.65" />
+        <path d="M 195 488 A 440 440 0 0 0 665 488" fill="none" stroke={INK} strokeWidth="1.6" strokeDasharray="6 8" opacity="0.4" />
 
-        {/* Batang & bandul berayun */}
-        <g transform={`translate(410, 126) rotate(${angleDeg.toFixed(2)})`}>
-          <line x1="0" y1="0" x2="0" y2="480" stroke={INK} strokeWidth="6" />
-          {/* Bandul */}
-          <circle cx="0" cy="480" r="56" fill={PAPER} stroke={INK} strokeWidth="4" />
-          <ellipse cx="0" cy="480" rx="56" ry="18" fill="none" stroke={SLATE} strokeWidth="2.5" />
-          <circle cx="-16" cy="462" r="10" fill={IVORY} opacity="0.8" />
-          {/* Vektor gaya arah gerak */}
+        <g transform={`translate(430, 120) rotate(${angleDeg.toFixed(2)})`}>
+          <line x1="0" y1="0" x2="0" y2="500" stroke={INK} strokeWidth="6.5" />
+          <circle cx="0" cy="500" r="60" fill={IVORY} stroke={INK} strokeWidth="4.2" />
+          <ellipse cx="0" cy="500" rx="60" ry="19" fill="none" stroke={SLATE} strokeWidth="2.8" />
+          <circle cx="-18" cy="480" r="11" fill={PAPER} opacity="0.85" />
           <line
-            x1={velocitySign * 70}
-            y1="480"
-            x2={velocitySign * 145}
-            y2="480"
+            x1={velocitySign * 74}
+            y1="500"
+            x2={velocitySign * 156}
+            y2="500"
             stroke={ACCENT}
-            strokeWidth="5.5"
+            strokeWidth="6"
             strokeLinecap="round"
           />
           <polyline
-            points={`${velocitySign * 124},466 ${velocitySign * 148},480 ${velocitySign * 124},494`}
+            points={`${velocitySign * 134},484 ${velocitySign * 160},500 ${velocitySign * 134},516`}
             fill="none"
             stroke={ACCENT}
-            strokeWidth="5.5"
+            strokeWidth="6"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
         </g>
 
+        <rect x="210" y="742" width="440" height="48" rx="24" fill={IVORY} stroke={SLATE} strokeWidth="2.5" />
         <text
-          x="410"
-          y="742"
+          x="430"
+          y="775"
           textAnchor="middle"
           fontFamily="Inter, sans-serif"
-          fontSize="24"
+          fontSize="22"
           fontWeight="800"
           letterSpacing="2"
           fill={SLATE}
@@ -1190,167 +1149,7 @@ export const AnimatedPendulum: React.FC<{
 };
 
 /**
- * 6) Overlay matahari & bayangan jam matahari berputar lalu berhenti (selaras extra_02_jam_matahari.jpg).
- */
-export const AnimatedSundialOverlay: React.FC<{
-  absTimeSec: number;
-  stopAtSec?: number;
-  cx?: number;
-  cy?: number;
-}> = ({ absTimeSec, stopAtSec = 70.1, cx = 540, cy = 955 }) => {
-  const isStopped = absTimeSec >= stopAtSec;
-  const activeTime = isStopped ? stopAtSec : absTimeSec;
-  const shadowDeg = -62 + ((activeTime - 63.64) * 14) % 90;
-
-  return (
-    <svg
-      width={1080}
-      height={1920}
-      viewBox="0 0 1080 1920"
-      style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
-    >
-      {/* Busur jalur matahari tipis */}
-      <path
-        d={`M ${cx - 320} ${cy - 60} A 340 240 0 0 1 ${cx + 320} ${cy - 60}`}
-        fill="none"
-        stroke={GOLD}
-        strokeWidth="3"
-        strokeDasharray="10 12"
-        opacity="0.72"
-      />
-      {/* Matahari kecil berjalan lalu berhenti */}
-      {(() => {
-        const ang = Math.PI + Math.min(0.68, Math.max(0.18, (activeTime - 63.64) * 0.06)) * Math.PI;
-        const sx = cx + Math.cos(ang) * 320;
-        const sy = cy - 60 + Math.sin(ang) * 210;
-        return (
-          <g transform={`translate(${sx.toFixed(1)}, ${sy.toFixed(1)})`}>
-            <circle cx="0" cy="0" r={isStopped ? 32 : 24} fill={ACCENT} opacity="0.22" />
-            <circle cx="0" cy="0" r="16" fill={ACCENT} stroke={INK} strokeWidth="2.5" />
-          </g>
-        );
-      })()}
-      {/* Garis bayangan gnomon */}
-      <g transform={`translate(${cx}, ${cy}) rotate(${shadowDeg.toFixed(1)})`} opacity="0.58">
-        <polygon points="-8,0 8,0 140,-18 140,18" fill={ACCENT} />
-      </g>
-    </svg>
-  );
-};
-
-/**
- * 7) Overlay animasi untuk 03_perbandingan_bumi.jpg (Hook Beat 5):
- *    ombak berputar di bumi atas, awan & kilau tenang di bumi bawah.
- */
-export const AnimatedEarthComparisonOverlay: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) => {
-  const rot = absTimeSec * 42;
-  const drift = Math.sin(absTimeSec * 1.1) * 18;
-  return (
-    <svg
-      width={1080}
-      height={1920}
-      viewBox="0 0 1080 1920"
-      style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
-    >
-      {/* Bumi atas: cincin ombak kacau berputar */}
-      <g transform={`translate(540, 560) rotate(${rot.toFixed(1)})`} opacity="0.65">
-        <circle cx="0" cy="0" r="245" fill="none" stroke={SLATE} strokeWidth="3.5" strokeDasharray="34 22" />
-        <circle cx="0" cy="0" r="275" fill="none" stroke={ACCENT} strokeWidth="2.5" strokeDasharray="16 28" />
-      </g>
-      {/* Bumi bawah: kilau bintang tenang */}
-      {[0, 1, 2, 3, 4].map((i) => {
-        const pulse = 0.35 + 0.65 * Math.abs(Math.sin(absTimeSec * 1.6 + i * 1.2));
-        const sx = 280 + i * 130 + drift * (i % 2 === 0 ? 0.6 : -0.6);
-        const sy = 1320 + (i % 2) * 115;
-        return (
-          <g key={i} transform={`translate(${sx.toFixed(1)}, ${sy})`} opacity={pulse * 0.72}>
-            <line x1="-10" y1="0" x2="10" y2="0" stroke={GOLD} strokeWidth="3" strokeLinecap="round" />
-            <line x1="0" y1="-10" x2="0" y2="10" stroke={GOLD} strokeWidth="3" strokeLinecap="round" />
-          </g>
-        );
-      })}
-    </svg>
-  );
-};
-
-/**
- * 8) Overlay sinar & busur berputar halus di atas 11_manusia_cahaya.jpg (Hook Beat 4).
- */
-export const AnimatedSunriseRaysOverlay: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) => {
-  const pulse = 0.8 + Math.sin(absTimeSec * 2.1) * 0.16;
-  const arcRot = absTimeSec * 10;
-  return (
-    <svg
-      width={1080}
-      height={1920}
-      viewBox="0 0 1080 1920"
-      style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
-    >
-      <g transform={`translate(690, 1465) rotate(${arcRot.toFixed(1)})`} opacity={0.34 * pulse}>
-        {Array.from({ length: 12 }, (_, i) => (
-          <line
-            key={i}
-            x1="0"
-            y1="-95"
-            x2="0"
-            y2="-240"
-            stroke={ACCENT}
-            strokeWidth="3"
-            strokeDasharray="10 12"
-            transform={`rotate(${i * 30})`}
-          />
-        ))}
-      </g>
-      {/* Garis angin/kelembaman lembut melintas */}
-      {[720, 840, 960].map((y, i) => {
-        const x = ((absTimeSec * 160 + i * 260) % 1080) - 120;
-        return (
-          <line
-            key={y}
-            x1={x}
-            y1={y}
-            x2={x + 110}
-            y2={y}
-            stroke={SLATE}
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            opacity="0.28"
-          />
-        );
-      })}
-    </svg>
-  );
-};
-
-/**
- * 9) Overlay riak air & garis kestabilan di atas 08_gedung_kokoh.jpg (Hook Beat 3).
- */
-export const AnimatedBuildingsTremorOverlay: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) => {
-  const waveX = Math.sin(absTimeSec * 2.4) * 20;
-  return (
-    <svg
-      width={1080}
-      height={1920}
-      viewBox="0 0 1080 1920"
-      style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
-    >
-      {[1290, 1345, 1405].map((y, i) => (
-        <path
-          key={y}
-          d={`M ${120 + waveX * (i % 2 === 0 ? 1 : -1)} ${y} Q 540 ${y + 18 * Math.sin(absTimeSec * 2 + i)} ${960 - waveX * (i % 2 === 0 ? 1 : -1)} ${y}`}
-          fill="none"
-          stroke={SLATE}
-          strokeWidth="2.5"
-          strokeDasharray="18 14"
-          opacity="0.4"
-        />
-      ))}
-    </svg>
-  );
-};
-
-/**
- * 10) Strip 3 elemen bergerak lalu BERHENTI SERENTAK di TasyjirView (216.28s).
+ * 6) Strip 3 elemen bergerak (dengan Bumi 3D REALISTIS!) lalu BERHENTI SERENTAK di TasyjirView (216.28s).
  */
 export const AnimatedSyncElementsBadge: React.FC<{
   absTimeSec: number;
@@ -1377,29 +1176,31 @@ export const AnimatedSyncElementsBadge: React.FC<{
     <div
       style={{
         position: "absolute",
-        left: 72,
-        right: 72,
-        top: 1378,
+        left: 64,
+        right: 64,
+        top: 1372,
         display: "flex",
         justifyContent: "space-between",
         alignItems: "center",
         gap: 16,
-        padding: "16px 26px",
-        borderRadius: 18,
-        backgroundColor: "rgba(255, 253, 248, 0.92)",
+        padding: "18px 28px",
+        borderRadius: 20,
+        backgroundColor: "rgba(255, 253, 248, 0.96)",
         border: `2px solid ${isStopped ? ACCENT : "#D6CCC2"}`,
+        boxShadow: "0 14px 32px rgba(30, 22, 14, 0.08)",
         opacity: badgeP,
         pointerEvents: "none",
       }}
     >
-      {/* Bumi */}
+      {/* Bumi 3D realistis */}
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <svg width="56" height="56" viewBox="0 0 56 56">
-          <circle cx="28" cy="28" r="22" fill={WATER_LIGHT} stroke={INK} strokeWidth="2.8" />
-          <g transform={`rotate(${(t * 95) % 360}, 28, 28)`}>
-            <path d="M 16 18 Q 28 12 36 22 Q 30 34 18 32 Z" fill={EARTH_CLAY} stroke={INK} strokeWidth="1.8" />
-          </g>
-        </svg>
+        <RealisticEarth
+          size={62}
+          resolution={96}
+          lonDeg={110 - t * 65}
+          tiltDeg={6}
+          atmosphere={0.85}
+        />
         <span style={{ fontFamily: "Inter, sans-serif", fontSize: 22, fontWeight: 700, color: INK }}>
           Bumi
         </span>
@@ -1407,10 +1208,10 @@ export const AnimatedSyncElementsBadge: React.FC<{
 
       {/* Air Laut */}
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <svg width="56" height="56" viewBox="0 0 56 56">
-          <rect x="4" y="8" width="48" height="40" rx="10" fill={PAPER} stroke={INK} strokeWidth="2.4" />
+        <svg width="58" height="58" viewBox="0 0 56 56">
+          <rect x="3" y="7" width="50" height="42" rx="10" fill={PAPER} stroke={INK} strokeWidth="2.4" />
           <path
-            d={`M 6 ${30 + Math.sin(t * 5) * 4} Q 18 ${20 + Math.sin(t * 5) * 5} 28 ${30 + Math.cos(t * 5) * 4} T 50 ${30 + Math.sin(t * 5) * 4} L 50 46 L 6 46 Z`}
+            d={`M 5 ${30 + Math.sin(t * 5) * 4} Q 18 ${20 + Math.sin(t * 5) * 5} 28 ${30 + Math.cos(t * 5) * 4} T 51 ${30 + Math.sin(t * 5) * 4} L 51 47 L 5 47 Z`}
             fill={WATER_MID}
             stroke={SLATE}
             strokeWidth="2"
@@ -1423,7 +1224,7 @@ export const AnimatedSyncElementsBadge: React.FC<{
 
       {/* Udara */}
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <svg width="56" height="56" viewBox="0 0 56 56">
+        <svg width="58" height="58" viewBox="0 0 56 56">
           {[18, 28, 38].map((y, idx) => {
             const dx = Math.sin(t * 4.5 + idx) * 6;
             return (
@@ -1445,10 +1246,9 @@ export const AnimatedSyncElementsBadge: React.FC<{
         </span>
       </div>
 
-      {/* Status sinkron */}
       <div
         style={{
-          padding: "8px 16px",
+          padding: "9px 18px",
           borderRadius: 999,
           backgroundColor: isStopped ? ACCENT : SLATE,
           color: IVORY,

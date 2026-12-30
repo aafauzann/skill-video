@@ -18,15 +18,11 @@ import { KineticSubtitle } from "../components/KineticSubtitle";
 import { KitabCameraHighlight } from "../components/KitabCameraHighlight";
 import { WatermarkOverlay } from "../components/WatermarkOverlay";
 import {
-  AnimatedBuildingsTremorOverlay,
-  AnimatedEarthComparisonOverlay,
   AnimatedEarthOcean,
   AnimatedInertiaBus,
   AnimatedOceanLayers,
   AnimatedPendulum,
   AnimatedSolarSystem,
-  AnimatedSunriseRaysOverlay,
-  AnimatedSundialOverlay,
   AnimatedSyncElementsBadge,
 } from "../components/hushun/AnimatedIllustrations";
 import {
@@ -128,6 +124,32 @@ const EditorialBackdrop: React.FC<{
     </div>
   );
 };
+
+/** Latar kertas krem bersih murni tanpa bayangan ilustrasi statis (khusus adegan animasi/kartu/kitab) */
+const PaperCanvasBackdrop: React.FC<{ sceneOpacity: number }> = ({ sceneOpacity }) => (
+  <div
+    style={{
+      position: "absolute",
+      inset: 0,
+      opacity: sceneOpacity,
+      backgroundColor: HUSHUN_V2_COLORS.paperBg,
+      overflow: "hidden",
+    }}
+  >
+    <Img
+      src={staticFile("images/bg_kertas_kosong.jpg")}
+      style={{
+        position: "absolute",
+        inset: 0,
+        width: "100%",
+        height: "100%",
+        objectFit: "cover",
+        opacity: 0.45,
+        mixBlendMode: "multiply",
+      }}
+    />
+  </div>
+);
 
 /** Header editorial konsisten di semua 17 adegan: progress bar 8px + eyebrow + judul serif */
 const EditorialHeader: React.FC<{
@@ -2229,133 +2251,111 @@ const SceneRenderer: React.FC<{ scene: HushunV2SceneConfig }> = ({ scene }) => {
   const showGhazaliExamples = scene.kind === "ghazali" && absTimeSec >= 152.28;
   const showHikmahSky = scene.kind === "hikmah" && absTimeSec >= 252.0;
 
-  // Pilih ilustrasi hook sesuai alur bicara 6 beat (0.00 -> 20.80s)
+  // Tentukan apakah scene/beat memakai kanvas kertas bersih (tanpa gambar ilustrasi statis di belakang)
   let resolvedArt = scene.bgArt;
-  let veilOpacity = 0.68;
+  let veilOpacity = 0.14;
   let artOffsetY = 0;
   let artScale = 1.0;
+  let useCleanPaper = false;
 
   if (scene.kind === "hook") {
     if (absTimeSec < 3.56) {
-      resolvedArt = HUSHUN_V2_ART.earthOcean;
-      veilOpacity = 0.94;
-      artOffsetY = 50;
-      artScale = 1.04;
+      useCleanPaper = true;
     } else if (absTimeSec < 6.68) {
-      resolvedArt = HUSHUN_V2_ART.oceanLayers;
-      veilOpacity = 0.94;
-      artOffsetY = 170;
-      artScale = 1.05;
+      useCleanPaper = true;
     } else if (absTimeSec < 9.1) {
       resolvedArt = HUSHUN_V2_ART.buildings;
-      veilOpacity = 0.14;
+      veilOpacity = 0.08;
       artOffsetY = 170;
       artScale = 1.04;
     } else if (absTimeSec < 12.62) {
       resolvedArt = HUSHUN_V2_ART.peopleLight;
-      veilOpacity = 0.16;
+      veilOpacity = 0.1;
       artOffsetY = 120;
       artScale = 1.04;
     } else if (absTimeSec < 17.26) {
       resolvedArt = HUSHUN_V2_ART.twoEarths;
-      veilOpacity = 0.14;
+      veilOpacity = 0.08;
       artOffsetY = 95;
       artScale = 1.0;
     } else {
-      resolvedArt = HUSHUN_V2_ART.solarSystem;
-      veilOpacity = 0.94;
-      artOffsetY = 90;
-      artScale = 1.0;
+      useCleanPaper = true;
     }
+  } else if (scene.kind === "metode") {
+    useCleanPaper = true;
+  } else if (scene.id === "02a-divider-quran") {
+    useCleanPaper = true;
   } else if (scene.kind === "quran") {
-    veilOpacity = showQuranTasyjir ? 0.82 : 0.78;
-    artOffsetY = 140;
+    useCleanPaper = true;
   } else if (scene.kind === "hadith") {
-    veilOpacity = showHadithTasyjir ? 0.72 : 0.52;
+    useCleanPaper = showHadithTasyjir;
+    veilOpacity = 0.42;
     artOffsetY = 160;
   } else if (scene.kind === "whiteboard-inersia") {
-    if (absTimeSec < 102.48) resolvedArt = HUSHUN_V2_ART.solarSystem;
-    veilOpacity = 0.84;
-    artOffsetY = absTimeSec < 102.48 ? 40 : -60;
-    artScale = 1.05;
+    useCleanPaper = true;
   } else if (scene.kind === "whiteboard-keraguan") {
-    veilOpacity = 0.84;
-    artOffsetY = absTimeSec < 129.16 ? 20 : -120;
+    useCleanPaper = true;
+  } else if (scene.kind === "tasyjir") {
+    useCleanPaper = true;
   } else if (scene.kind === "divider") {
-    veilOpacity = 0.78;
+    veilOpacity = 0.56;
   } else if (scene.kind === "hikmah" && showHikmahSky) {
-    veilOpacity = 0.68;
+    veilOpacity = 0.62;
     artOffsetY = 100;
   } else if (scene.kind === "closing") {
-    veilOpacity = 0.8;
+    useCleanPaper = true;
   } else if (isKitab || scene.kind === "ghazali") {
-    veilOpacity = 0.82;
+    useCleanPaper = true;
   }
 
   return (
     <AbsoluteFill>
-      <EditorialBackdrop
-        art={resolvedArt}
-        veilOpacity={veilOpacity}
-        artOffsetY={artOffsetY}
-        artScale={artScale}
-        sceneOpacity={sceneOpacity}
-      />
+      {useCleanPaper ? (
+        <PaperCanvasBackdrop sceneOpacity={sceneOpacity} />
+      ) : (
+        <EditorialBackdrop
+          art={resolvedArt}
+          veilOpacity={veilOpacity}
+          artOffsetY={artOffsetY}
+          artScale={artScale}
+          sceneOpacity={sceneOpacity}
+        />
+      )}
 
-      {/* Lapisan ilustrasi animasi 2D editorial selaras gaya watercolor-ink */}
+      {/* Lapisan ilustrasi animasi 2D editorial penuh di atas kanvas kertas bersih */}
       <div style={{ position: "absolute", inset: 0, opacity: sceneOpacity, pointerEvents: "none" }}>
         {scene.kind === "hook" && absTimeSec < 3.56 && (
-          <AnimatedEarthOcean absTimeSec={absTimeSec} haltAtSec={2.52} top={490} size={680} />
+          <AnimatedEarthOcean absTimeSec={absTimeSec} haltAtSec={2.52} top={465} globeSize={570} />
         )}
         {scene.kind === "hook" && absTimeSec >= 3.56 && absTimeSec < 6.68 && (
-          <AnimatedOceanLayers absTimeSec={absTimeSec} mode="calm" top={690} />
-        )}
-        {scene.kind === "hook" && absTimeSec >= 6.68 && absTimeSec < 9.1 && (
-          <AnimatedBuildingsTremorOverlay absTimeSec={absTimeSec} />
-        )}
-        {scene.kind === "hook" && absTimeSec >= 9.1 && absTimeSec < 12.62 && (
-          <AnimatedSunriseRaysOverlay absTimeSec={absTimeSec} />
-        )}
-        {scene.kind === "hook" && absTimeSec >= 12.62 && absTimeSec < 17.26 && (
-          <AnimatedEarthComparisonOverlay absTimeSec={absTimeSec} />
+          <AnimatedOceanLayers absTimeSec={absTimeSec} mode="calm" top={680} />
         )}
         {scene.kind === "hook" && absTimeSec >= 17.26 && (
           <AnimatedSolarSystem
             absTimeSec={absTimeSec}
             mode="pause-sun"
             pauseAtSec={18.62}
-            top={680}
-            size={760}
+            top={645}
+            size={820}
           />
         )}
-        {scene.kind === "metode" && (
-          <AnimatedSolarSystem absTimeSec={absTimeSec} mode="orbit" top={520} size={900} opacity={0.22} />
-        )}
-        {scene.kind === "divider" && scene.id === "02a-divider-quran" && (
-          <AnimatedSolarSystem absTimeSec={absTimeSec} mode="orbit" top={490} size={920} opacity={0.32} />
+        {scene.id === "02a-divider-quran" && (
+          <AnimatedSolarSystem absTimeSec={absTimeSec} mode="orbit" top={485} size={920} opacity={0.34} />
         )}
         {scene.kind === "quran" && (
           <AnimatedSolarSystem
             absTimeSec={absTimeSec}
             mode="orbit"
             top={490}
-            size={920}
-            opacity={showQuranTasyjir ? 0.24 : 0.34}
-          />
-        )}
-        {(scene.id === "03a-divider-hadith" || (scene.kind === "hadith" && !showHadithTasyjir)) && (
-          <AnimatedSundialOverlay
-            absTimeSec={absTimeSec}
-            stopAtSec={70.1}
-            cx={540}
-            cy={scene.kind === "divider" ? 796 : 956}
+            size={940}
+            opacity={showQuranTasyjir ? 0.22 : 0.28}
           />
         )}
         {scene.kind === "whiteboard-inersia" && absTimeSec < 102.48 && (
-          <AnimatedSolarSystem absTimeSec={absTimeSec} mode="earth-spin" top={470} size={860} />
+          <AnimatedSolarSystem absTimeSec={absTimeSec} mode="earth-spin" top={455} size={900} />
         )}
         {scene.kind === "whiteboard-inersia" && absTimeSec >= 102.48 && absTimeSec < 106.74 && (
-          <AnimatedPendulum absTimeSec={absTimeSec} top={450} />
+          <AnimatedPendulum absTimeSec={absTimeSec} top={430} />
         )}
         {scene.kind === "whiteboard-keraguan" && (
           <AnimatedOceanLayers
@@ -2363,17 +2363,14 @@ const SceneRenderer: React.FC<{ scene: HushunV2SceneConfig }> = ({ scene }) => {
             mode="tsunami"
             joltAtSec={129.16}
             tsunamiAtSec={131.82}
-            top={348}
+            top={318}
           />
-        )}
-        {scene.kind === "kitab-88" && (
-          <AnimatedSolarSystem absTimeSec={absTimeSec} mode="orbit" top={520} size={900} opacity={0.18} />
         )}
         {scene.kind === "tasyjir" && (
           <AnimatedSyncElementsBadge absTimeSec={absTimeSec} stopAtSec={216.28} />
         )}
         {scene.kind === "closing" && (
-          <AnimatedSolarSystem absTimeSec={absTimeSec} mode="orbit" top={460} size={940} opacity={0.28} />
+          <AnimatedSolarSystem absTimeSec={absTimeSec} mode="orbit" top={445} size={980} opacity={0.25} />
         )}
       </div>
 
