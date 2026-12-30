@@ -84,7 +84,7 @@ jobs:
               ;;
           esac
           mkdir -p out
-          npx remotion render src/index.ts Demo2D "out/${OUTPUT_NAME}.mp4" \
+          npx remotion render src/Root.tsx Demo2D "out/${OUTPUT_NAME}.mp4" \
             --codec=h264 --crf=20 --pixel-format=yuv420p --audio-codec=aac
 
       - name: Verify MP4 output specifications
