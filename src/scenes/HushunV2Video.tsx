@@ -521,128 +521,328 @@ const MetodeView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) => {
   );
 };
 
-/** Perbandingan singkat di paruh kedua Hook (12.62–20.8s) — sync Whisper */
+/**
+ * Hook 6-beat penuh (0.00–20.80s) — dikunci persis ke transkrip Whisper via sync.cjs:
+ * - 0.00–3.56s: 01_bumi_ombak_tenang.jpg + pill "BUMI BERHENTI MENDADAK" di 2.52s
+ * - 3.56–6.68s: extra_04_lapisan_samudra.jpg + Tasyjir 01 Air Laut di 4.08s
+ * - 6.68–9.10s: 08_gedung_kokoh.jpg + Tasyjir 02 Gedung & Bangunan di 7.12s
+ * - 9.10–12.62s: 11_manusia_cahaya.jpg + Tasyjir 03 Manusia & Benda di 9.78s
+ * - 12.62–17.26s: 03_perbandingan_bumi.jpg + Logika Fisika Kaku (12.62s) vs Kendali Sang Pencipta (15.40s)
+ * - 17.26–20.80s: 10_tata_surya.jpg + Kartu Fokus Kajian "Ditahannya Peredaran Matahari" di 17.26s
+ */
 const HookComparisonView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) => {
   const { fps } = useVideoConfig();
   const absFrame = toFrame(absTimeSec, fps);
-  const show = absFrame >= toFrame(12.62, fps);
-  if (!show) return null;
 
-  const leftP = spring({
-    frame: Math.max(0, absFrame - toFrame(12.62, fps)),
+  // Fase 3: Fokus kajian (17.26–20.80s)
+  if (absTimeSec >= 17.26) {
+    const focusP = spring({
+      frame: Math.max(0, absFrame - toFrame(17.26, fps)),
+      fps,
+      config: { damping: 24, stiffness: 135 },
+    });
+    return (
+      <div
+        style={{
+          position: "absolute",
+          left: 64,
+          right: 64,
+          top: 430,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          opacity: focusP,
+          transform: `translateY(${interpolate(focusP, [0, 1], [18, 0])}px)`,
+        }}
+      >
+        <EditorialCard style={{ width: "100%", padding: "26px 36px", textAlign: "center", borderColor: HUSHUN_V2_COLORS.accent }}>
+          <div
+            style={{
+              fontFamily: INTER_FONT,
+              fontSize: 22,
+              fontWeight: 800,
+              letterSpacing: "0.14em",
+              color: HUSHUN_V2_COLORS.accent,
+              marginBottom: 8,
+            }}
+          >
+            FOKUS KAJIAN
+          </div>
+          <div
+            style={{
+              fontFamily: SERIF_FONT,
+              fontSize: 34,
+              fontWeight: 700,
+              color: HUSHUN_V2_COLORS.ink,
+              lineHeight: 1.32,
+            }}
+          >
+            Kisah ditahannya peredaran matahari
+          </div>
+        </EditorialCard>
+      </div>
+    );
+  }
+
+  // Fase 2: Perbandingan (12.62–17.26s)
+  if (absTimeSec >= 12.62) {
+    const leftP = spring({
+      frame: Math.max(0, absFrame - toFrame(12.62, fps)),
+      fps,
+      config: { damping: 24, stiffness: 130 },
+    });
+    const rightP =
+      absFrame >= toFrame(15.4, fps)
+        ? spring({
+            frame: absFrame - toFrame(15.4, fps),
+            fps,
+            config: { damping: 24, stiffness: 130 },
+          })
+        : 0;
+
+    return (
+      <div
+        style={{
+          position: "absolute",
+          left: 56,
+          right: 56,
+          top: 735,
+          display: "flex",
+          flexDirection: "column",
+          gap: 14,
+        }}
+      >
+        <EditorialCard
+          style={{
+            padding: "20px 30px",
+            opacity: leftP,
+            transform: `translateY(${interpolate(leftP, [0, 1], [16, 0])}px)`,
+            borderColor: "rgba(74, 93, 110, 0.55)",
+          }}
+        >
+          <div
+            style={{
+              fontFamily: INTER_FONT,
+              fontSize: 20,
+              fontWeight: 800,
+              letterSpacing: "0.14em",
+              color: HUSHUN_V2_COLORS.secondary,
+              marginBottom: 6,
+            }}
+          >
+            LOGIKA FISIKA KAKU
+          </div>
+          <div
+            style={{
+              fontFamily: SERIF_FONT,
+              fontSize: 29,
+              fontWeight: 700,
+              color: HUSHUN_V2_COLORS.ink,
+              lineHeight: 1.32,
+            }}
+          >
+            Bumi berhenti → air laut terlempar & gedung runtuh
+          </div>
+        </EditorialCard>
+
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            opacity: rightP,
+          }}
+        >
+          <span
+            style={{
+              padding: "6px 26px",
+              borderRadius: 999,
+              backgroundColor: HUSHUN_V2_COLORS.accent,
+              color: "#FFFDF8",
+              fontFamily: INTER_FONT,
+              fontSize: 21,
+              fontWeight: 800,
+              letterSpacing: "0.1em",
+            }}
+          >
+            VS • REALITA MUKJIZAT
+          </span>
+        </div>
+
+        <EditorialCard
+          style={{
+            padding: "20px 30px",
+            opacity: rightP,
+            transform: `translateY(${interpolate(rightP, [0, 1], [16, 0])}px)`,
+            borderColor: HUSHUN_V2_COLORS.accent,
+          }}
+        >
+          <div
+            style={{
+              fontFamily: INTER_FONT,
+              fontSize: 20,
+              fontWeight: 800,
+              letterSpacing: "0.14em",
+              color: HUSHUN_V2_COLORS.accent,
+              marginBottom: 6,
+            }}
+          >
+            KENDALI SANG PENCIPTA
+          </div>
+          <div
+            style={{
+              fontFamily: SERIF_FONT,
+              fontSize: 29,
+              fontWeight: 700,
+              color: HUSHUN_V2_COLORS.ink,
+              lineHeight: 1.32,
+            }}
+          >
+            Bumi, lautan & atmosfer tetap tenang tanpa kehancuran
+          </div>
+        </EditorialCard>
+      </div>
+    );
+  }
+
+  // Fase 1: Tasyjir 3 pertanyaan hook (2.52–12.62s) di area atas agar ilustrasi bawah tetap lega!
+  if (absTimeSec < 2.52) return null;
+
+  const rootP = spring({
+    frame: Math.max(0, absFrame - toFrame(2.52, fps)),
     fps,
-    config: { damping: 24, stiffness: 130 },
+    config: { damping: 24, stiffness: 140 },
   });
-  const rightP =
-    absFrame >= toFrame(15.4, fps)
-      ? spring({
-          frame: absFrame - toFrame(15.4, fps),
-          fps,
-          config: { damping: 24, stiffness: 130 },
-        })
-      : 0;
+
+  const nodes = [
+    { num: "01", label: "AIR LAUT", desc: "Tidak tumpah?", t: 4.08 },
+    { num: "02", label: "GEDUNG", desc: "Tidak runtuh?", t: 7.12 },
+    { num: "03", label: "MANUSIA", desc: "Tak terpelanting?", t: 9.78 },
+  ];
 
   return (
     <div
       style={{
         position: "absolute",
-        left: 56,
-        right: 56,
-        top: 560,
+        left: 44,
+        right: 44,
+        top: 346,
         display: "flex",
         flexDirection: "column",
-        gap: 28,
+        alignItems: "center",
+        gap: 0,
       }}
     >
-      <EditorialCard
-        style={{
-          padding: "32px 38px",
-          opacity: leftP,
-          transform: `translateY(${interpolate(leftP, [0, 1], [22, 0])}px)`,
-          borderColor: "rgba(74, 93, 110, 0.45)",
-        }}
-      >
-        <div
-          style={{
-            fontFamily: INTER_FONT,
-            fontSize: 22,
-            fontWeight: 800,
-            letterSpacing: "0.14em",
-            color: HUSHUN_V2_COLORS.secondary,
-            marginBottom: 12,
-          }}
-        >
-          LOGIKA FISIKA KAKU
-        </div>
-        <div
-          style={{
-            fontFamily: SERIF_FONT,
-            fontSize: 33,
-            fontWeight: 700,
-            color: HUSHUN_V2_COLORS.ink,
-            lineHeight: 1.38,
-          }}
-        >
-          Bumi berhenti → air laut terlempar & gedung runtuh
-        </div>
-      </EditorialCard>
-
+      {/* Root pill: BUMI BERHENTI MENDADAK */}
       <div
         style={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          opacity: rightP,
+          padding: "12px 30px",
+          borderRadius: 999,
+          backgroundColor: HUSHUN_V2_COLORS.accent,
+          color: "#FFFDF8",
+          fontFamily: INTER_FONT,
+          fontSize: 22,
+          fontWeight: 800,
+          letterSpacing: "0.14em",
+          boxShadow: "0 12px 28px rgba(184, 93, 67, 0.25)",
+          opacity: rootP,
+          transform: `scale(${interpolate(rootP, [0, 1], [0.92, 1])})`,
         }}
       >
-        <span
-          style={{
-            padding: "8px 28px",
-            borderRadius: 999,
-            backgroundColor: HUSHUN_V2_COLORS.accent,
-            color: "#FFFDF8",
-            fontFamily: INTER_FONT,
-            fontSize: 24,
-            fontWeight: 800,
-            letterSpacing: "0.1em",
-          }}
-        >
-          VS • REALITA MUKJIZAT
-        </span>
+        BUMI BERHENTI MENDADAK
       </div>
 
-      <EditorialCard
+      {/* Garis konektor SVG ke 3 kolom */}
+      <svg width="992" height="44" viewBox="0 0 992 44" style={{ display: "block", pointerEvents: "none" }}>
+        {nodes.map((n, i) => {
+          const cx = [160, 496, 832][i];
+          const lp = interpolate(absFrame, [toFrame(n.t - 0.2, fps), toFrame(n.t + 0.15, fps)], [0, 1], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          });
+          if (lp <= 0.01) return null;
+          return (
+            <path
+              key={n.num}
+              d={`M 496 0 L 496 20 L ${cx} 20 L ${cx} 44`}
+              fill="none"
+              stroke={HUSHUN_V2_COLORS.accent}
+              strokeWidth={3.5}
+              strokeLinecap="round"
+              pathLength={100}
+              strokeDasharray={100}
+              strokeDashoffset={100 * (1 - lp)}
+            />
+          );
+        })}
+      </svg>
+
+      {/* 3 kartu cabang sejajar — ruang kosong dijaga agar grid tidak lompat */}
+      <div
         style={{
-          padding: "32px 38px",
-          opacity: rightP,
-          transform: `translateY(${interpolate(rightP, [0, 1], [22, 0])}px)`,
-          borderColor: HUSHUN_V2_COLORS.accent,
+          width: "100%",
+          display: "grid",
+          gridTemplateColumns: "1fr 1fr 1fr",
+          gap: 16,
         }}
       >
-        <div
-          style={{
-            fontFamily: INTER_FONT,
-            fontSize: 22,
-            fontWeight: 800,
-            letterSpacing: "0.14em",
-            color: HUSHUN_V2_COLORS.accent,
-            marginBottom: 12,
-          }}
-        >
-          KENDALI SANG PENCIPTA
-        </div>
-        <div
-          style={{
-            fontFamily: SERIF_FONT,
-            fontSize: 33,
-            fontWeight: 700,
-            color: HUSHUN_V2_COLORS.ink,
-            lineHeight: 1.38,
-          }}
-        >
-          Bumi, lautan & atmosfer tetap tenang tanpa kehancuran
-        </div>
-      </EditorialCard>
+        {nodes.map((n) => {
+          const np =
+            absFrame >= toFrame(n.t, fps)
+              ? spring({
+                  frame: absFrame - toFrame(n.t, fps),
+                  fps,
+                  config: { damping: 22, stiffness: 145 },
+                })
+              : 0;
+          const isCurrent =
+            (n.num === "01" && absTimeSec < 6.68) ||
+            (n.num === "02" && absTimeSec >= 6.68 && absTimeSec < 9.1) ||
+            (n.num === "03" && absTimeSec >= 9.1);
+          return (
+            <div
+              key={n.num}
+              style={{
+                opacity: np,
+                transform: `translateY(${interpolate(np, [0, 1], [14, 0])}px)`,
+              }}
+            >
+              <EditorialCard
+                style={{
+                  padding: "18px 16px",
+                  textAlign: "center",
+                  borderRadius: 18,
+                  borderColor: isCurrent ? HUSHUN_V2_COLORS.accent : HUSHUN_V2_COLORS.border,
+                }}
+              >
+                <div
+                  style={{
+                    fontFamily: INTER_FONT,
+                    fontSize: 18,
+                    fontWeight: 800,
+                    letterSpacing: "0.1em",
+                    color: HUSHUN_V2_COLORS.accent,
+                    marginBottom: 4,
+                  }}
+                >
+                  {n.num} • {n.label}
+                </div>
+                <div
+                  style={{
+                    fontFamily: SERIF_FONT,
+                    fontSize: 23,
+                    fontWeight: 700,
+                    color: HUSHUN_V2_COLORS.ink,
+                    lineHeight: 1.25,
+                  }}
+                >
+                  {n.desc}
+                </div>
+              </EditorialCard>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 };
@@ -2030,21 +2230,50 @@ const SceneRenderer: React.FC<{ scene: HushunV2SceneConfig }> = ({ scene }) => {
     scene.kind === "kitab-90" ||
     scene.kind === "hikmah";
 
-  const showHookComp = scene.kind === "hook" && absTimeSec >= 12.62;
   const showQuranTasyjir = scene.kind === "quran" && absTimeSec >= 54.56;
   const showHadithTasyjir = scene.kind === "hadith" && absTimeSec >= 89.42;
   const showInersiaTasyjir = scene.kind === "whiteboard-inersia" && absTimeSec >= 106.74;
   const showGhazaliExamples = scene.kind === "ghazali" && absTimeSec >= 152.28;
   const showHikmahSky = scene.kind === "hikmah" && absTimeSec >= 252.0;
 
-  // Tentukan seberapa terang/jelas ilustrasi latar belakang agar tidak mengganggu teks
+  // Pilih ilustrasi hook sesuai alur bicara 6 beat (0.00 -> 20.80s)
+  let resolvedArt = scene.bgArt;
   let veilOpacity = 0.68;
   let artOffsetY = 0;
   let artScale = 1.0;
+
   if (scene.kind === "hook") {
-    veilOpacity = showHookComp ? 0.68 : 0.14;
-    artOffsetY = 20;
-    artScale = 1.04;
+    if (absTimeSec < 3.56) {
+      resolvedArt = HUSHUN_V2_ART.earthOcean;
+      veilOpacity = 0.14;
+      artOffsetY = 50;
+      artScale = 1.04;
+    } else if (absTimeSec < 6.68) {
+      resolvedArt = HUSHUN_V2_ART.oceanLayers;
+      veilOpacity = 0.16;
+      artOffsetY = 170;
+      artScale = 1.05;
+    } else if (absTimeSec < 9.1) {
+      resolvedArt = HUSHUN_V2_ART.buildings;
+      veilOpacity = 0.15;
+      artOffsetY = 170;
+      artScale = 1.04;
+    } else if (absTimeSec < 12.62) {
+      resolvedArt = HUSHUN_V2_ART.peopleLight;
+      veilOpacity = 0.16;
+      artOffsetY = 120;
+      artScale = 1.04;
+    } else if (absTimeSec < 17.26) {
+      resolvedArt = HUSHUN_V2_ART.twoEarths;
+      veilOpacity = 0.14;
+      artOffsetY = 95;
+      artScale = 1.0;
+    } else {
+      resolvedArt = HUSHUN_V2_ART.solarSystem;
+      veilOpacity = 0.18;
+      artOffsetY = 90;
+      artScale = 1.0;
+    }
   } else if (scene.kind === "quran") {
     veilOpacity = showQuranTasyjir ? 0.72 : 0.56;
     artOffsetY = 140;
@@ -2052,6 +2281,7 @@ const SceneRenderer: React.FC<{ scene: HushunV2SceneConfig }> = ({ scene }) => {
     veilOpacity = showHadithTasyjir ? 0.72 : 0.52;
     artOffsetY = 160;
   } else if (scene.kind === "whiteboard-inersia") {
+    if (absTimeSec < 102.48) resolvedArt = HUSHUN_V2_ART.solarSystem;
     veilOpacity = showInersiaTasyjir ? 0.72 : absTimeSec < 102.48 ? 0.14 : 0.24;
     artOffsetY = absTimeSec < 102.48 ? 40 : -60;
     artScale = 1.05;
@@ -2072,13 +2302,7 @@ const SceneRenderer: React.FC<{ scene: HushunV2SceneConfig }> = ({ scene }) => {
   return (
     <AbsoluteFill>
       <EditorialBackdrop
-        art={
-          scene.kind === "hook" && showHookComp
-            ? HUSHUN_V2_ART.oceanLayers
-            : scene.kind === "whiteboard-inersia" && absTimeSec < 102.48
-            ? HUSHUN_V2_ART.solarSystem
-            : scene.bgArt
-        }
+        art={resolvedArt}
         veilOpacity={veilOpacity}
         artOffsetY={artOffsetY}
         artScale={artScale}
@@ -2087,7 +2311,7 @@ const SceneRenderer: React.FC<{ scene: HushunV2SceneConfig }> = ({ scene }) => {
 
       {/* Konten utama adegan */}
       <div style={{ position: "absolute", inset: 0, opacity: sceneOpacity }}>
-        {showHookComp && <HookComparisonView absTimeSec={absTimeSec} />}
+        {scene.kind === "hook" && <HookComparisonView absTimeSec={absTimeSec} />}
 
         {scene.kind === "metode" && <MetodeView absTimeSec={absTimeSec} />}
 

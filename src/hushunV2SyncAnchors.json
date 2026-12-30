@@ -1,6 +1,11 @@
 [
+  { "label": "Hook root berhenti", "phrase": "berhenti", "triggerSec": 2.52, "afterSec": 1, "beforeSec": 4 },
+  { "label": "Hook 01 air laut", "phrase": "air laut", "triggerSec": 4.08, "afterSec": 3, "beforeSec": 6 },
+  { "label": "Hook 02 gedung", "phrase": "gedung gedung", "triggerSec": 7.12, "afterSec": 6, "beforeSec": 9 },
+  { "label": "Hook 03 manusia", "phrase": "kita semua", "triggerSec": 9.78, "afterSec": 8, "beforeSec": 12 },
   { "label": "Hook logika", "phrase": "logika fisika inilah", "triggerSec": 12.62 },
   { "label": "Hook mukjizat", "phrase": "meragukan mukjizat", "triggerSec": 15.40 },
+  { "label": "Hook fokus kajian", "phrase": "khususnya kisah", "triggerSec": 17.26, "afterSec": 16, "beforeSec": 21 },
   { "label": "Metode 01 quran", "phrase": "ayat al quran", "triggerSec": 24.32, "afterSec": 20, "beforeSec": 32 },
   { "label": "Metode 02 hadis", "phrase": "riwayat hadis", "triggerSec": 25.08, "afterSec": 20, "beforeSec": 32 },
   { "label": "Metode 03 ghazali", "phrase": "pandangan imam al ghazali", "triggerSec": 26.44, "afterSec": 20, "beforeSec": 32 },

@@ -39,6 +39,9 @@ export const HUSHUN_V2_COLORS = {
  */
 export const HUSHUN_V2_ART = {
   earthOcean: "images/hushun/01_bumi_ombak_tenang.jpg",
+  twoEarths: "images/hushun/03_perbandingan_bumi.jpg",
+  buildings: "images/hushun/08_gedung_kokoh.jpg",
+  peopleLight: "images/hushun/11_manusia_cahaya.jpg",
   solarSystem: "images/hushun/10_tata_surya.jpg",
   skyDome: "images/hushun/extra_01_langit_kubah.jpg",
   sundial: "images/hushun/extra_02_jam_matahari.jpg",
