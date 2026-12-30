@@ -43,6 +43,16 @@ export const SEMBE_ASSETS = {
   anatomiHaram: "images/sembelihan/anatomi-leher-haram.jpg",
   anatomiTengkuk: "images/sembelihan/anatomi-leher-tengkuk.jpg",
   penampangLeher: "images/sembelihan/penampang-leher.jpg",
+  bersekutuPisau: "images/sembelihan/bersekutu-pisau.jpg",
+  hewanHalal: "images/sembelihan/hewan-halal.jpg",
+  hewanHaram: "images/sembelihan/hewan-haram.jpg",
+  alatHalal: "images/sembelihan/alat-halal.jpg",
+  alatHaram: "images/sembelihan/alat-haram.jpg",
+  sesajenBerhala: "images/sembelihan/sesajen-berhala.jpg",
+  jamuanTamu: "images/sembelihan/jamuan-tamu.jpg",
+  asahPisau: "images/sembelihan/asah-pisau.jpg",
+  depanHewanLain: "images/sembelihan/depan-hewan-lain.jpg",
+  ikanBelalang: "images/sembelihan/ikan-belalang.jpg",
 } as const;
 
 export interface KitabSource {
