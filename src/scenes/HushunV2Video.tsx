@@ -18,6 +18,18 @@ import { KineticSubtitle } from "../components/KineticSubtitle";
 import { KitabCameraHighlight } from "../components/KitabCameraHighlight";
 import { WatermarkOverlay } from "../components/WatermarkOverlay";
 import {
+  AnimatedBuildingsTremorOverlay,
+  AnimatedEarthComparisonOverlay,
+  AnimatedEarthOcean,
+  AnimatedInertiaBus,
+  AnimatedOceanLayers,
+  AnimatedPendulum,
+  AnimatedSolarSystem,
+  AnimatedSunriseRaysOverlay,
+  AnimatedSundialOverlay,
+  AnimatedSyncElementsBadge,
+} from "../components/hushun/AnimatedIllustrations";
+import {
   HUSHUN_V2_ART,
   HUSHUN_V2_AUDIO_FILE,
   HUSHUN_V2_COLORS,
@@ -1243,14 +1255,6 @@ const InersiaView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) => {
           config: { damping: 24, stiffness: 140 },
         })
       : 0;
-  const remP = interpolate(absFrame, [toFrame(120.52, fps), toFrame(121.0, fps)], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-  const fwdP = interpolate(absFrame, [toFrame(122.9, fps), toFrame(123.5, fps)], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
 
   return (
     <div style={{ position: "absolute", left: 48, top: 530, width: 984, height: 820 }}>
@@ -1383,40 +1387,30 @@ const InersiaView: React.FC<{ absTimeSec: number }> = ({ absTimeSec }) => {
         </EditorialCard>
       </div>
 
-      {/* Analogi visual SVG kendaraan direm mendadak — bertahap sesuai ucapan */}
+      {/* Analogi visual animasi bus melaju → direm mendadak → gaya inersia mempertahankan gerak */}
       <div
         style={{
           position: "absolute",
-          left: 48,
-          top: 576,
-          width: 888,
+          left: 24,
+          top: 556,
+          width: 936,
           opacity: busBox,
           transform: `translateY(${interpolate(busBox, [0, 1], [18, 0])}px)`,
         }}
       >
-        <EditorialCard style={{ padding: "22px 32px" }}>
-          <svg width="100%" height="118" viewBox="0 0 820 118">
-            <line x1="20" y1="100" x2="800" y2="100" stroke="#4A5D6E" strokeWidth="3" strokeDasharray="10 8" />
-            {/* Badan bus editorial */}
-            <rect x="190" y="28" width="290" height="58" rx="12" fill="#F5EFE6" stroke="#1E1E1E" strokeWidth="3.5" />
-            <rect x="210" y="40" width="52" height="26" rx="4" fill="#FFFDF8" stroke="#4A5D6E" strokeWidth="2" />
-            <rect x="276" y="40" width="52" height="26" rx="4" fill="#FFFDF8" stroke="#4A5D6E" strokeWidth="2" />
-            <rect x="342" y="40" width="52" height="26" rx="4" fill="#FFFDF8" stroke="#4A5D6E" strokeWidth="2" />
-            <rect x="408" y="40" width="54" height="26" rx="4" fill="#FFFDF8" stroke="#4A5D6E" strokeWidth="2" />
-            <circle cx="245" cy="90" r="12" fill="#1E1E1E" />
-            <circle cx="425" cy="90" r="12" fill="#1E1E1E" />
-            {/* Panah rem (kiri) — muncul tepat saat "direm mendadak" (120.52s) */}
-            <g style={{ opacity: remP }}>
-              <path d="M 162 58 L 96 58 M 114 44 L 96 58 L 114 72" fill="none" stroke="#4A5D6E" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
-              <text x="128" y="34" textAnchor="middle" fontFamily={INTER_FONT} fontSize="18" fontWeight="700" fill="#4A5D6E">REM</text>
-            </g>
-            {/* Panah inersia ke depan (kanan) — muncul tepat saat "terdorong ke depan" (122.90s) */}
-            <g style={{ opacity: fwdP }}>
-              <path d="M 510 58 L 620 58 M 600 42 L 620 58 L 600 74" fill="none" stroke="#B85D43" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" />
-              <text x="645" y="53" fontFamily={SERIF_FONT} fontSize="22" fontWeight="700" fill="#B85D43">Badan tetap</text>
-              <text x="645" y="79" fontFamily={SERIF_FONT} fontSize="22" fontWeight="700" fill="#B85D43">terdorong maju</text>
-            </g>
-          </svg>
+        <EditorialCard
+          style={{
+            padding: "18px 24px",
+            borderColor:
+              absTimeSec >= 120.52 ? HUSHUN_V2_COLORS.accent : HUSHUN_V2_COLORS.border,
+          }}
+        >
+          <AnimatedInertiaBus
+            absTimeSec={absTimeSec}
+            startSec={117.02}
+            brakeSec={120.52}
+            lurchSec={122.9}
+          />
         </EditorialCard>
       </div>
     </div>
@@ -2232,7 +2226,6 @@ const SceneRenderer: React.FC<{ scene: HushunV2SceneConfig }> = ({ scene }) => {
 
   const showQuranTasyjir = scene.kind === "quran" && absTimeSec >= 54.56;
   const showHadithTasyjir = scene.kind === "hadith" && absTimeSec >= 89.42;
-  const showInersiaTasyjir = scene.kind === "whiteboard-inersia" && absTimeSec >= 106.74;
   const showGhazaliExamples = scene.kind === "ghazali" && absTimeSec >= 152.28;
   const showHikmahSky = scene.kind === "hikmah" && absTimeSec >= 252.0;
 
@@ -2245,17 +2238,17 @@ const SceneRenderer: React.FC<{ scene: HushunV2SceneConfig }> = ({ scene }) => {
   if (scene.kind === "hook") {
     if (absTimeSec < 3.56) {
       resolvedArt = HUSHUN_V2_ART.earthOcean;
-      veilOpacity = 0.14;
+      veilOpacity = 0.8;
       artOffsetY = 50;
       artScale = 1.04;
     } else if (absTimeSec < 6.68) {
       resolvedArt = HUSHUN_V2_ART.oceanLayers;
-      veilOpacity = 0.16;
+      veilOpacity = 0.82;
       artOffsetY = 170;
       artScale = 1.05;
     } else if (absTimeSec < 9.1) {
       resolvedArt = HUSHUN_V2_ART.buildings;
-      veilOpacity = 0.15;
+      veilOpacity = 0.14;
       artOffsetY = 170;
       artScale = 1.04;
     } else if (absTimeSec < 12.62) {
@@ -2270,33 +2263,33 @@ const SceneRenderer: React.FC<{ scene: HushunV2SceneConfig }> = ({ scene }) => {
       artScale = 1.0;
     } else {
       resolvedArt = HUSHUN_V2_ART.solarSystem;
-      veilOpacity = 0.18;
+      veilOpacity = 0.82;
       artOffsetY = 90;
       artScale = 1.0;
     }
   } else if (scene.kind === "quran") {
-    veilOpacity = showQuranTasyjir ? 0.72 : 0.56;
+    veilOpacity = showQuranTasyjir ? 0.82 : 0.78;
     artOffsetY = 140;
   } else if (scene.kind === "hadith") {
     veilOpacity = showHadithTasyjir ? 0.72 : 0.52;
     artOffsetY = 160;
   } else if (scene.kind === "whiteboard-inersia") {
     if (absTimeSec < 102.48) resolvedArt = HUSHUN_V2_ART.solarSystem;
-    veilOpacity = showInersiaTasyjir ? 0.72 : absTimeSec < 102.48 ? 0.14 : 0.24;
+    veilOpacity = 0.84;
     artOffsetY = absTimeSec < 102.48 ? 40 : -60;
     artScale = 1.05;
   } else if (scene.kind === "whiteboard-keraguan") {
-    veilOpacity = absTimeSec < 129.16 ? 0.18 : 0.36;
+    veilOpacity = 0.84;
     artOffsetY = absTimeSec < 129.16 ? 20 : -120;
   } else if (scene.kind === "divider") {
-    veilOpacity = 0.72;
+    veilOpacity = 0.78;
   } else if (scene.kind === "hikmah" && showHikmahSky) {
     veilOpacity = 0.68;
     artOffsetY = 100;
   } else if (scene.kind === "closing") {
-    veilOpacity = 0.72;
-  } else if (isKitab || scene.kind === "ghazali") {
     veilOpacity = 0.8;
+  } else if (isKitab || scene.kind === "ghazali") {
+    veilOpacity = 0.82;
   }
 
   return (
@@ -2308,6 +2301,81 @@ const SceneRenderer: React.FC<{ scene: HushunV2SceneConfig }> = ({ scene }) => {
         artScale={artScale}
         sceneOpacity={sceneOpacity}
       />
+
+      {/* Lapisan ilustrasi animasi 2D editorial selaras gaya watercolor-ink */}
+      <div style={{ position: "absolute", inset: 0, opacity: sceneOpacity, pointerEvents: "none" }}>
+        {scene.kind === "hook" && absTimeSec < 3.56 && (
+          <AnimatedEarthOcean absTimeSec={absTimeSec} haltAtSec={2.52} top={490} size={680} />
+        )}
+        {scene.kind === "hook" && absTimeSec >= 3.56 && absTimeSec < 6.68 && (
+          <AnimatedOceanLayers absTimeSec={absTimeSec} mode="calm" top={690} />
+        )}
+        {scene.kind === "hook" && absTimeSec >= 6.68 && absTimeSec < 9.1 && (
+          <AnimatedBuildingsTremorOverlay absTimeSec={absTimeSec} />
+        )}
+        {scene.kind === "hook" && absTimeSec >= 9.1 && absTimeSec < 12.62 && (
+          <AnimatedSunriseRaysOverlay absTimeSec={absTimeSec} />
+        )}
+        {scene.kind === "hook" && absTimeSec >= 12.62 && absTimeSec < 17.26 && (
+          <AnimatedEarthComparisonOverlay absTimeSec={absTimeSec} />
+        )}
+        {scene.kind === "hook" && absTimeSec >= 17.26 && (
+          <AnimatedSolarSystem
+            absTimeSec={absTimeSec}
+            mode="pause-sun"
+            pauseAtSec={18.62}
+            top={680}
+            size={760}
+          />
+        )}
+        {scene.kind === "metode" && (
+          <AnimatedSolarSystem absTimeSec={absTimeSec} mode="orbit" top={520} size={900} opacity={0.22} />
+        )}
+        {scene.kind === "divider" && scene.id === "02a-divider-quran" && (
+          <AnimatedSolarSystem absTimeSec={absTimeSec} mode="orbit" top={490} size={920} opacity={0.32} />
+        )}
+        {scene.kind === "quran" && (
+          <AnimatedSolarSystem
+            absTimeSec={absTimeSec}
+            mode="orbit"
+            top={490}
+            size={920}
+            opacity={showQuranTasyjir ? 0.24 : 0.34}
+          />
+        )}
+        {(scene.id === "03a-divider-hadith" || (scene.kind === "hadith" && !showHadithTasyjir)) && (
+          <AnimatedSundialOverlay
+            absTimeSec={absTimeSec}
+            stopAtSec={70.1}
+            cx={540}
+            cy={scene.kind === "divider" ? 796 : 956}
+          />
+        )}
+        {scene.kind === "whiteboard-inersia" && absTimeSec < 102.48 && (
+          <AnimatedSolarSystem absTimeSec={absTimeSec} mode="earth-spin" top={470} size={860} />
+        )}
+        {scene.kind === "whiteboard-inersia" && absTimeSec >= 102.48 && absTimeSec < 106.74 && (
+          <AnimatedPendulum absTimeSec={absTimeSec} top={450} />
+        )}
+        {scene.kind === "whiteboard-keraguan" && (
+          <AnimatedOceanLayers
+            absTimeSec={absTimeSec}
+            mode="tsunami"
+            joltAtSec={129.16}
+            tsunamiAtSec={131.82}
+            top={348}
+          />
+        )}
+        {scene.kind === "kitab-88" && (
+          <AnimatedSolarSystem absTimeSec={absTimeSec} mode="orbit" top={520} size={900} opacity={0.18} />
+        )}
+        {scene.kind === "tasyjir" && (
+          <AnimatedSyncElementsBadge absTimeSec={absTimeSec} stopAtSec={216.28} />
+        )}
+        {scene.kind === "closing" && (
+          <AnimatedSolarSystem absTimeSec={absTimeSec} mode="orbit" top={460} size={940} opacity={0.28} />
+        )}
+      </div>
 
       {/* Konten utama adegan */}
       <div style={{ position: "absolute", inset: 0, opacity: sceneOpacity }}>
