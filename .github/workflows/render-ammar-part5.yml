@@ -1,0 +1,103 @@
+name: Render AmmarPart5 Remotion
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/Root.tsx'
+      - 'src/scenes/AmmarPart5Video.tsx'
+      - 'src/components/bilal/AmmarPart5EndCard.tsx'
+      - 'src/data/ammarPart5.ts'
+      - 'public/images/ammar/part5/**'
+      - 'public/audio/amar-5.wav'
+      - '.github/workflows/render-ammar-part5.yml'
+  workflow_dispatch:
+    inputs:
+      output_name:
+        description: 'Nama file output (tanpa .mp4)'
+        required: true
+        type: string
+        default: 'ammar_bin_yasir_part5'
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install system dependencies (ffmpeg & Chromium libs)
+        timeout-minutes: 5
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          APT_OPTS="-o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 -o Acquire::Retries=2 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold"
+          sudo -E apt-get $APT_OPTS update -qq
+          sudo -E apt-get $APT_OPTS install -y -qq --no-install-recommends \
+            ffmpeg \
+            libnss3 \
+            libatk1.0-0 \
+            libatk-bridge2.0-0 \
+            libcups2 \
+            libdrm2 \
+            libxkbcommon0 \
+            libxcomposite1 \
+            libxdamage1 \
+            libxfixes3 \
+            libxrandr2 \
+            libgbm1 \
+            libasound2t64 || \
+          sudo -E apt-get $APT_OPTS install -y -qq --no-install-recommends \
+            ffmpeg \
+            libnss3 \
+            libatk1.0-0 \
+            libatk-bridge2.0-0 \
+            libcups2 \
+            libdrm2 \
+            libxkbcommon0 \
+            libxcomposite1 \
+            libxdamage1 \
+            libxfixes3 \
+            libxrandr2 \
+            libgbm1 \
+            libasound2
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npx tsc --noEmit
+
+      - name: Install browser untuk Remotion
+        run: npx remotion browser ensure
+
+      - name: Render AmmarPart5 ke MP4
+        env:
+          OUT_NAME: ${{ github.event.inputs.output_name || 'ammar_bin_yasir_part5' }}
+        run: |
+          mkdir -p out
+          npx remotion render src/Root.tsx AmmarPart5 "out/${OUT_NAME}_raw.mp4" \
+            --codec=h264 \
+            --crf=20 \
+            --pixel-format=yuv420p \
+            --audio-codec=aac \
+            --audio-bitrate=192k
+          ffmpeg -y -v error -i "out/${OUT_NAME}_raw.mp4" -c copy -movflags +faststart "out/${OUT_NAME}.mp4"
+          rm -f "out/${OUT_NAME}_raw.mp4"
+          ffprobe -v error -show_entries format=duration,size,bit_rate -show_streams -of json "out/${OUT_NAME}.mp4"
+
+      - name: Upload artifact MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: ammar-part5-mp4
+          path: out/${{ github.event.inputs.output_name || 'ammar_bin_yasir_part5' }}.mp4
+          if-no-files-found: error
+          retention-days: 7

@@ -71,6 +71,13 @@ import {
   AMMAR_PART1_HEIGHT,
   AMMAR_PART1_WIDTH,
 } from "./data/ammarPart1";
+import { AmmarPart5Video } from "./scenes/AmmarPart5Video";
+import {
+  AMMAR_PART5_FPS,
+  AMMAR_PART5_HEIGHT,
+  AMMAR_PART5_TOTAL_FRAMES,
+  AMMAR_PART5_WIDTH,
+} from "./data/ammarPart5";
 import { getWavDurationInSeconds } from "./lib/audioDuration";
 import {
   RUKUN_WUDHU_FPS,
@@ -397,6 +404,14 @@ export const RemotionRoot: React.FC = () => {
         width={AMMAR_PART1_WIDTH}
         height={AMMAR_PART1_HEIGHT}
         calculateMetadata={calculateAmmarPart1Metadata}
+      />
+      <Composition
+        id="AmmarPart5"
+        component={AmmarPart5Video}
+        durationInFrames={AMMAR_PART5_TOTAL_FRAMES}
+        fps={AMMAR_PART5_FPS}
+        width={AMMAR_PART5_WIDTH}
+        height={AMMAR_PART5_HEIGHT}
       />
       <Composition
         id="RukunWudhu"
