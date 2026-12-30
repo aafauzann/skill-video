@@ -1,0 +1,82 @@
+name: Render Fikih Sembelihan Remotion
+
+on:
+  workflow_dispatch:
+    inputs:
+      output_name:
+        description: 'Nama file output (tanpa .mp4)'
+        required: true
+        type: string
+        default: 'fikih_sembelihan'
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install system dependencies (ffmpeg & Chromium libs)
+        timeout-minutes: 5
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          APT_OPTS="-o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 -o Acquire::Retries=2 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold"
+          sudo -E apt-get $APT_OPTS update -qq
+          sudo -E apt-get $APT_OPTS install -y -qq --no-install-recommends \
+            ffmpeg \
+            libnss3 \
+            libatk1.0-0 \
+            libatk-bridge2.0-0 \
+            libcups2 \
+            libdrm2 \
+            libxkbcommon0 \
+            libxcomposite1 \
+            libxdamage1 \
+            libxfixes3 \
+            libxrandr2 \
+            libgbm1 \
+            libasound2t64 || \
+          sudo -E apt-get $APT_OPTS install -y -qq --no-install-recommends \
+            ffmpeg \
+            libnss3 \
+            libatk1.0-0 \
+            libatk-bridge2.0-0 \
+            libcups2 \
+            libdrm2 \
+            libxkbcommon0 \
+            libxcomposite1 \
+            libxdamage1 \
+            libxfixes3 \
+            libxrandr2 \
+            libgbm1 \
+            libasound2
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify sync anchors
+        run: node .agent/skills/remotion-kajian-kitab/sync.cjs verify src/data/sembelihanSubtitles.json src/data/sembelihanSyncAnchors.json --max-drift=0.35
+
+      - name: TypeScript typecheck
+        run: npx tsc --noEmit
+
+      - name: Install browser untuk Remotion
+        run: npx remotion browser ensure
+
+      - name: Render FikihSembelihan ke MP4
+        run: npx remotion render src/Root.tsx FikihSembelihan "out/${{ github.event.inputs.output_name }}.mp4" --codec=h264 --crf=20 --pixel-format=yuv420p --audio-codec=aac
+
+      - name: Upload artifact MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: fikih-sembelihan-mp4
+          path: out/${{ github.event.inputs.output_name }}.mp4
+          if-no-files-found: error
+          retention-days: 7

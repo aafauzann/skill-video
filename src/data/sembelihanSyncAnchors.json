@@ -1,0 +1,172 @@
+[
+  {
+    "label": "Hook mazhab syafii",
+    "phrase": "Dalam fikih mazhab",
+    "triggerSec": 3.84
+  },
+  {
+    "label": "Hook 4 rukun",
+    "phrase": "Ada empat rukun",
+    "triggerSec": 10.66
+  },
+  {
+    "label": "Rukun 1 ar",
+    "phrase": "qath'u kullil hulqumi",
+    "triggerSec": 14.72
+  },
+  {
+    "label": "Rukun 1 arti",
+    "phrase": "memotong seluruh saluran",
+    "triggerSec": 17.804
+  },
+  {
+    "label": "Rukun 1 sengaja",
+    "phrase": "Wajib dilakukan sengaja",
+    "triggerSec": 21.16
+  },
+  {
+    "label": "Rukun 1 haram",
+    "phrase": "Jika terpotong tanpa",
+    "triggerSec": 26.64
+  },
+  {
+    "label": "Rukun 1 tengkuk",
+    "phrase": "Menyembelih dari arah",
+    "triggerSec": 31.26
+  },
+  {
+    "label": "Rukun 2 ar",
+    "phrase": "syarthu dzabihin hillu",
+    "triggerSec": 39.04
+  },
+  {
+    "label": "Rukun 2 halal",
+    "phrase": "muslim atau ahlul",
+    "triggerSec": 46.98
+  },
+  {
+    "label": "Rukun 2 haram",
+    "phrase": "Sembelihan Majusi",
+    "triggerSec": 50.1
+  },
+  {
+    "label": "Rukun 2 mumayyiz",
+    "phrase": "Sembelihan perempuan muslimah",
+    "triggerSec": 57.42
+  },
+  {
+    "label": "Rukun 2 makruh",
+    "phrase": "Adapun anak belum",
+    "triggerSec": 60.92
+  },
+  {
+    "label": "Rukun 3 ar",
+    "phrase": "kaunuhu ma'kulan",
+    "triggerSec": 68.04
+  },
+  {
+    "label": "Rukun 3 babi",
+    "phrase": "Babi, anjing",
+    "triggerSec": 75.42
+  },
+  {
+    "label": "Rukun 3 buas",
+    "phrase": "hewan buas bertaring",
+    "triggerSec": 77.92
+  },
+  {
+    "label": "Rukun 4 ar",
+    "phrase": "kaunuha muhaddadatan",
+    "triggerSec": 84.88
+  },
+  {
+    "label": "Rukun 4 halal",
+    "phrase": "Besi, bambu tajam",
+    "triggerSec": 92.54
+  },
+  {
+    "label": "Rukun 4 gigi",
+    "phrase": "Sebaliknya",
+    "triggerSec": 97.2
+  },
+  {
+    "label": "Rukun 4 tumpul",
+    "phrase": "termasuk pisau tumpul",
+    "triggerSec": 102.38
+  },
+  {
+    "label": "Transisi 3 hal penting",
+    "phrase": "perhatikan tiga hal",
+    "triggerSec": 106.285
+  },
+  {
+    "label": "Poin 5 ar",
+    "phrase": "la tahillu dzabihatu",
+    "triggerSec": 109.52
+  },
+  {
+    "label": "Poin 5 sesajen",
+    "phrase": "Sesajen untuk jin",
+    "triggerSec": 116.5
+  },
+  {
+    "label": "Poin 5 tamu",
+    "phrase": "menjamu tamu besar",
+    "triggerSec": 123.21
+  },
+  {
+    "label": "Poin 6 ar",
+    "phrase": "wa yukrahu an",
+    "triggerSec": 128.44
+  },
+  {
+    "label": "Poin 6 asah",
+    "phrase": "makruh mengasah pisau",
+    "triggerSec": 134.78
+  },
+  {
+    "label": "Poin 6 depan",
+    "phrase": "menyembelih satu hewan",
+    "triggerSec": 137.557
+  },
+  {
+    "label": "Poin 6 kepala",
+    "phrase": "Makruh pula memutus",
+    "triggerSec": 139.96
+  },
+  {
+    "label": "Poin 7 ar",
+    "phrase": "an yaqula bismillah",
+    "triggerSec": 146.16
+  },
+  {
+    "label": "Poin 7 syafii",
+    "phrase": "Dalam mazhab Syafi'i",
+    "triggerSec": 150.9
+  },
+  {
+    "label": "Poin 7 tiga mazhab",
+    "phrase": "Berbeda dengan Hanafi",
+    "triggerSec": 155.84
+  },
+  {
+    "label": "Poin 7 hati-hati",
+    "phrase": "sehingga sebaiknya selalu",
+    "triggerSec": 160.82
+  },
+  {
+    "label": "Pengecualian ikan",
+    "phrase": "ikan dan belalang",
+    "triggerSec": 165.9
+  },
+  {
+    "label": "Pengecualian curian",
+    "phrase": "Hewan curian yang",
+    "triggerSec": 168.5
+  },
+  {
+    "label": "Penutup",
+    "phrase": "Jaga rukun dan",
+    "triggerSec": 174.08
+  }
+]

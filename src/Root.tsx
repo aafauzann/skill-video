@@ -123,6 +123,13 @@ import {
   ALJAM3_TOTAL_FRAMES,
   ALJAM3_WIDTH,
 } from "./data/scenes";
+import {
+  SEMBE_AUDIO_FILE,
+  SEMBE_FPS,
+  SEMBE_OUTRO_HOLD_SEC,
+  SEMBE_TOTAL_FRAMES,
+} from "./data/sembelihanData";
+import { SembelihanVideo } from "./scenes/SembelihanVideo";
 
 const iltifatTiming = iltifatTimingJson as IltifatTiming;
 
@@ -232,6 +239,32 @@ const calculateAljam3Metadata: CalculateMetadataFunction<
       fps: ALJAM3_FPS,
       width: ALJAM3_WIDTH,
       height: ALJAM3_HEIGHT,
+    };
+  }
+};
+
+const calculateSembelihanMetadata: CalculateMetadataFunction<
+  Record<string, unknown>
+> = async () => {
+  try {
+    const durationInSeconds = await getWavDurationInSeconds(
+      staticFile(SEMBE_AUDIO_FILE)
+    );
+    return {
+      durationInFrames: Math.max(
+        1,
+        Math.ceil((durationInSeconds + SEMBE_OUTRO_HOLD_SEC) * SEMBE_FPS)
+      ),
+      fps: SEMBE_FPS,
+      width: 1080,
+      height: 1920,
+    };
+  } catch {
+    return {
+      durationInFrames: SEMBE_TOTAL_FRAMES,
+      fps: SEMBE_FPS,
+      width: 1080,
+      height: 1920,
     };
   }
 };
@@ -474,6 +507,15 @@ export const RemotionRoot: React.FC = () => {
         width={ALJAM3_WIDTH}
         height={ALJAM3_HEIGHT}
         calculateMetadata={calculateAljam3Metadata}
+      />
+      <Composition
+        id="FikihSembelihan"
+        component={SembelihanVideo}
+        durationInFrames={SEMBE_TOTAL_FRAMES}
+        fps={SEMBE_FPS}
+        width={1080}
+        height={1920}
+        calculateMetadata={calculateSembelihanMetadata}
       />
     </>
   );
