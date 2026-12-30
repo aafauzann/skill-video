@@ -1151,15 +1151,15 @@ const Rukun2Scene: React.FC<{
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
   );
 
-  const imgTop = 468;
-  const imgSize = 530;
+  const imgTop = 540;
+  const imgSize = 468;
 
   return (
     <>
       <div
         style={{
           position: "absolute",
-          top: 300,
+          top: 292,
           left: 44,
           right: 44,
           opacity: ar.opacity * sceneOpacity,
@@ -1168,9 +1168,9 @@ const Rukun2Scene: React.FC<{
       >
         <ArabicIbarotCard
           arabic={SEMBE_ARABIC.rukun2}
-          meaning="Penyembelih wajib termasuk golongan yang halal dinikahi umat Islam."
+          meaning="Penyembelih wajib golongan yang halal dinikahi umat Islam."
           fontSize={52}
-          style={{ padding: "14px 24px" }}
+          style={{ padding: "12px 24px" }}
         />
       </div>
 
@@ -1193,7 +1193,7 @@ const Rukun2Scene: React.FC<{
 
       {/* Label SVG super jelas: mana Tangan Muslim & mana Tangan Majusi */}
       <svg
-        viewBox="0 0 1080 530"
+        viewBox="0 0 1080 468"
         style={{
           position: "absolute",
           top: imgTop,
@@ -1206,18 +1206,18 @@ const Rukun2Scene: React.FC<{
       >
         {/* Atas: 1 Tangan Muslim sendiri (Sah ✓) */}
         <rect
-          x="190"
-          y="22"
-          width="480"
-          height="58"
-          rx="29"
+          x="280"
+          y="6"
+          width="520"
+          height="54"
+          rx="27"
           fill={SEMBE_COLORS.halalBg}
           stroke={SEMBE_COLORS.halal}
           strokeWidth="2.5"
         />
         <text
-          x="430"
-          y="59"
+          x="540"
+          y="41"
           textAnchor="middle"
           fontFamily={INTER_FONT}
           fontSize="24"
@@ -1229,34 +1229,34 @@ const Rukun2Scene: React.FC<{
 
         {/* Bawah - Tangan 1 (Atas/Kanan): Muslim */}
         <line
-          x1="656"
-          y1="336"
-          x2="758"
-          y2="306"
+          x1="646"
+          y1="296"
+          x2="738"
+          y2="268"
           stroke={SEMBE_COLORS.halal}
           strokeWidth="3.2"
         />
         <circle
-          cx="656"
-          cy="336"
-          r="7"
+          cx="646"
+          cy="296"
+          r="6.5"
           fill={SEMBE_COLORS.halal}
           stroke="#FFFDF8"
           strokeWidth="2.5"
         />
         <rect
-          x="756"
-          y="274"
-          width="282"
-          height="62"
+          x="736"
+          y="238"
+          width="300"
+          height="58"
           rx="14"
           fill={SEMBE_COLORS.halalBg}
           stroke={SEMBE_COLORS.halal}
           strokeWidth="2.5"
         />
         <text
-          x="897"
-          y="314"
+          x="886"
+          y="275"
           textAnchor="middle"
           fontFamily={INTER_FONT}
           fontSize="23"
@@ -1268,25 +1268,25 @@ const Rukun2Scene: React.FC<{
 
         {/* Bawah - Tangan 2 (Bawah/Kiri): Majusi */}
         <line
-          x1="504"
-          y1="432"
-          x2="608"
-          y2="452"
+          x1="507"
+          y1="382"
+          x2="594"
+          y2="404"
           stroke={SEMBE_COLORS.haram}
           strokeWidth="3.2"
         />
         <circle
-          cx="504"
-          cy="432"
-          r="7"
+          cx="507"
+          cy="382"
+          r="6.5"
           fill={SEMBE_COLORS.haram}
           stroke="#FFFDF8"
           strokeWidth="2.5"
         />
         <rect
-          x="606"
-          y="414"
-          width="432"
+          x="592"
+          y="366"
+          width="444"
           height="78"
           rx="14"
           fill={SEMBE_COLORS.haramBg}
@@ -1294,8 +1294,8 @@ const Rukun2Scene: React.FC<{
           strokeWidth="2.5"
         />
         <text
-          x="822"
-          y="448"
+          x="814"
+          y="400"
           textAnchor="middle"
           fontFamily={INTER_FONT}
           fontSize="24"
@@ -1305,8 +1305,8 @@ const Rukun2Scene: React.FC<{
           2. Tangan Majusi / Murtad
         </text>
         <text
-          x="822"
-          y="477"
+          x="814"
+          y="429"
           textAnchor="middle"
           fontFamily={INTER_FONT}
           fontSize="19"
@@ -1319,17 +1319,17 @@ const Rukun2Scene: React.FC<{
         {/* Label samping kiri bawah untuk penegasan */}
         <rect
           x="44"
-          y="420"
-          width="250"
-          height="62"
+          y="372"
+          width="244"
+          height="58"
           rx="14"
           fill={SEMBE_COLORS.haramBg}
           stroke={SEMBE_COLORS.haram}
           strokeWidth="2.5"
         />
         <text
-          x="169"
-          y="459"
+          x="166"
+          y="409"
           textAnchor="middle"
           fontFamily={INTER_FONT}
           fontSize="22"
@@ -1340,16 +1340,16 @@ const Rukun2Scene: React.FC<{
         </text>
       </svg>
 
-      {/* Tiga kartu ringkas HALAL / HARAM / MAKRUH (teks jauh lebih besar) */}
+      {/* Tiga kartu ringkas HALAL / HARAM / MAKRUH (teks lebih besar & rapi) */}
       <div
         style={{
           position: "absolute",
-          top: 1012,
+          top: 1022,
           left: 44,
           right: 44,
           display: "flex",
           flexDirection: "column",
-          gap: 14,
+          gap: 12,
           opacity: sceneOpacity,
         }}
       >
@@ -1358,18 +1358,18 @@ const Rukun2Scene: React.FC<{
             backgroundColor: SEMBE_COLORS.halalBg,
             border: `2.5px solid ${SEMBE_COLORS.halal}`,
             borderRadius: 18,
-            padding: "16px 24px",
+            padding: "14px 22px",
             opacity: halal.opacity,
             transform: halal.transform,
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10 }}>
-            <StatusBadge kind="halal" size={34} />
-            <div style={{ fontFamily: INTER_FONT, fontSize: 25, fontWeight: 800, color: SEMBE_COLORS.halal }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
+            <StatusBadge kind="halal" size={32} />
+            <div style={{ fontFamily: INTER_FONT, fontSize: 24, fontWeight: 800, color: SEMBE_COLORS.halal }}>
               HALAL &amp; SAH
             </div>
           </div>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 9 }}>
             <span style={pillStyle(SEMBE_COLORS.halal)}>Muslim</span>
             <span style={pillStyle(SEMBE_COLORS.halal)}>Ahlul Kitab (bersyarat)</span>
             <span style={{ ...pillStyle(SEMBE_COLORS.halal), opacity: mumayyiz.opacity }}>
@@ -1386,18 +1386,18 @@ const Rukun2Scene: React.FC<{
             backgroundColor: SEMBE_COLORS.haramBg,
             border: `2.5px solid ${SEMBE_COLORS.haram}`,
             borderRadius: 18,
-            padding: "16px 24px",
+            padding: "14px 22px",
             opacity: haram.opacity,
             transform: haram.transform,
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10 }}>
-            <StatusBadge kind="haram" size={34} />
-            <div style={{ fontFamily: INTER_FONT, fontSize: 24, fontWeight: 800, color: SEMBE_COLORS.haram }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
+            <StatusBadge kind="haram" size={32} />
+            <div style={{ fontFamily: INTER_FONT, fontSize: 23, fontWeight: 800, color: SEMBE_COLORS.haram }}>
               HARAM • TERMASUK BERSEKUTU DGN MUSLIM
             </div>
           </div>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 9 }}>
             <span style={pillStyle(SEMBE_COLORS.haram)}>Majusi</span>
             <span style={pillStyle(SEMBE_COLORS.haram)}>Penyembah Berhala</span>
             <span style={pillStyle(SEMBE_COLORS.haram)}>Orang Murtad</span>
@@ -1409,18 +1409,18 @@ const Rukun2Scene: React.FC<{
             backgroundColor: SEMBE_COLORS.makruhBg,
             border: `2.5px solid ${SEMBE_COLORS.makruh}`,
             borderRadius: 18,
-            padding: "16px 24px",
+            padding: "14px 22px",
             opacity: makruh.opacity,
             transform: makruh.transform,
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10 }}>
-            <StatusBadge kind="makruh" size={34} />
-            <div style={{ fontFamily: INTER_FONT, fontSize: 25, fontWeight: 800, color: SEMBE_COLORS.makruh }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
+            <StatusBadge kind="makruh" size={32} />
+            <div style={{ fontFamily: INTER_FONT, fontSize: 24, fontWeight: 800, color: SEMBE_COLORS.makruh }}>
               TETAP HALAL • NAMUN MAKRUH
             </div>
           </div>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 9 }}>
             <span style={pillStyle(SEMBE_COLORS.makruh)}>Belum Mumayyiz</span>
             <span style={pillStyle(SEMBE_COLORS.makruh)}>Orang Gila</span>
             <span style={pillStyle(SEMBE_COLORS.makruh)}>Pemabuk</span>
@@ -1460,10 +1460,10 @@ const Rukun3Scene: React.FC<{
 
   const imgStyle = (localOp: number): React.CSSProperties => ({
     position: "absolute",
-    top: 496,
+    top: 534,
     left: "50%",
-    width: 600,
-    height: 600,
+    width: 540,
+    height: 540,
     objectFit: "contain",
     mixBlendMode: "multiply",
     opacity: localOp * sceneOpacity,
@@ -1499,7 +1499,7 @@ const Rukun3Scene: React.FC<{
       <div
         style={{
           position: "absolute",
-          top: 1106,
+          top: 1108,
           left: 44,
           right: 44,
           backgroundColor: isHaramPhase ? SEMBE_COLORS.haramBg : SEMBE_COLORS.halalBg,
@@ -1558,10 +1558,10 @@ const Rukun4Scene: React.FC<{
 
   const imgStyle = (localOp: number): React.CSSProperties => ({
     position: "absolute",
-    top: 496,
+    top: 534,
     left: "50%",
-    width: 600,
-    height: 600,
+    width: 540,
+    height: 540,
     objectFit: "contain",
     mixBlendMode: "multiply",
     opacity: localOp * sceneOpacity,
@@ -1597,7 +1597,7 @@ const Rukun4Scene: React.FC<{
       <div
         style={{
           position: "absolute",
-          top: 1106,
+          top: 1108,
           left: 44,
           right: 44,
           backgroundColor: isHaramPhase ? SEMBE_COLORS.haramBg : SEMBE_COLORS.halalBg,
@@ -1759,10 +1759,10 @@ const Poin5Scene: React.FC<{
 
   const imgStyle = (localOp: number): React.CSSProperties => ({
     position: "absolute",
-    top: 496,
+    top: 534,
     left: "50%",
-    width: 590,
-    height: 590,
+    width: 540,
+    height: 540,
     objectFit: "contain",
     mixBlendMode: "multiply",
     opacity: localOp * sceneOpacity,
@@ -1798,7 +1798,7 @@ const Poin5Scene: React.FC<{
       <div
         style={{
           position: "absolute",
-          top: 1102,
+          top: 1108,
           left: 44,
           right: 44,
           backgroundColor: isTamu ? SEMBE_COLORS.halalBg : SEMBE_COLORS.haramBg,
@@ -1874,10 +1874,10 @@ const Poin6Scene: React.FC<{
 
   const imgStyle = (localOp: number): React.CSSProperties => ({
     position: "absolute",
-    top: 506,
+    top: 546,
     left: "50%",
-    width: 540,
-    height: 540,
+    width: 500,
+    height: 500,
     objectFit: "contain",
     mixBlendMode: "multiply",
     opacity: localOp * sceneOpacity,
