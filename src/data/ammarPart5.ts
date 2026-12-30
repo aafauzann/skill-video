@@ -23,7 +23,7 @@ export const AMMAR_PART5_END_CARD_START_SEC = 103.4;
 
 export const AMMAR_PART5_CHAPTER_LABEL = "AMMAR BIN YASIR • PART 5";
 
-export type SubtitlePlacement = "top-center" | "top-left" | "bottom";
+export type SubtitlePlacement = "top-center" | "top-left" | "top-right" | "bottom";
 
 export interface AmmarPart5Scene {
   id: string;
