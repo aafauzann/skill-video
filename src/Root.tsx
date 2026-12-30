@@ -130,6 +130,8 @@ import {
   SEMBE_TOTAL_FRAMES,
 } from "./data/sembelihanData";
 import { SembelihanVideo } from "./scenes/SembelihanVideo";
+import { Demo2D } from "./videos/Demo2D/Demo2D";
+import { DEMO2D_CANVAS } from "./videos/Demo2D/theme";
 
 const iltifatTiming = iltifatTimingJson as IltifatTiming;
 
@@ -516,6 +518,14 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1920}
         calculateMetadata={calculateSembelihanMetadata}
+      />
+      <Composition
+        id={DEMO2D_CANVAS.id}
+        component={Demo2D}
+        durationInFrames={DEMO2D_CANVAS.totalFrames}
+        fps={DEMO2D_CANVAS.fps}
+        width={DEMO2D_CANVAS.width}
+        height={DEMO2D_CANVAS.height}
       />
     </>
   );
