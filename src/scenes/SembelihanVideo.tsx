@@ -867,9 +867,9 @@ const Rukun1Scene: React.FC<{
             pointerEvents: "none",
           }}
         >
-          {/* Al-Hulqum (batang beruas / trakea) -> titik (52.5%, 67%) => (556, 429) */}
-          <line x1="556" y1="429" x2="310" y2="508" stroke={SEMBE_COLORS.secondary} strokeWidth="3.2" />
-          <circle cx="556" cy="429" r="7" fill={SEMBE_COLORS.secondary} stroke="#FFFDF8" strokeWidth="2.5" />
+          {/* Al-Hulqum (batang beruas / trakea) -> titik tengah trakea (568, 429) */}
+          <line x1="568" y1="429" x2="310" y2="508" stroke={SEMBE_COLORS.secondary} strokeWidth="3.2" />
+          <circle cx="568" cy="429" r="6" fill={SEMBE_COLORS.secondary} stroke="#FFFDF8" strokeWidth="2.2" />
           <rect x="44" y="472" width="268" height="78" rx="14" fill="rgba(255,253,248,0.95)" stroke={SEMBE_COLORS.secondary} strokeWidth="2.5" />
           <text x="178" y="505" textAnchor="middle" fontFamily={INTER_FONT} fontSize="26" fontWeight="800" fill={SEMBE_COLORS.secondary}>
             Al-Hulqum
@@ -878,22 +878,22 @@ const Rukun1Scene: React.FC<{
             Saluran Napas
           </text>
 
-          {/* Al-Mari' (saluran makanan di belakang trakea) -> titik (59%, 70.5%) => (598, 451) */}
+          {/* Al-Mari' (saluran putih polos di belakang/atas trakea) -> tengah lumen putih (582, 388) untuk semua 4 gambar samping */}
           <line
-            x1={opHaram > 0.4 ? 578 : 598}
-            y1={opHaram > 0.4 ? 384 : 451}
-            x2="764"
-            y2={opHaram > 0.4 ? 488 : 508}
+            x1="582"
+            y1="388"
+            x2="762"
+            y2="496"
             stroke={opHaram > 0.4 ? SEMBE_COLORS.haram : SEMBE_COLORS.accent}
             strokeWidth="3.2"
           />
           <circle
-            cx={opHaram > 0.4 ? 578 : 598}
-            cy={opHaram > 0.4 ? 384 : 451}
-            r="7"
+            cx="582"
+            cy="388"
+            r="5.5"
             fill={opHaram > 0.4 ? SEMBE_COLORS.haram : SEMBE_COLORS.accent}
             stroke="#FFFDF8"
-            strokeWidth="2.5"
+            strokeWidth="2"
           />
           <rect
             x="760"
