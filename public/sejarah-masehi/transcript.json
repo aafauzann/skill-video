@@ -1,0 +1,4072 @@
+[
+  {
+    "word": "Hampir",
+    "start": 0.0,
+    "end": 0.42
+  },
+  {
+    "word": "setiap",
+    "start": 0.42,
+    "end": 0.86
+  },
+  {
+    "word": "hari",
+    "start": 0.86,
+    "end": 1.1
+  },
+  {
+    "word": "kita",
+    "start": 1.1,
+    "end": 1.32
+  },
+  {
+    "word": "melihat",
+    "start": 1.32,
+    "end": 1.64
+  },
+  {
+    "word": "kalender",
+    "start": 1.64,
+    "end": 1.94
+  },
+  {
+    "word": "Masehi,",
+    "start": 1.94,
+    "end": 2.44
+  },
+  {
+    "word": "mulai",
+    "start": 2.68,
+    "end": 3.18
+  },
+  {
+    "word": "dari",
+    "start": 3.18,
+    "end": 3.34
+  },
+  {
+    "word": "jadwal",
+    "start": 3.34,
+    "end": 3.64
+  },
+  {
+    "word": "kerja,",
+    "start": 3.64,
+    "end": 4.08
+  },
+  {
+    "word": "tanggal",
+    "start": 4.46,
+    "end": 4.78
+  },
+  {
+    "word": "gajian,",
+    "start": 4.78,
+    "end": 5.36
+  },
+  {
+    "word": "sampai",
+    "start": 5.62,
+    "end": 5.84
+  },
+  {
+    "word": "tanggal",
+    "start": 5.84,
+    "end": 6.2
+  },
+  {
+    "word": "kedaluwarsa",
+    "start": 6.2,
+    "end": 6.88
+  },
+  {
+    "word": "di",
+    "start": 6.88,
+    "end": 6.98
+  },
+  {
+    "word": "bungkus",
+    "start": 6.98,
+    "end": 7.24
+  },
+  {
+    "word": "makanan.",
+    "start": 7.24,
+    "end": 7.58
+  },
+  {
+    "word": "Tapi",
+    "start": 8.22,
+    "end": 8.58
+  },
+  {
+    "word": "pernah",
+    "start": 8.58,
+    "end": 8.98
+  },
+  {
+    "word": "kepikiran",
+    "start": 8.98,
+    "end": 9.48
+  },
+  {
+    "word": "nggak?",
+    "start": 9.48,
+    "end": 9.7
+  },
+  {
+    "word": "Dari",
+    "start": 10.1,
+    "end": 10.16
+  },
+  {
+    "word": "mana",
+    "start": 10.16,
+    "end": 10.46
+  },
+  {
+    "word": "sebenarnya",
+    "start": 10.46,
+    "end": 11.04
+  },
+  {
+    "word": "kalender",
+    "start": 11.04,
+    "end": 11.34
+  },
+  {
+    "word": "ini",
+    "start": 11.34,
+    "end": 11.58
+  },
+  {
+    "word": "berasal?",
+    "start": 11.58,
+    "end": 12.04
+  },
+  {
+    "word": "Dan",
+    "start": 12.6,
+    "end": 12.8
+  },
+  {
+    "word": "apakah",
+    "start": 12.8,
+    "end": 13.24
+  },
+  {
+    "word": "benar?",
+    "start": 13.24,
+    "end": 13.6
+  },
+  {
+    "word": "Tanggal",
+    "start": 13.96,
+    "end": 14.18
+  },
+  {
+    "word": "1",
+    "start": 14.18,
+    "end": 14.4
+  },
+  {
+    "word": "Januari",
+    "start": 14.4,
+    "end": 14.82
+  },
+  {
+    "word": "itu",
+    "start": 14.82,
+    "end": 15.12
+  },
+  {
+    "word": "merupakan",
+    "start": 15.12,
+    "end": 15.56
+  },
+  {
+    "word": "hari",
+    "start": 15.56,
+    "end": 15.9
+  },
+  {
+    "word": "lahir",
+    "start": 15.9,
+    "end": 16.28
+  },
+  {
+    "word": "Nabi",
+    "start": 16.28,
+    "end": 16.5
+  },
+  {
+    "word": "Isa.",
+    "start": 16.5,
+    "end": 16.74
+  },
+  {
+    "word": "Yuk,",
+    "start": 17.62,
+    "end": 17.86
+  },
+  {
+    "word": "kita",
+    "start": 18.24,
+    "end": 18.24
+  },
+  {
+    "word": "telusuri",
+    "start": 18.24,
+    "end": 18.76
+  },
+  {
+    "word": "pelan-pelan.",
+    "start": 18.76,
+    "end": 19.28
+  },
+  {
+    "word": "Kalender",
+    "start": 20.26,
+    "end": 20.74
+  },
+  {
+    "word": "Masehi",
+    "start": 20.74,
+    "end": 21.26
+  },
+  {
+    "word": "yang",
+    "start": 21.26,
+    "end": 21.42
+  },
+  {
+    "word": "kita",
+    "start": 21.42,
+    "end": 21.56
+  },
+  {
+    "word": "pakai",
+    "start": 21.56,
+    "end": 21.78
+  },
+  {
+    "word": "hari",
+    "start": 21.78,
+    "end": 22.04
+  },
+  {
+    "word": "ini,",
+    "start": 22.04,
+    "end": 22.36
+  },
+  {
+    "word": "dulunya",
+    "start": 22.56,
+    "end": 23.0
+  },
+  {
+    "word": "adalah",
+    "start": 23.0,
+    "end": 23.32
+  },
+  {
+    "word": "kalender",
+    "start": 23.32,
+    "end": 23.74
+  },
+  {
+    "word": "matahari",
+    "start": 23.74,
+    "end": 24.22
+  },
+  {
+    "word": "milik",
+    "start": 24.22,
+    "end": 24.54
+  },
+  {
+    "word": "bangsa",
+    "start": 24.54,
+    "end": 24.96
+  },
+  {
+    "word": "Romawi",
+    "start": 24.96,
+    "end": 25.28
+  },
+  {
+    "word": "Kuno.",
+    "start": 25.28,
+    "end": 25.6
+  },
+  {
+    "word": "Pada",
+    "start": 26.29,
+    "end": 26.66
+  },
+  {
+    "word": "tahun",
+    "start": 26.66,
+    "end": 26.88
+  },
+  {
+    "word": "45",
+    "start": 26.88,
+    "end": 27.5
+  },
+  {
+    "word": "sebelum",
+    "start": 27.5,
+    "end": 28.08
+  },
+  {
+    "word": "Masehi,",
+    "start": 28.08,
+    "end": 28.52
+  },
+  {
+    "word": "Kaisar",
+    "start": 28.84,
+    "end": 29.16
+  },
+  {
+    "word": "Julius",
+    "start": 29.16,
+    "end": 29.48
+  },
+  {
+    "word": "Caesar",
+    "start": 29.48,
+    "end": 29.88
+  },
+  {
+    "word": "merombaknya",
+    "start": 29.88,
+    "end": 30.5
+  },
+  {
+    "word": "menjadi",
+    "start": 30.5,
+    "end": 30.74
+  },
+  {
+    "word": "kalender",
+    "start": 30.74,
+    "end": 31.18
+  },
+  {
+    "word": "Julian,",
+    "start": 31.18,
+    "end": 31.68
+  },
+  {
+    "word": "dengan",
+    "start": 32.06,
+    "end": 32.32
+  },
+  {
+    "word": "panjang",
+    "start": 32.32,
+    "end": 32.84
+  },
+  {
+    "word": "1",
+    "start": 32.84,
+    "end": 33.12
+  },
+  {
+    "word": "tahun",
+    "start": 33.12,
+    "end": 33.42
+  },
+  {
+    "word": "365",
+    "start": 33.42,
+    "end": 34.4
+  },
+  {
+    "word": "seperempat",
+    "start": 34.4,
+    "end": 35.36
+  },
+  {
+    "word": "hari.",
+    "start": 35.36,
+    "end": 35.64
+  },
+  {
+    "word": "Uniknya,",
+    "start": 36.44,
+    "end": 37.1
+  },
+  {
+    "word": "saat",
+    "start": 37.32,
+    "end": 37.46
+  },
+  {
+    "word": "itu",
+    "start": 37.46,
+    "end": 37.68
+  },
+  {
+    "word": "belum",
+    "start": 37.68,
+    "end": 37.82
+  },
+  {
+    "word": "ada",
+    "start": 37.82,
+    "end": 38.1
+  },
+  {
+    "word": "istilah",
+    "start": 38.1,
+    "end": 38.4
+  },
+  {
+    "word": "tahun",
+    "start": 38.4,
+    "end": 38.66
+  },
+  {
+    "word": "Masehi.",
+    "start": 38.66,
+    "end": 39.12
+  },
+  {
+    "word": "Baru",
+    "start": 39.6,
+    "end": 40.06
+  },
+  {
+    "word": "532",
+    "start": 40.06,
+    "end": 41.06
+  },
+  {
+    "word": "tahun",
+    "start": 41.06,
+    "end": 41.52
+  },
+  {
+    "word": "setelah",
+    "start": 41.52,
+    "end": 41.96
+  },
+  {
+    "word": "kelahiran",
+    "start": 41.96,
+    "end": 42.26
+  },
+  {
+    "word": "Nabi",
+    "start": 42.26,
+    "end": 42.5
+  },
+  {
+    "word": "Isa,",
+    "start": 42.5,
+    "end": 42.76
+  },
+  {
+    "word": "seorang",
+    "start": 43.3,
+    "end": 43.5
+  },
+  {
+    "word": "rahib",
+    "start": 43.5,
+    "end": 43.94
+  },
+  {
+    "word": "sekaligus",
+    "start": 43.94,
+    "end": 44.42
+  },
+  {
+    "word": "ahli",
+    "start": 44.42,
+    "end": 44.7
+  },
+  {
+    "word": "falak",
+    "start": 44.7,
+    "end": 45.04
+  },
+  {
+    "word": "di",
+    "start": 45.04,
+    "end": 45.18
+  },
+  {
+    "word": "Roma",
+    "start": 45.18,
+    "end": 45.36
+  },
+  {
+    "word": "bernama",
+    "start": 45.36,
+    "end": 45.86
+  },
+  {
+    "word": "Dionysius",
+    "start": 45.86,
+    "end": 46.8
+  },
+  {
+    "word": "Exiguus,",
+    "start": 46.8,
+    "end": 47.48
+  },
+  {
+    "word": "menautkan",
+    "start": 47.7,
+    "end": 48.12
+  },
+  {
+    "word": "kalender",
+    "start": 48.12,
+    "end": 48.48
+  },
+  {
+    "word": "Romawi",
+    "start": 48.48,
+    "end": 48.84
+  },
+  {
+    "word": "tadi",
+    "start": 48.84,
+    "end": 49.16
+  },
+  {
+    "word": "dengan",
+    "start": 49.16,
+    "end": 49.42
+  },
+  {
+    "word": "perkiraan",
+    "start": 49.42,
+    "end": 49.98
+  },
+  {
+    "word": "kelahiran",
+    "start": 49.98,
+    "end": 50.3
+  },
+  {
+    "word": "Nabi",
+    "start": 50.3,
+    "end": 50.56
+  },
+  {
+    "word": "Isa.",
+    "start": 50.56,
+    "end": 50.84
+  },
+  {
+    "word": "Sejak",
+    "start": 51.42,
+    "end": 51.76
+  },
+  {
+    "word": "itulah",
+    "start": 51.76,
+    "end": 52.16
+  },
+  {
+    "word": "muncul",
+    "start": 52.16,
+    "end": 52.68
+  },
+  {
+    "word": "penomoran",
+    "start": 52.68,
+    "end": 53.16
+  },
+  {
+    "word": "tahun",
+    "start": 53.16,
+    "end": 53.42
+  },
+  {
+    "word": "1",
+    "start": 53.42,
+    "end": 53.88
+  },
+  {
+    "word": "Masehi.",
+    "start": 53.88,
+    "end": 54.4
+  },
+  {
+    "word": "Nah,",
+    "start": 55.26,
+    "end": 55.62
+  },
+  {
+    "word": "masalah",
+    "start": 56.02,
+    "end": 56.26
+  },
+  {
+    "word": "mulai",
+    "start": 56.26,
+    "end": 56.5
+  },
+  {
+    "word": "muncul",
+    "start": 56.5,
+    "end": 56.8
+  },
+  {
+    "word": "berabad-abad",
+    "start": 56.8,
+    "end": 57.48
+  },
+  {
+    "word": "kemudian.",
+    "start": 57.48,
+    "end": 57.94
+  },
+  {
+    "word": "Ternyata,",
+    "start": 58.54,
+    "end": 58.94
+  },
+  {
+    "word": "hitungan",
+    "start": 59.3,
+    "end": 59.6
+  },
+  {
+    "word": "365",
+    "start": 59.6,
+    "end": 60.46
+  },
+  {
+    "word": "seperempat",
+    "start": 60.46,
+    "end": 61.32
+  },
+  {
+    "word": "hari",
+    "start": 61.32,
+    "end": 61.62
+  },
+  {
+    "word": "buatan",
+    "start": 61.62,
+    "end": 61.94
+  },
+  {
+    "word": "Julius",
+    "start": 61.94,
+    "end": 62.12
+  },
+  {
+    "word": "Caesar",
+    "start": 62.12,
+    "end": 62.46
+  },
+  {
+    "word": "itu,",
+    "start": 62.46,
+    "end": 62.74
+  },
+  {
+    "word": "kelebihan",
+    "start": 62.98,
+    "end": 63.68
+  },
+  {
+    "word": "sekitar",
+    "start": 63.68,
+    "end": 64.04
+  },
+  {
+    "word": "11",
+    "start": 64.04,
+    "end": 64.46
+  },
+  {
+    "word": "menit",
+    "start": 64.46,
+    "end": 64.88
+  },
+  {
+    "word": "setiap",
+    "start": 64.88,
+    "end": 65.22
+  },
+  {
+    "word": "tahunnya,",
+    "start": 65.22,
+    "end": 65.68
+  },
+  {
+    "word": "dibanding",
+    "start": 65.86,
+    "end": 66.18
+  },
+  {
+    "word": "peredaran",
+    "start": 66.18,
+    "end": 66.68
+  },
+  {
+    "word": "bumi",
+    "start": 66.68,
+    "end": 67.04
+  },
+  {
+    "word": "mengelilingi",
+    "start": 67.04,
+    "end": 67.56
+  },
+  {
+    "word": "matahari",
+    "start": 67.56,
+    "end": 67.94
+  },
+  {
+    "word": "yang",
+    "start": 67.94,
+    "end": 68.08
+  },
+  {
+    "word": "sebenarnya.",
+    "start": 68.08,
+    "end": 68.56
+  },
+  {
+    "word": "Kelihatannya",
+    "start": 69.28,
+    "end": 69.78
+  },
+  {
+    "word": "sepele,",
+    "start": 69.78,
+    "end": 70.16
+  },
+  {
+    "word": "tapi",
+    "start": 70.46,
+    "end": 70.74
+  },
+  {
+    "word": "setelah",
+    "start": 70.74,
+    "end": 71.26
+  },
+  {
+    "word": "1200",
+    "start": 71.26,
+    "end": 71.68
+  },
+  {
+    "word": "tahun",
+    "start": 71.68,
+    "end": 72.3
+  },
+  {
+    "word": "lebih,",
+    "start": 72.3,
+    "end": 72.66
+  },
+  {
+    "word": "selisihnya",
+    "start": 73.0,
+    "end": 73.46
+  },
+  {
+    "word": "menumpuk",
+    "start": 73.46,
+    "end": 73.96
+  },
+  {
+    "word": "jadi",
+    "start": 73.96,
+    "end": 74.18
+  },
+  {
+    "word": "10",
+    "start": 74.18,
+    "end": 74.6
+  },
+  {
+    "word": "hari",
+    "start": 74.6,
+    "end": 75.04
+  },
+  {
+    "word": "penuh.",
+    "start": 75.04,
+    "end": 75.34
+  },
+  {
+    "word": "Akibatnya,",
+    "start": 76.12,
+    "end": 76.84
+  },
+  {
+    "word": "awal",
+    "start": 77.16,
+    "end": 77.4
+  },
+  {
+    "word": "musim",
+    "start": 77.4,
+    "end": 77.68
+  },
+  {
+    "word": "semi",
+    "start": 77.68,
+    "end": 77.96
+  },
+  {
+    "word": "yang",
+    "start": 77.96,
+    "end": 78.12
+  },
+  {
+    "word": "seharusnya",
+    "start": 78.12,
+    "end": 78.52
+  },
+  {
+    "word": "jatuh",
+    "start": 78.52,
+    "end": 78.86
+  },
+  {
+    "word": "pada",
+    "start": 78.86,
+    "end": 79.04
+  },
+  {
+    "word": "tanggal",
+    "start": 79.04,
+    "end": 79.36
+  },
+  {
+    "word": "21",
+    "start": 79.36,
+    "end": 79.82
+  },
+  {
+    "word": "Maret,",
+    "start": 79.82,
+    "end": 80.36
+  },
+  {
+    "word": "malah",
+    "start": 80.56,
+    "end": 80.78
+  },
+  {
+    "word": "mundur",
+    "start": 80.78,
+    "end": 81.16
+  },
+  {
+    "word": "ke",
+    "start": 81.16,
+    "end": 81.28
+  },
+  {
+    "word": "tanggal",
+    "start": 81.28,
+    "end": 81.52
+  },
+  {
+    "word": "11",
+    "start": 81.52,
+    "end": 81.76
+  },
+  {
+    "word": "Maret.",
+    "start": 81.76,
+    "end": 82.06
+  },
+  {
+    "word": "Pihak",
+    "start": 82.9,
+    "end": 83.24
+  },
+  {
+    "word": "gereja",
+    "start": 83.24,
+    "end": 83.54
+  },
+  {
+    "word": "pun",
+    "start": 83.54,
+    "end": 83.7
+  },
+  {
+    "word": "kelimpungan,",
+    "start": 83.7,
+    "end": 84.34
+  },
+  {
+    "word": "karena",
+    "start": 84.54,
+    "end": 84.76
+  },
+  {
+    "word": "jadwal",
+    "start": 84.76,
+    "end": 85.26
+  },
+  {
+    "word": "hari",
+    "start": 85.26,
+    "end": 85.5
+  },
+  {
+    "word": "raya",
+    "start": 85.5,
+    "end": 85.66
+  },
+  {
+    "word": "paskah",
+    "start": 85.66,
+    "end": 86.12
+  },
+  {
+    "word": "yang",
+    "start": 86.12,
+    "end": 86.28
+  },
+  {
+    "word": "berpatokan",
+    "start": 86.28,
+    "end": 86.8
+  },
+  {
+    "word": "pada",
+    "start": 86.8,
+    "end": 86.98
+  },
+  {
+    "word": "awal",
+    "start": 86.98,
+    "end": 87.4
+  },
+  {
+    "word": "musim",
+    "start": 87.4,
+    "end": 87.66
+  },
+  {
+    "word": "semi",
+    "start": 87.66,
+    "end": 87.96
+  },
+  {
+    "word": "ikut",
+    "start": 87.96,
+    "end": 88.28
+  },
+  {
+    "word": "melenceng",
+    "start": 88.28,
+    "end": 88.62
+  },
+  {
+    "word": "jauh.",
+    "start": 88.62,
+    "end": 89.06
+  },
+  {
+    "word": "Akhirnya,",
+    "start": 89.9,
+    "end": 90.54
+  },
+  {
+    "word": "pada",
+    "start": 90.76,
+    "end": 90.9
+  },
+  {
+    "word": "bulan",
+    "start": 90.9,
+    "end": 91.16
+  },
+  {
+    "word": "Oktober",
+    "start": 91.16,
+    "end": 91.54
+  },
+  {
+    "word": "tahun",
+    "start": 91.54,
+    "end": 91.8
+  },
+  {
+    "word": "1582,",
+    "start": 91.8,
+    "end": 93.2
+  },
+  {
+    "word": "Paus",
+    "start": 93.76,
+    "end": 93.98
+  },
+  {
+    "word": "Gregorius",
+    "start": 93.98,
+    "end": 94.5
+  },
+  {
+    "word": "ke-13",
+    "start": 94.5,
+    "end": 95.0
+  },
+  {
+    "word": "mengambil",
+    "start": 95.0,
+    "end": 95.5
+  },
+  {
+    "word": "langkah",
+    "start": 95.5,
+    "end": 95.72
+  },
+  {
+    "word": "ekstrem.",
+    "start": 95.72,
+    "end": 96.08
+  },
+  {
+    "word": "Ia",
+    "start": 96.68,
+    "end": 96.92
+  },
+  {
+    "word": "menghapus",
+    "start": 96.92,
+    "end": 97.34
+  },
+  {
+    "word": "10",
+    "start": 97.34,
+    "end": 97.68
+  },
+  {
+    "word": "hari",
+    "start": 97.68,
+    "end": 98.02
+  },
+  {
+    "word": "begitu",
+    "start": 98.02,
+    "end": 98.26
+  },
+  {
+    "word": "saja.",
+    "start": 98.26,
+    "end": 98.58
+  },
+  {
+    "word": "Jadi,",
+    "start": 99.18,
+    "end": 99.44
+  },
+  {
+    "word": "setelah",
+    "start": 99.68,
+    "end": 100.04
+  },
+  {
+    "word": "hari",
+    "start": 100.04,
+    "end": 100.24
+  },
+  {
+    "word": "Kamis",
+    "start": 100.24,
+    "end": 100.58
+  },
+  {
+    "word": "tanggal",
+    "start": 100.58,
+    "end": 100.88
+  },
+  {
+    "word": "4",
+    "start": 100.88,
+    "end": 101.04
+  },
+  {
+    "word": "Oktober,",
+    "start": 101.04,
+    "end": 101.5
+  },
+  {
+    "word": "besoknya",
+    "start": 101.92,
+    "end": 102.26
+  },
+  {
+    "word": "langsung",
+    "start": 102.26,
+    "end": 102.46
+  },
+  {
+    "word": "loncat",
+    "start": 102.46,
+    "end": 102.86
+  },
+  {
+    "word": "ke",
+    "start": 102.86,
+    "end": 103.04
+  },
+  {
+    "word": "hari",
+    "start": 103.04,
+    "end": 103.22
+  },
+  {
+    "word": "Jumat",
+    "start": 103.22,
+    "end": 103.56
+  },
+  {
+    "word": "tanggal",
+    "start": 103.56,
+    "end": 103.96
+  },
+  {
+    "word": "15",
+    "start": 103.96,
+    "end": 104.24
+  },
+  {
+    "word": "Oktober.",
+    "start": 104.24,
+    "end": 104.84
+  },
+  {
+    "word": "Selain",
+    "start": 105.48,
+    "end": 105.86
+  },
+  {
+    "word": "itu,",
+    "start": 105.86,
+    "end": 106.14
+  },
+  {
+    "word": "aturan",
+    "start": 106.5,
+    "end": 106.7
+  },
+  {
+    "word": "tahun",
+    "start": 106.7,
+    "end": 106.92
+  },
+  {
+    "word": "kabisat",
+    "start": 106.92,
+    "end": 107.3
+  },
+  {
+    "word": "juga",
+    "start": 107.3,
+    "end": 107.48
+  },
+  {
+    "word": "diperketat,",
+    "start": 107.48,
+    "end": 108.04
+  },
+  {
+    "word": "agar",
+    "start": 108.24,
+    "end": 108.52
+  },
+  {
+    "word": "kalender",
+    "start": 108.52,
+    "end": 108.86
+  },
+  {
+    "word": "tidak",
+    "start": 108.86,
+    "end": 109.12
+  },
+  {
+    "word": "meleset",
+    "start": 109.12,
+    "end": 109.44
+  },
+  {
+    "word": "lagi.",
+    "start": 109.44,
+    "end": 109.72
+  },
+  {
+    "word": "Kalender",
+    "start": 110.56,
+    "end": 110.94
+  },
+  {
+    "word": "hasil",
+    "start": 110.94,
+    "end": 111.3
+  },
+  {
+    "word": "revisi",
+    "start": 111.3,
+    "end": 111.68
+  },
+  {
+    "word": "inilah,",
+    "start": 111.68,
+    "end": 112.06
+  },
+  {
+    "word": "yang",
+    "start": 112.34,
+    "end": 112.46
+  },
+  {
+    "word": "sekarang",
+    "start": 112.46,
+    "end": 112.76
+  },
+  {
+    "word": "kita",
+    "start": 112.76,
+    "end": 112.96
+  },
+  {
+    "word": "kenal",
+    "start": 112.96,
+    "end": 113.28
+  },
+  {
+    "word": "sebagai",
+    "start": 113.28,
+    "end": 113.54
+  },
+  {
+    "word": "kalender",
+    "start": 113.54,
+    "end": 113.96
+  },
+  {
+    "word": "Gregorian.",
+    "start": 113.96,
+    "end": 114.54
+  },
+  {
+    "word": "Lalu,",
+    "start": 115.16,
+    "end": 115.9
+  },
+  {
+    "word": "benar",
+    "start": 115.98,
+    "end": 116.22
+  },
+  {
+    "word": "nggak,",
+    "start": 116.22,
+    "end": 116.34
+  },
+  {
+    "word": "1",
+    "start": 116.8,
+    "end": 116.8
+  },
+  {
+    "word": "Januari",
+    "start": 116.8,
+    "end": 117.42
+  },
+  {
+    "word": "adalah",
+    "start": 117.42,
+    "end": 117.72
+  },
+  {
+    "word": "hari",
+    "start": 117.72,
+    "end": 118.14
+  },
+  {
+    "word": "kelahiran",
+    "start": 118.14,
+    "end": 118.56
+  },
+  {
+    "word": "Nabi",
+    "start": 118.56,
+    "end": 118.78
+  },
+  {
+    "word": "Isa.",
+    "start": 118.78,
+    "end": 119.08
+  },
+  {
+    "word": "Ternyata,",
+    "start": 119.74,
+    "end": 120.22
+  },
+  {
+    "word": "bukan.",
+    "start": 120.42,
+    "end": 120.64
+  },
+  {
+    "word": "Secara",
+    "start": 121.28,
+    "end": 121.56
+  },
+  {
+    "word": "sejarah,",
+    "start": 121.56,
+    "end": 122.04
+  },
+  {
+    "word": "1",
+    "start": 122.2,
+    "end": 122.4
+  },
+  {
+    "word": "Januari",
+    "start": 122.4,
+    "end": 122.88
+  },
+  {
+    "word": "sejak",
+    "start": 122.88,
+    "end": 123.2
+  },
+  {
+    "word": "awal",
+    "start": 123.2,
+    "end": 123.54
+  },
+  {
+    "word": "memang",
+    "start": 123.54,
+    "end": 123.76
+  },
+  {
+    "word": "hari",
+    "start": 123.76,
+    "end": 124.12
+  },
+  {
+    "word": "pembukaan",
+    "start": 124.12,
+    "end": 124.74
+  },
+  {
+    "word": "Senat",
+    "start": 124.74,
+    "end": 125.0
+  },
+  {
+    "word": "Romawi,",
+    "start": 125.0,
+    "end": 125.46
+  },
+  {
+    "word": "yang",
+    "start": 125.7,
+    "end": 125.76
+  },
+  {
+    "word": "dijadikan",
+    "start": 125.76,
+    "end": 126.2
+  },
+  {
+    "word": "awal",
+    "start": 126.2,
+    "end": 126.62
+  },
+  {
+    "word": "tahun",
+    "start": 126.62,
+    "end": 126.84
+  },
+  {
+    "word": "Sipil.",
+    "start": 126.84,
+    "end": 127.3
+  },
+  {
+    "word": "Bahkan",
+    "start": 127.86,
+    "end": 128.32
+  },
+  {
+    "word": "para",
+    "start": 128.32,
+    "end": 128.5
+  },
+  {
+    "word": "peneliti",
+    "start": 128.5,
+    "end": 128.88
+  },
+  {
+    "word": "sejarah",
+    "start": 128.88,
+    "end": 129.38
+  },
+  {
+    "word": "dan",
+    "start": 129.38,
+    "end": 129.54
+  },
+  {
+    "word": "alkitab",
+    "start": 129.54,
+    "end": 130.0
+  },
+  {
+    "word": "sendiri",
+    "start": 130.0,
+    "end": 130.32
+  },
+  {
+    "word": "mengakui",
+    "start": 130.32,
+    "end": 130.9
+  },
+  {
+    "word": "bahwa",
+    "start": 130.9,
+    "end": 131.3
+  },
+  {
+    "word": "hitungan",
+    "start": 131.3,
+    "end": 131.82
+  },
+  {
+    "word": "tahun",
+    "start": 131.82,
+    "end": 132.04
+  },
+  {
+    "word": "1",
+    "start": 132.04,
+    "end": 132.42
+  },
+  {
+    "word": "Masehi",
+    "start": 132.42,
+    "end": 132.98
+  },
+  {
+    "word": "oleh",
+    "start": 132.98,
+    "end": 133.24
+  },
+  {
+    "word": "Dionysius,",
+    "start": 133.24,
+    "end": 133.96
+  },
+  {
+    "word": "itu",
+    "start": 134.12,
+    "end": 134.36
+  },
+  {
+    "word": "meleset",
+    "start": 134.36,
+    "end": 134.92
+  },
+  {
+    "word": "beberapa",
+    "start": 134.92,
+    "end": 135.3
+  },
+  {
+    "word": "tahun.",
+    "start": 135.3,
+    "end": 135.54
+  },
+  {
+    "word": "Menariknya",
+    "start": 136.28,
+    "end": 136.96
+  },
+  {
+    "word": "lagi,",
+    "start": 136.96,
+    "end": 137.24
+  },
+  {
+    "word": "Al-Qur'an",
+    "start": 137.24,
+    "end": 137.92
+  },
+  {
+    "word": "memberi",
+    "start": 137.92,
+    "end": 138.34
+  },
+  {
+    "word": "isyarat",
+    "start": 138.34,
+    "end": 138.68
+  },
+  {
+    "word": "kuat",
+    "start": 138.68,
+    "end": 139.08
+  },
+  {
+    "word": "tentang",
+    "start": 139.08,
+    "end": 139.38
+  },
+  {
+    "word": "suasana",
+    "start": 139.38,
+    "end": 139.88
+  },
+  {
+    "word": "alam",
+    "start": 139.88,
+    "end": 140.28
+  },
+  {
+    "word": "saat",
+    "start": 140.28,
+    "end": 140.52
+  },
+  {
+    "word": "Maryam",
+    "start": 140.52,
+    "end": 141.02
+  },
+  {
+    "word": "melahirkan",
+    "start": 141.02,
+    "end": 141.46
+  },
+  {
+    "word": "Nabi",
+    "start": 141.46,
+    "end": 141.68
+  },
+  {
+    "word": "Isa.",
+    "start": 141.68,
+    "end": 141.92
+  },
+  {
+    "word": "Dalam",
+    "start": 142.44,
+    "end": 142.84
+  },
+  {
+    "word": "surat",
+    "start": 142.84,
+    "end": 143.02
+  },
+  {
+    "word": "Maryam",
+    "start": 143.02,
+    "end": 143.44
+  },
+  {
+    "word": "ayat",
+    "start": 143.44,
+    "end": 143.68
+  },
+  {
+    "word": "25,",
+    "start": 143.68,
+    "end": 144.04
+  },
+  {
+    "word": "Allah",
+    "start": 144.46,
+    "end": 144.66
+  },
+  {
+    "word": "berfirman,",
+    "start": 144.66,
+    "end": 145.16
+  },
+  {
+    "word": "Artinya,",
+    "start": 153.46,
+    "end": 154.12
+  },
+  {
+    "word": "goyanglah",
+    "start": 154.44,
+    "end": 154.96
+  },
+  {
+    "word": "pangkal",
+    "start": 154.96,
+    "end": 155.3
+  },
+  {
+    "word": "pohon",
+    "start": 155.3,
+    "end": 155.58
+  },
+  {
+    "word": "kurma",
+    "start": 155.58,
+    "end": 155.86
+  },
+  {
+    "word": "itu",
+    "start": 155.86,
+    "end": 156.08
+  },
+  {
+    "word": "ke",
+    "start": 156.08,
+    "end": 156.2
+  },
+  {
+    "word": "arahmu.",
+    "start": 156.2,
+    "end": 156.64
+  },
+  {
+    "word": "Niscaya,",
+    "start": 156.88,
+    "end": 157.22
+  },
+  {
+    "word": "pohon",
+    "start": 157.28,
+    "end": 157.56
+  },
+  {
+    "word": "itu",
+    "start": 157.56,
+    "end": 157.74
+  },
+  {
+    "word": "akan",
+    "start": 157.74,
+    "end": 157.92
+  },
+  {
+    "word": "menggugurkan",
+    "start": 157.92,
+    "end": 158.56
+  },
+  {
+    "word": "buah",
+    "start": 158.56,
+    "end": 158.78
+  },
+  {
+    "word": "kurma",
+    "start": 158.78,
+    "end": 159.06
+  },
+  {
+    "word": "yang",
+    "start": 159.06,
+    "end": 159.2
+  },
+  {
+    "word": "masak",
+    "start": 159.2,
+    "end": 159.62
+  },
+  {
+    "word": "lagi",
+    "start": 159.62,
+    "end": 159.9
+  },
+  {
+    "word": "segar",
+    "start": 159.9,
+    "end": 160.3
+  },
+  {
+    "word": "kepadamu.",
+    "start": 160.3,
+    "end": 160.78
+  },
+  {
+    "word": "Kurma",
+    "start": 161.6,
+    "end": 161.98
+  },
+  {
+    "word": "ruthab",
+    "start": 161.98,
+    "end": 162.28
+  },
+  {
+    "word": "yang",
+    "start": 162.28,
+    "end": 162.42
+  },
+  {
+    "word": "matang",
+    "start": 162.42,
+    "end": 162.84
+  },
+  {
+    "word": "dan",
+    "start": 162.84,
+    "end": 163.0
+  },
+  {
+    "word": "segar",
+    "start": 163.0,
+    "end": 163.38
+  },
+  {
+    "word": "di",
+    "start": 163.38,
+    "end": 163.58
+  },
+  {
+    "word": "kawasan",
+    "start": 163.58,
+    "end": 163.88
+  },
+  {
+    "word": "Palestina",
+    "start": 163.88,
+    "end": 164.34
+  },
+  {
+    "word": "itu,",
+    "start": 164.34,
+    "end": 164.6
+  },
+  {
+    "word": "secara",
+    "start": 164.6,
+    "end": 165.0
+  },
+  {
+    "word": "alami",
+    "start": 165.0,
+    "end": 165.42
+  },
+  {
+    "word": "hanya",
+    "start": 165.42,
+    "end": 165.66
+  },
+  {
+    "word": "panen",
+    "start": 165.66,
+    "end": 166.1
+  },
+  {
+    "word": "di",
+    "start": 166.1,
+    "end": 166.22
+  },
+  {
+    "word": "puncak",
+    "start": 166.22,
+    "end": 166.54
+  },
+  {
+    "word": "musim",
+    "start": 166.54,
+    "end": 166.84
+  },
+  {
+    "word": "panas,",
+    "start": 166.84,
+    "end": 167.3
+  },
+  {
+    "word": "sekitar",
+    "start": 167.44,
+    "end": 167.66
+  },
+  {
+    "word": "bulan",
+    "start": 167.66,
+    "end": 168.0
+  },
+  {
+    "word": "Agustus",
+    "start": 168.0,
+    "end": 168.6
+  },
+  {
+    "word": "atau",
+    "start": 168.6,
+    "end": 168.78
+  },
+  {
+    "word": "September.",
+    "start": 168.78,
+    "end": 169.16
+  },
+  {
+    "word": "Bukan",
+    "start": 169.66,
+    "end": 170.0
+  },
+  {
+    "word": "di",
+    "start": 170.0,
+    "end": 170.12
+  },
+  {
+    "word": "puncak",
+    "start": 170.12,
+    "end": 170.34
+  },
+  {
+    "word": "musim",
+    "start": 170.34,
+    "end": 170.64
+  },
+  {
+    "word": "dingin,",
+    "start": 170.64,
+    "end": 170.96
+  },
+  {
+    "word": "akhir",
+    "start": 171.06,
+    "end": 171.26
+  },
+  {
+    "word": "Desember",
+    "start": 171.26,
+    "end": 171.74
+  },
+  {
+    "word": "atau",
+    "start": 171.74,
+    "end": 171.94
+  },
+  {
+    "word": "Januari.",
+    "start": 171.94,
+    "end": 172.36
+  },
+  {
+    "word": "Memang",
+    "start": 173.12,
+    "end": 173.46
+  },
+  {
+    "word": "ada",
+    "start": 173.46,
+    "end": 173.8
+  },
+  {
+    "word": "sebagian",
+    "start": 173.8,
+    "end": 174.24
+  },
+  {
+    "word": "riwayat",
+    "start": 174.24,
+    "end": 174.6
+  },
+  {
+    "word": "klasik",
+    "start": 174.6,
+    "end": 175.04
+  },
+  {
+    "word": "yang",
+    "start": 175.04,
+    "end": 175.18
+  },
+  {
+    "word": "menyebutnya",
+    "start": 175.18,
+    "end": 175.68
+  },
+  {
+    "word": "terjadi",
+    "start": 175.68,
+    "end": 176.04
+  },
+  {
+    "word": "di",
+    "start": 176.04,
+    "end": 176.16
+  },
+  {
+    "word": "musim",
+    "start": 176.16,
+    "end": 176.42
+  },
+  {
+    "word": "dingin",
+    "start": 176.42,
+    "end": 176.78
+  },
+  {
+    "word": "sebagai",
+    "start": 176.78,
+    "end": 177.04
+  },
+  {
+    "word": "mukjizat.",
+    "start": 177.04,
+    "end": 177.7
+  },
+  {
+    "word": "Namun,",
+    "start": 178.04,
+    "end": 178.42
+  },
+  {
+    "word": "para",
+    "start": 178.52,
+    "end": 178.66
+  },
+  {
+    "word": "mufasir",
+    "start": 178.66,
+    "end": 179.24
+  },
+  {
+    "word": "seperti",
+    "start": 179.24,
+    "end": 179.52
+  },
+  {
+    "word": "Syaikh",
+    "start": 179.52,
+    "end": 180.18
+  },
+  {
+    "word": "Al-Maraghi",
+    "start": 180.18,
+    "end": 180.78
+  },
+  {
+    "word": "menilai",
+    "start": 180.78,
+    "end": 181.26
+  },
+  {
+    "word": "riwayat",
+    "start": 181.26,
+    "end": 181.66
+  },
+  {
+    "word": "tersebut",
+    "start": 181.66,
+    "end": 182.0
+  },
+  {
+    "word": "tidak",
+    "start": 182.0,
+    "end": 182.28
+  },
+  {
+    "word": "punya",
+    "start": 182.28,
+    "end": 182.6
+  },
+  {
+    "word": "dalil",
+    "start": 182.6,
+    "end": 182.94
+  },
+  {
+    "word": "yang",
+    "start": 182.94,
+    "end": 183.1
+  },
+  {
+    "word": "kuat.",
+    "start": 183.1,
+    "end": 183.4
+  },
+  {
+    "word": "Lalu,",
+    "start": 184.06,
+    "end": 184.46
+  },
+  {
+    "word": "kenapa",
+    "start": 184.52,
+    "end": 184.82
+  },
+  {
+    "word": "Islam",
+    "start": 184.82,
+    "end": 185.1
+  },
+  {
+    "word": "punya",
+    "start": 185.1,
+    "end": 185.4
+  },
+  {
+    "word": "kalender",
+    "start": 185.4,
+    "end": 185.72
+  },
+  {
+    "word": "sendiri?",
+    "start": 185.72,
+    "end": 186.06
+  },
+  {
+    "word": "Karena",
+    "start": 186.6,
+    "end": 186.88
+  },
+  {
+    "word": "dalam",
+    "start": 186.88,
+    "end": 187.16
+  },
+  {
+    "word": "surat",
+    "start": 187.16,
+    "end": 187.52
+  },
+  {
+    "word": "At-Taubah",
+    "start": 187.52,
+    "end": 188.02
+  },
+  {
+    "word": "ayat",
+    "start": 188.02,
+    "end": 188.38
+  },
+  {
+    "word": "36,",
+    "start": 188.38,
+    "end": 188.74
+  },
+  {
+    "word": "Allah",
+    "start": 189.24,
+    "end": 189.4
+  },
+  {
+    "word": "berfirman,",
+    "start": 189.4,
+    "end": 189.9
+  },
+  {
+    "word": "Artinya,",
+    "start": 197.76,
+    "end": 198.44
+  },
+  {
+    "word": "sesungguhnya",
+    "start": 198.74,
+    "end": 199.22
+  },
+  {
+    "word": "bilangan",
+    "start": 199.22,
+    "end": 199.5
+  },
+  {
+    "word": "bulan",
+    "start": 199.5,
+    "end": 199.92
+  },
+  {
+    "word": "di",
+    "start": 199.92,
+    "end": 200.08
+  },
+  {
+    "word": "sisi",
+    "start": 200.08,
+    "end": 200.24
+  },
+  {
+    "word": "Allah",
+    "start": 200.24,
+    "end": 200.54
+  },
+  {
+    "word": "ialah",
+    "start": 200.54,
+    "end": 200.92
+  },
+  {
+    "word": "12",
+    "start": 200.92,
+    "end": 201.2
+  },
+  {
+    "word": "bulan",
+    "start": 201.2,
+    "end": 201.8
+  },
+  {
+    "word": "dalam",
+    "start": 201.8,
+    "end": 201.98
+  },
+  {
+    "word": "ketetapan",
+    "start": 201.98,
+    "end": 202.42
+  },
+  {
+    "word": "Allah.",
+    "start": 202.42,
+    "end": 202.7
+  },
+  {
+    "word": "Para",
+    "start": 203.34,
+    "end": 203.62
+  },
+  {
+    "word": "ulama",
+    "start": 203.62,
+    "end": 203.86
+  },
+  {
+    "word": "Tafsir",
+    "start": 203.86,
+    "end": 204.22
+  },
+  {
+    "word": "menegaskan,",
+    "start": 204.22,
+    "end": 204.82
+  },
+  {
+    "word": "patokan",
+    "start": 205.02,
+    "end": 205.42
+  },
+  {
+    "word": "bulan",
+    "start": 205.42,
+    "end": 205.8
+  },
+  {
+    "word": "untuk",
+    "start": 205.8,
+    "end": 205.98
+  },
+  {
+    "word": "ibadah",
+    "start": 205.98,
+    "end": 206.38
+  },
+  {
+    "word": "umat",
+    "start": 206.38,
+    "end": 206.6
+  },
+  {
+    "word": "Islam",
+    "start": 206.6,
+    "end": 206.92
+  },
+  {
+    "word": "adalah",
+    "start": 206.92,
+    "end": 207.28
+  },
+  {
+    "word": "peredaran",
+    "start": 207.28,
+    "end": 207.78
+  },
+  {
+    "word": "bulan",
+    "start": 207.78,
+    "end": 208.22
+  },
+  {
+    "word": "atau",
+    "start": 208.22,
+    "end": 208.44
+  },
+  {
+    "word": "qamariyah.",
+    "start": 208.44,
+    "end": 208.92
+  },
+  {
+    "word": "Kemudian",
+    "start": 209.64,
+    "end": 210.2
+  },
+  {
+    "word": "di",
+    "start": 210.2,
+    "end": 210.36
+  },
+  {
+    "word": "masa",
+    "start": 210.36,
+    "end": 210.52
+  },
+  {
+    "word": "Khalifah",
+    "start": 210.52,
+    "end": 210.98
+  },
+  {
+    "word": "Umar",
+    "start": 210.98,
+    "end": 211.26
+  },
+  {
+    "word": "bin",
+    "start": 211.26,
+    "end": 211.38
+  },
+  {
+    "word": "Khaththab,",
+    "start": 211.38,
+    "end": 211.74
+  },
+  {
+    "word": "para",
+    "start": 211.96,
+    "end": 212.04
+  },
+  {
+    "word": "sahabat",
+    "start": 212.04,
+    "end": 212.4
+  },
+  {
+    "word": "bermusyawarah",
+    "start": 212.4,
+    "end": 213.08
+  },
+  {
+    "word": "dan",
+    "start": 213.08,
+    "end": 213.28
+  },
+  {
+    "word": "sepakat",
+    "start": 213.28,
+    "end": 213.76
+  },
+  {
+    "word": "menjadikan",
+    "start": 213.76,
+    "end": 214.2
+  },
+  {
+    "word": "peristiwa",
+    "start": 214.2,
+    "end": 214.74
+  },
+  {
+    "word": "hijrah",
+    "start": 214.74,
+    "end": 215.08
+  },
+  {
+    "word": "Nabi",
+    "start": 215.08,
+    "end": 215.36
+  },
+  {
+    "word": "Muhammad",
+    "start": 215.36,
+    "end": 215.7
+  },
+  {
+    "word": "ke",
+    "start": 215.7,
+    "end": 215.9
+  },
+  {
+    "word": "Madinah",
+    "start": 215.9,
+    "end": 216.22
+  },
+  {
+    "word": "sebagai",
+    "start": 216.22,
+    "end": 216.58
+  },
+  {
+    "word": "awal",
+    "start": 216.58,
+    "end": 217.14
+  },
+  {
+    "word": "tahun",
+    "start": 217.14,
+    "end": 217.32
+  },
+  {
+    "word": "Islam,",
+    "start": 217.32,
+    "end": 217.74
+  },
+  {
+    "word": "dimulai",
+    "start": 217.92,
+    "end": 218.36
+  },
+  {
+    "word": "dari",
+    "start": 218.36,
+    "end": 218.54
+  },
+  {
+    "word": "bulan",
+    "start": 218.54,
+    "end": 218.88
+  },
+  {
+    "word": "Muharram.",
+    "start": 218.88,
+    "end": 219.36
+  },
+  {
+    "word": "Nah,",
+    "start": 219.96,
+    "end": 220.16
+  },
+  {
+    "word": "pertanyaan",
+    "start": 220.42,
+    "end": 220.88
+  },
+  {
+    "word": "yang",
+    "start": 220.88,
+    "end": 220.98
+  },
+  {
+    "word": "paling",
+    "start": 220.98,
+    "end": 221.2
+  },
+  {
+    "word": "sering",
+    "start": 221.2,
+    "end": 221.4
+  },
+  {
+    "word": "muncul,",
+    "start": 221.4,
+    "end": 221.74
+  },
+  {
+    "word": "boleh",
+    "start": 222.02,
+    "end": 222.28
+  },
+  {
+    "word": "nggak",
+    "start": 222.28,
+    "end": 222.46
+  },
+  {
+    "word": "sih",
+    "start": 222.46,
+    "end": 222.62
+  },
+  {
+    "word": "kita",
+    "start": 222.62,
+    "end": 222.8
+  },
+  {
+    "word": "pakai",
+    "start": 222.8,
+    "end": 223.04
+  },
+  {
+    "word": "kalender",
+    "start": 223.04,
+    "end": 223.36
+  },
+  {
+    "word": "Masehi?",
+    "start": 223.36,
+    "end": 223.7
+  },
+  {
+    "word": "Tenang,",
+    "start": 223.7,
+    "end": 224.68
+  },
+  {
+    "word": "fikih",
+    "start": 224.94,
+    "end": 225.24
+  },
+  {
+    "word": "Islam",
+    "start": 225.24,
+    "end": 225.54
+  },
+  {
+    "word": "itu",
+    "start": 225.54,
+    "end": 225.82
+  },
+  {
+    "word": "sangat",
+    "start": 225.82,
+    "end": 226.04
+  },
+  {
+    "word": "jelas",
+    "start": 226.04,
+    "end": 226.58
+  },
+  {
+    "word": "dan",
+    "start": 226.58,
+    "end": 226.82
+  },
+  {
+    "word": "realistis.",
+    "start": 226.82,
+    "end": 227.56
+  },
+  {
+    "word": "Dalam",
+    "start": 227.98,
+    "end": 228.3
+  },
+  {
+    "word": "mazhab",
+    "start": 228.3,
+    "end": 228.56
+  },
+  {
+    "word": "Syafi'i,",
+    "start": 228.56,
+    "end": 229.1
+  },
+  {
+    "word": "seperti",
+    "start": 229.28,
+    "end": 229.48
+  },
+  {
+    "word": "ditegaskan",
+    "start": 229.48,
+    "end": 230.16
+  },
+  {
+    "word": "Imam",
+    "start": 230.16,
+    "end": 230.34
+  },
+  {
+    "word": "An-Nawawi",
+    "start": 230.34,
+    "end": 230.78
+  },
+  {
+    "word": "dan",
+    "start": 230.78,
+    "end": 231.06
+  },
+  {
+    "word": "Imam",
+    "start": 231.06,
+    "end": 231.34
+  },
+  {
+    "word": "Ar-Ramli,",
+    "start": 231.34,
+    "end": 231.88
+  },
+  {
+    "word": "ada",
+    "start": 232.38,
+    "end": 232.56
+  },
+  {
+    "word": "pemilahan",
+    "start": 232.56,
+    "end": 233.02
+  },
+  {
+    "word": "tegas",
+    "start": 233.02,
+    "end": 233.42
+  },
+  {
+    "word": "antara",
+    "start": 233.42,
+    "end": 233.9
+  },
+  {
+    "word": "ibadah",
+    "start": 233.9,
+    "end": 234.5
+  },
+  {
+    "word": "dan",
+    "start": 234.5,
+    "end": 234.72
+  },
+  {
+    "word": "muamalah.",
+    "start": 234.72,
+    "end": 235.24
+  },
+  {
+    "word": "Untuk",
+    "start": 235.8,
+    "end": 236.18
+  },
+  {
+    "word": "urusan",
+    "start": 236.18,
+    "end": 236.44
+  },
+  {
+    "word": "ibadah,",
+    "start": 236.44,
+    "end": 237.04
+  },
+  {
+    "word": "seperti",
+    "start": 237.14,
+    "end": 237.36
+  },
+  {
+    "word": "puasa",
+    "start": 237.36,
+    "end": 237.74
+  },
+  {
+    "word": "Ramadan,",
+    "start": 237.74,
+    "end": 238.22
+  },
+  {
+    "word": "haji,",
+    "start": 238.6,
+    "end": 238.98
+  },
+  {
+    "word": "haul",
+    "start": 239.3,
+    "end": 239.48
+  },
+  {
+    "word": "zakat,",
+    "start": 239.48,
+    "end": 240.0
+  },
+  {
+    "word": "dan",
+    "start": 240.16,
+    "end": 240.2
+  },
+  {
+    "word": "masa",
+    "start": 240.2,
+    "end": 240.42
+  },
+  {
+    "word": "iddah,",
+    "start": 240.42,
+    "end": 240.88
+  },
+  {
+    "word": "kita",
+    "start": 241.26,
+    "end": 241.42
+  },
+  {
+    "word": "wajib",
+    "start": 241.42,
+    "end": 241.88
+  },
+  {
+    "word": "memakai",
+    "start": 241.88,
+    "end": 242.32
+  },
+  {
+    "word": "kalender",
+    "start": 242.32,
+    "end": 242.62
+  },
+  {
+    "word": "Hijriah.",
+    "start": 242.62,
+    "end": 243.12
+  },
+  {
+    "word": "Sebaliknya,",
+    "start": 243.7,
+    "end": 244.34
+  },
+  {
+    "word": "untuk",
+    "start": 244.56,
+    "end": 244.7
+  },
+  {
+    "word": "urusan",
+    "start": 244.7,
+    "end": 245.04
+  },
+  {
+    "word": "duniawi,",
+    "start": 245.04,
+    "end": 245.64
+  },
+  {
+    "word": "seperti",
+    "start": 245.86,
+    "end": 246.02
+  },
+  {
+    "word": "administrasi,",
+    "start": 246.02,
+    "end": 246.92
+  },
+  {
+    "word": "kontrak",
+    "start": 247.22,
+    "end": 247.5
+  },
+  {
+    "word": "kerja,",
+    "start": 247.5,
+    "end": 248.0
+  },
+  {
+    "word": "atau",
+    "start": 248.32,
+    "end": 248.52
+  },
+  {
+    "word": "jatuh",
+    "start": 248.52,
+    "end": 248.88
+  },
+  {
+    "word": "tempo",
+    "start": 248.88,
+    "end": 249.08
+  },
+  {
+    "word": "bisnis,",
+    "start": 249.08,
+    "end": 249.56
+  },
+  {
+    "word": "memakai",
+    "start": 249.96,
+    "end": 250.34
+  },
+  {
+    "word": "kalender",
+    "start": 250.34,
+    "end": 250.68
+  },
+  {
+    "word": "Masehi",
+    "start": 250.68,
+    "end": 251.08
+  },
+  {
+    "word": "hukumnya",
+    "start": 251.08,
+    "end": 251.64
+  },
+  {
+    "word": "boleh",
+    "start": 251.64,
+    "end": 252.2
+  },
+  {
+    "word": "dan",
+    "start": 252.2,
+    "end": 252.34
+  },
+  {
+    "word": "sah",
+    "start": 252.34,
+    "end": 252.64
+  },
+  {
+    "word": "karena",
+    "start": 252.64,
+    "end": 253.28
+  },
+  {
+    "word": "hitungannya",
+    "start": 253.28,
+    "end": 253.74
+  },
+  {
+    "word": "jelas",
+    "start": 253.74,
+    "end": 254.08
+  },
+  {
+    "word": "dan",
+    "start": 254.08,
+    "end": 254.3
+  },
+  {
+    "word": "terukur.",
+    "start": 254.3,
+    "end": 254.74
+  },
+  {
+    "word": "Namun,",
+    "start": 255.32,
+    "end": 256.0
+  },
+  {
+    "word": "ada",
+    "start": 256.2,
+    "end": 256.46
+  },
+  {
+    "word": "satu",
+    "start": 256.46,
+    "end": 256.74
+  },
+  {
+    "word": "garis",
+    "start": 256.74,
+    "end": 256.96
+  },
+  {
+    "word": "batas",
+    "start": 256.96,
+    "end": 257.36
+  },
+  {
+    "word": "yang",
+    "start": 257.36,
+    "end": 257.52
+  },
+  {
+    "word": "harus",
+    "start": 257.52,
+    "end": 257.94
+  },
+  {
+    "word": "kita",
+    "start": 257.94,
+    "end": 258.18
+  },
+  {
+    "word": "jaga",
+    "start": 258.18,
+    "end": 258.44
+  },
+  {
+    "word": "baik-baik,",
+    "start": 258.44,
+    "end": 258.92
+  },
+  {
+    "word": "yaitu",
+    "start": 259.28,
+    "end": 259.66
+  },
+  {
+    "word": "larangan",
+    "start": 259.66,
+    "end": 260.02
+  },
+  {
+    "word": "tasyabbuh",
+    "start": 260.02,
+    "end": 260.8
+  },
+  {
+    "word": "atau",
+    "start": 260.8,
+    "end": 261.24
+  },
+  {
+    "word": "menyerupai",
+    "start": 261.24,
+    "end": 261.76
+  },
+  {
+    "word": "kaum",
+    "start": 261.76,
+    "end": 261.94
+  },
+  {
+    "word": "lain",
+    "start": 261.94,
+    "end": 262.26
+  },
+  {
+    "word": "dalam",
+    "start": 262.26,
+    "end": 262.54
+  },
+  {
+    "word": "hal",
+    "start": 262.54,
+    "end": 262.84
+  },
+  {
+    "word": "yang",
+    "start": 262.84,
+    "end": 263.04
+  },
+  {
+    "word": "menjadi",
+    "start": 263.04,
+    "end": 263.32
+  },
+  {
+    "word": "ciri",
+    "start": 263.32,
+    "end": 263.74
+  },
+  {
+    "word": "khas",
+    "start": 263.74,
+    "end": 263.94
+  },
+  {
+    "word": "agama",
+    "start": 263.94,
+    "end": 264.4
+  },
+  {
+    "word": "dan",
+    "start": 264.4,
+    "end": 264.6
+  },
+  {
+    "word": "ritual",
+    "start": 264.6,
+    "end": 264.98
+  },
+  {
+    "word": "mereka.",
+    "start": 264.98,
+    "end": 265.28
+  },
+  {
+    "word": "Rasulullah",
+    "start": 266.2,
+    "end": 266.8
+  },
+  {
+    "word": "Bersabda,",
+    "start": 266.8,
+    "end": 267.3
+  },
+  {
+    "word": "dalam",
+    "start": 267.64,
+    "end": 267.66
+  },
+  {
+    "word": "hadis",
+    "start": 267.66,
+    "end": 267.94
+  },
+  {
+    "word": "riwayat",
+    "start": 267.94,
+    "end": 268.34
+  },
+  {
+    "word": "Abu",
+    "start": 268.34,
+    "end": 268.5
+  },
+  {
+    "word": "Dawud,",
+    "start": 268.5,
+    "end": 268.84
+  },
+  {
+    "word": "Artinya,",
+    "start": 272.52,
+    "end": 273.06
+  },
+  {
+    "word": "barang",
+    "start": 273.4,
+    "end": 273.72
+  },
+  {
+    "word": "siapa",
+    "start": 273.72,
+    "end": 274.04
+  },
+  {
+    "word": "menyerupai",
+    "start": 274.04,
+    "end": 274.54
+  },
+  {
+    "word": "suatu",
+    "start": 274.54,
+    "end": 274.8
+  },
+  {
+    "word": "kaum,",
+    "start": 274.8,
+    "end": 275.1
+  },
+  {
+    "word": "maka",
+    "start": 275.42,
+    "end": 275.68
+  },
+  {
+    "word": "ia",
+    "start": 275.68,
+    "end": 275.78
+  },
+  {
+    "word": "termasuk",
+    "start": 275.78,
+    "end": 276.24
+  },
+  {
+    "word": "bagian",
+    "start": 276.24,
+    "end": 276.74
+  },
+  {
+    "word": "dari",
+    "start": 276.74,
+    "end": 276.96
+  },
+  {
+    "word": "mereka.",
+    "start": 276.96,
+    "end": 277.28
+  },
+  {
+    "word": "Karena",
+    "start": 277.94,
+    "end": 278.42
+  },
+  {
+    "word": "itulah",
+    "start": 278.42,
+    "end": 278.98
+  },
+  {
+    "word": "para",
+    "start": 278.98,
+    "end": 279.36
+  },
+  {
+    "word": "ulama",
+    "start": 279.36,
+    "end": 279.66
+  },
+  {
+    "word": "fikih",
+    "start": 279.66,
+    "end": 279.92
+  },
+  {
+    "word": "Syafi'i,",
+    "start": 279.92,
+    "end": 280.68
+  },
+  {
+    "word": "seperti",
+    "start": 280.76,
+    "end": 280.98
+  },
+  {
+    "word": "Syaikh",
+    "start": 280.98,
+    "end": 281.36
+  },
+  {
+    "word": "Ibrahim",
+    "start": 281.36,
+    "end": 281.66
+  },
+  {
+    "word": "Al-Bajuri,",
+    "start": 281.66,
+    "end": 282.3
+  },
+  {
+    "word": "menegaskan",
+    "start": 282.3,
+    "end": 283.2
+  },
+  {
+    "word": "bahwa",
+    "start": 283.2,
+    "end": 283.48
+  },
+  {
+    "word": "ikut",
+    "start": 283.48,
+    "end": 283.78
+  },
+  {
+    "word": "ikutan",
+    "start": 283.78,
+    "end": 284.08
+  },
+  {
+    "word": "merayakan",
+    "start": 284.08,
+    "end": 284.76
+  },
+  {
+    "word": "atau",
+    "start": 284.76,
+    "end": 285.14
+  },
+  {
+    "word": "menyamai",
+    "start": 285.14,
+    "end": 285.6
+  },
+  {
+    "word": "syiar",
+    "start": 285.6,
+    "end": 286.08
+  },
+  {
+    "word": "hari",
+    "start": 286.08,
+    "end": 286.36
+  },
+  {
+    "word": "raya",
+    "start": 286.36,
+    "end": 286.56
+  },
+  {
+    "word": "keagamaan",
+    "start": 286.56,
+    "end": 287.18
+  },
+  {
+    "word": "non-Muslim",
+    "start": 287.18,
+    "end": 287.64
+  },
+  {
+    "word": "hukumnya",
+    "start": 287.64,
+    "end": 288.4
+  },
+  {
+    "word": "haram.",
+    "start": 288.4,
+    "end": 288.9
+  },
+  {
+    "word": "Jadi,",
+    "start": 289.38,
+    "end": 289.86
+  },
+  {
+    "word": "memakai",
+    "start": 290.32,
+    "end": 290.62
+  },
+  {
+    "word": "kalendernya",
+    "start": 290.62,
+    "end": 291.22
+  },
+  {
+    "word": "untuk",
+    "start": 291.22,
+    "end": 291.44
+  },
+  {
+    "word": "urusan",
+    "start": 291.44,
+    "end": 291.78
+  },
+  {
+    "word": "administrasi",
+    "start": 291.78,
+    "end": 292.58
+  },
+  {
+    "word": "itu",
+    "start": 292.58,
+    "end": 292.84
+  },
+  {
+    "word": "boleh,",
+    "start": 292.84,
+    "end": 293.5
+  },
+  {
+    "word": "tapi",
+    "start": 293.5,
+    "end": 293.76
+  },
+  {
+    "word": "ikut",
+    "start": 293.76,
+    "end": 294.08
+  },
+  {
+    "word": "larut",
+    "start": 294.08,
+    "end": 294.44
+  },
+  {
+    "word": "dalam",
+    "start": 294.44,
+    "end": 294.66
+  },
+  {
+    "word": "hura-hura,",
+    "start": 294.66,
+    "end": 295.44
+  },
+  {
+    "word": "kemaksiatan,",
+    "start": 295.74,
+    "end": 296.58
+  },
+  {
+    "word": "atau",
+    "start": 296.78,
+    "end": 297.0
+  },
+  {
+    "word": "ritual",
+    "start": 297.0,
+    "end": 297.36
+  },
+  {
+    "word": "perayaan",
+    "start": 297.36,
+    "end": 297.98
+  },
+  {
+    "word": "yang",
+    "start": 297.98,
+    "end": 298.08
+  },
+  {
+    "word": "bukan",
+    "start": 298.08,
+    "end": 298.4
+  },
+  {
+    "word": "bagian",
+    "start": 298.4,
+    "end": 298.88
+  },
+  {
+    "word": "dari",
+    "start": 298.88,
+    "end": 299.08
+  },
+  {
+    "word": "syariat",
+    "start": 299.08,
+    "end": 299.42
+  },
+  {
+    "word": "kita,",
+    "start": 299.42,
+    "end": 299.72
+  },
+  {
+    "word": "itulah",
+    "start": 300.06,
+    "end": 300.58
+  },
+  {
+    "word": "yang",
+    "start": 300.58,
+    "end": 300.72
+  },
+  {
+    "word": "harus",
+    "start": 300.72,
+    "end": 300.94
+  },
+  {
+    "word": "dihindari.",
+    "start": 300.94,
+    "end": 301.4
+  },
+  {
+    "word": "Justru",
+    "start": 302.18,
+    "end": 302.7
+  },
+  {
+    "word": "di",
+    "start": 302.7,
+    "end": 302.9
+  },
+  {
+    "word": "momen-momen",
+    "start": 302.9,
+    "end": 303.36
+  },
+  {
+    "word": "pergantian",
+    "start": 303.36,
+    "end": 303.84
+  },
+  {
+    "word": "tahun,",
+    "start": 303.84,
+    "end": 304.2
+  },
+  {
+    "word": "ketika",
+    "start": 304.6,
+    "end": 304.8
+  },
+  {
+    "word": "banyak",
+    "start": 304.8,
+    "end": 305.02
+  },
+  {
+    "word": "orang",
+    "start": 305.02,
+    "end": 305.26
+  },
+  {
+    "word": "sedang",
+    "start": 305.26,
+    "end": 305.58
+  },
+  {
+    "word": "larut",
+    "start": 305.58,
+    "end": 305.92
+  },
+  {
+    "word": "dalam",
+    "start": 305.92,
+    "end": 306.12
+  },
+  {
+    "word": "pesta,",
+    "start": 306.12,
+    "end": 306.54
+  },
+  {
+    "word": "lalai",
+    "start": 307.02,
+    "end": 307.34
+  },
+  {
+    "word": "dan",
+    "start": 307.34,
+    "end": 307.5
+  },
+  {
+    "word": "melupakan",
+    "start": 307.5,
+    "end": 307.9
+  },
+  {
+    "word": "Allah,",
+    "start": 307.9,
+    "end": 308.24
+  },
+  {
+    "word": "di",
+    "start": 308.72,
+    "end": 308.96
+  },
+  {
+    "word": "situlah",
+    "start": 308.96,
+    "end": 309.2
+  },
+  {
+    "word": "peluang",
+    "start": 309.2,
+    "end": 309.52
+  },
+  {
+    "word": "emas",
+    "start": 309.52,
+    "end": 309.84
+  },
+  {
+    "word": "bagi",
+    "start": 309.84,
+    "end": 310.12
+  },
+  {
+    "word": "kita",
+    "start": 310.12,
+    "end": 310.34
+  },
+  {
+    "word": "untuk",
+    "start": 310.34,
+    "end": 310.58
+  },
+  {
+    "word": "memperbanyak",
+    "start": 310.58,
+    "end": 311.1
+  },
+  {
+    "word": "ibadah.",
+    "start": 311.1,
+    "end": 311.6
+  },
+  {
+    "word": "Entah",
+    "start": 311.6,
+    "end": 312.42
+  },
+  {
+    "word": "itu",
+    "start": 312.42,
+    "end": 312.58
+  },
+  {
+    "word": "dengan",
+    "start": 312.58,
+    "end": 312.76
+  },
+  {
+    "word": "zikir,",
+    "start": 312.76,
+    "end": 313.38
+  },
+  {
+    "word": "membaca",
+    "start": 313.64,
+    "end": 313.9
+  },
+  {
+    "word": "Al-Qur'an,",
+    "start": 313.9,
+    "end": 314.46
+  },
+  {
+    "word": "muhasabah",
+    "start": 314.82,
+    "end": 315.28
+  },
+  {
+    "word": "diri,",
+    "start": 315.28,
+    "end": 315.78
+  },
+  {
+    "word": "atau",
+    "start": 315.78,
+    "end": 316.0
+  },
+  {
+    "word": "bangun",
+    "start": 316.0,
+    "end": 316.36
+  },
+  {
+    "word": "salat",
+    "start": 316.36,
+    "end": 316.66
+  },
+  {
+    "word": "malam.",
+    "start": 316.66,
+    "end": 317.0
+  },
+  {
+    "word": "Kenapa",
+    "start": 317.8,
+    "end": 318.22
+  },
+  {
+    "word": "beribadah",
+    "start": 318.22,
+    "end": 318.7
+  },
+  {
+    "word": "di",
+    "start": 318.7,
+    "end": 318.82
+  },
+  {
+    "word": "saat",
+    "start": 318.82,
+    "end": 318.96
+  },
+  {
+    "word": "orang",
+    "start": 318.96,
+    "end": 319.2
+  },
+  {
+    "word": "lain",
+    "start": 319.2,
+    "end": 319.44
+  },
+  {
+    "word": "lalai",
+    "start": 319.44,
+    "end": 319.76
+  },
+  {
+    "word": "itu",
+    "start": 319.76,
+    "end": 319.92
+  },
+  {
+    "word": "begitu",
+    "start": 319.92,
+    "end": 320.14
+  },
+  {
+    "word": "istimewa?",
+    "start": 320.14,
+    "end": 320.74
+  },
+  {
+    "word": "Rasulullah",
+    "start": 321.4,
+    "end": 321.96
+  },
+  {
+    "word": "bersabda",
+    "start": 321.96,
+    "end": 322.48
+  },
+  {
+    "word": "dalam",
+    "start": 322.48,
+    "end": 322.74
+  },
+  {
+    "word": "hadis",
+    "start": 322.74,
+    "end": 323.02
+  },
+  {
+    "word": "shahih",
+    "start": 323.02,
+    "end": 323.3
+  },
+  {
+    "word": "riwayat",
+    "start": 323.3,
+    "end": 323.76
+  },
+  {
+    "word": "Imam",
+    "start": 323.76,
+    "end": 323.88
+  },
+  {
+    "word": "Muslim.",
+    "start": 323.88,
+    "end": 324.26
+  },
+  {
+    "word": "Artinya,",
+    "start": 328.46,
+    "end": 328.98
+  },
+  {
+    "word": "beribadah",
+    "start": 329.44,
+    "end": 329.96
+  },
+  {
+    "word": "di",
+    "start": 329.96,
+    "end": 330.1
+  },
+  {
+    "word": "tengah",
+    "start": 330.1,
+    "end": 330.34
+  },
+  {
+    "word": "masa",
+    "start": 330.34,
+    "end": 330.54
+  },
+  {
+    "word": "kekacauan",
+    "start": 330.54,
+    "end": 331.2
+  },
+  {
+    "word": "dan",
+    "start": 331.2,
+    "end": 331.34
+  },
+  {
+    "word": "kelalaian",
+    "start": 331.34,
+    "end": 331.76
+  },
+  {
+    "word": "itu",
+    "start": 331.76,
+    "end": 332.08
+  },
+  {
+    "word": "pahalanya",
+    "start": 332.08,
+    "end": 332.82
+  },
+  {
+    "word": "seperti",
+    "start": 332.82,
+    "end": 333.06
+  },
+  {
+    "word": "berhijrah",
+    "start": 333.06,
+    "end": 333.74
+  },
+  {
+    "word": "kepada",
+    "start": 333.74,
+    "end": 333.98
+  },
+  {
+    "word": "aku.",
+    "start": 333.98,
+    "end": 334.3
+  },
+  {
+    "word": "Imam",
+    "start": 334.8,
+    "end": 335.08
+  },
+  {
+    "word": "An-Nawawi",
+    "start": 335.08,
+    "end": 335.72
+  },
+  {
+    "word": "menjelaskan",
+    "start": 335.72,
+    "end": 336.34
+  },
+  {
+    "word": "bahwa",
+    "start": 336.34,
+    "end": 336.72
+  },
+  {
+    "word": "besarnya",
+    "start": 336.72,
+    "end": 337.36
+  },
+  {
+    "word": "pahala",
+    "start": 337.36,
+    "end": 337.92
+  },
+  {
+    "word": "ibadah",
+    "start": 337.92,
+    "end": 338.34
+  },
+  {
+    "word": "di",
+    "start": 338.34,
+    "end": 338.46
+  },
+  {
+    "word": "waktu",
+    "start": 338.46,
+    "end": 338.66
+  },
+  {
+    "word": "seperti",
+    "start": 338.66,
+    "end": 338.98
+  },
+  {
+    "word": "itu",
+    "start": 338.98,
+    "end": 339.4
+  },
+  {
+    "word": "adalah",
+    "start": 339.4,
+    "end": 339.98
+  },
+  {
+    "word": "karena",
+    "start": 339.98,
+    "end": 340.34
+  },
+  {
+    "word": "kebanyakan",
+    "start": 340.34,
+    "end": 340.76
+  },
+  {
+    "word": "orang",
+    "start": 340.76,
+    "end": 341.02
+  },
+  {
+    "word": "sedang",
+    "start": 341.02,
+    "end": 341.38
+  },
+  {
+    "word": "lalai",
+    "start": 341.38,
+    "end": 341.82
+  },
+  {
+    "word": "dan",
+    "start": 341.82,
+    "end": 342.08
+  },
+  {
+    "word": "sibuk",
+    "start": 342.08,
+    "end": 342.48
+  },
+  {
+    "word": "dengan",
+    "start": 342.48,
+    "end": 342.68
+  },
+  {
+    "word": "urusan",
+    "start": 342.68,
+    "end": 342.98
+  },
+  {
+    "word": "lain.",
+    "start": 342.98,
+    "end": 343.3
+  },
+  {
+    "word": "Sehingga",
+    "start": 343.68,
+    "end": 344.32
+  },
+  {
+    "word": "hanya",
+    "start": 344.32,
+    "end": 344.56
+  },
+  {
+    "word": "segelintir",
+    "start": 344.56,
+    "end": 345.1
+  },
+  {
+    "word": "orang",
+    "start": 345.1,
+    "end": 345.28
+  },
+  {
+    "word": "saja",
+    "start": 345.28,
+    "end": 345.64
+  },
+  {
+    "word": "yang",
+    "start": 345.64,
+    "end": 345.88
+  },
+  {
+    "word": "mau",
+    "start": 345.88,
+    "end": 346.0
+  },
+  {
+    "word": "meluangkan",
+    "start": 346.0,
+    "end": 346.6
+  },
+  {
+    "word": "hatinya",
+    "start": 346.6,
+    "end": 347.0
+  },
+  {
+    "word": "untuk",
+    "start": 347.0,
+    "end": 347.26
+  },
+  {
+    "word": "mengingat",
+    "start": 347.26,
+    "end": 347.66
+  },
+  {
+    "word": "Allah.",
+    "start": 347.66,
+    "end": 347.94
+  },
+  {
+    "word": "Ibnu",
+    "start": 348.82,
+    "end": 349.12
+  },
+  {
+    "word": "Rajab",
+    "start": 349.12,
+    "end": 349.42
+  },
+  {
+    "word": "Al-Hanbali",
+    "start": 349.42,
+    "end": 349.98
+  },
+  {
+    "word": "dalam",
+    "start": 349.98,
+    "end": 350.2
+  },
+  {
+    "word": "Kitab",
+    "start": 350.2,
+    "end": 350.52
+  },
+  {
+    "word": "Latha'if",
+    "start": 350.52,
+    "end": 351.04
+  },
+  {
+    "word": "Al-Ma'arif",
+    "start": 351.04,
+    "end": 351.62
+  },
+  {
+    "word": "juga",
+    "start": 351.62,
+    "end": 351.84
+  },
+  {
+    "word": "menambahkan",
+    "start": 351.84,
+    "end": 352.44
+  },
+  {
+    "word": "menghidupkan",
+    "start": 352.44,
+    "end": 353.5
+  },
+  {
+    "word": "waktu-waktu",
+    "start": 353.5,
+    "end": 354.06
+  },
+  {
+    "word": "kelalaian",
+    "start": 354.06,
+    "end": 354.62
+  },
+  {
+    "word": "dengan",
+    "start": 354.62,
+    "end": 354.84
+  },
+  {
+    "word": "ketaatan",
+    "start": 354.84,
+    "end": 355.52
+  },
+  {
+    "word": "sangat",
+    "start": 355.52,
+    "end": 356.02
+  },
+  {
+    "word": "dicintai",
+    "start": 356.02,
+    "end": 356.52
+  },
+  {
+    "word": "Allah.",
+    "start": 356.52,
+    "end": 356.84
+  },
+  {
+    "word": "Lebih",
+    "start": 357.32,
+    "end": 357.56
+  },
+  {
+    "word": "menjaga",
+    "start": 357.56,
+    "end": 357.84
+  },
+  {
+    "word": "keikhlasan",
+    "start": 357.84,
+    "end": 358.68
+  },
+  {
+    "word": "dan",
+    "start": 358.68,
+    "end": 358.92
+  },
+  {
+    "word": "bahkan",
+    "start": 358.92,
+    "end": 359.56
+  },
+  {
+    "word": "bisa",
+    "start": 359.56,
+    "end": 359.76
+  },
+  {
+    "word": "menjadi",
+    "start": 359.76,
+    "end": 360.1
+  },
+  {
+    "word": "sebab",
+    "start": 360.1,
+    "end": 360.4
+  },
+  {
+    "word": "tertolaknya",
+    "start": 360.4,
+    "end": 361.02
+  },
+  {
+    "word": "musibah.",
+    "start": 361.02,
+    "end": 361.54
+  },
+  {
+    "word": "Jadi,",
+    "start": 362.24,
+    "end": 362.66
+  },
+  {
+    "word": "yuk",
+    "start": 363.14,
+    "end": 363.28
+  },
+  {
+    "word": "kita",
+    "start": 363.28,
+    "end": 363.56
+  },
+  {
+    "word": "sikapi",
+    "start": 363.56,
+    "end": 363.82
+  },
+  {
+    "word": "dengan",
+    "start": 363.82,
+    "end": 364.0
+  },
+  {
+    "word": "bijak.",
+    "start": 364.0,
+    "end": 364.32
+  },
+  {
+    "word": "Tetap",
+    "start": 364.74,
+    "end": 365.02
+  },
+  {
+    "word": "gunakan",
+    "start": 365.02,
+    "end": 365.34
+  },
+  {
+    "word": "kalender",
+    "start": 365.34,
+    "end": 365.72
+  },
+  {
+    "word": "Masehi",
+    "start": 365.72,
+    "end": 366.14
+  },
+  {
+    "word": "untuk",
+    "start": 366.14,
+    "end": 366.44
+  },
+  {
+    "word": "kelancaran",
+    "start": 366.44,
+    "end": 366.84
+  },
+  {
+    "word": "kerja",
+    "start": 366.84,
+    "end": 367.28
+  },
+  {
+    "word": "dan",
+    "start": 367.28,
+    "end": 367.46
+  },
+  {
+    "word": "administrasi,",
+    "start": 367.46,
+    "end": 368.26
+  },
+  {
+    "word": "jaga",
+    "start": 368.26,
+    "end": 369.1
+  },
+  {
+    "word": "kesadaran",
+    "start": 369.1,
+    "end": 369.56
+  },
+  {
+    "word": "kalender",
+    "start": 369.56,
+    "end": 369.88
+  },
+  {
+    "word": "hijriah",
+    "start": 369.88,
+    "end": 370.4
+  },
+  {
+    "word": "untuk",
+    "start": 370.4,
+    "end": 370.54
+  },
+  {
+    "word": "seluruh",
+    "start": 370.54,
+    "end": 371.12
+  },
+  {
+    "word": "ibadah",
+    "start": 371.12,
+    "end": 371.48
+  },
+  {
+    "word": "kita,",
+    "start": 371.48,
+    "end": 371.7
+  },
+  {
+    "word": "hindari",
+    "start": 372.14,
+    "end": 372.56
+  },
+  {
+    "word": "tasyabbuh,",
+    "start": 372.56,
+    "end": 373.2
+  },
+  {
+    "word": "dan",
+    "start": 373.28,
+    "end": 373.44
+  },
+  {
+    "word": "jadikan",
+    "start": 373.44,
+    "end": 374.16
+  },
+  {
+    "word": "saat",
+    "start": 374.16,
+    "end": 374.44
+  },
+  {
+    "word": "banyak",
+    "start": 374.44,
+    "end": 374.76
+  },
+  {
+    "word": "orang",
+    "start": 374.76,
+    "end": 374.94
+  },
+  {
+    "word": "lalai",
+    "start": 374.94,
+    "end": 375.38
+  },
+  {
+    "word": "sebagai",
+    "start": 375.38,
+    "end": 375.58
+  },
+  {
+    "word": "waktu",
+    "start": 375.58,
+    "end": 376.0
+  },
+  {
+    "word": "terbaik",
+    "start": 376.0,
+    "end": 376.54
+  },
+  {
+    "word": "untuk",
+    "start": 376.54,
+    "end": 376.78
+  },
+  {
+    "word": "semakin",
+    "start": 376.78,
+    "end": 377.3
+  },
+  {
+    "word": "dekat",
+    "start": 377.3,
+    "end": 377.64
+  },
+  {
+    "word": "kepada",
+    "start": 377.64,
+    "end": 377.84
+  },
+  {
+    "word": "Allah.",
+    "start": 377.84,
+    "end": 378.14
+  }
+]
