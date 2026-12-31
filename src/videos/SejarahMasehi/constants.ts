@@ -13,33 +13,41 @@ export const SM_BG_PAPER = "images/bg_kertas_kosong.jpg";
 export const SM_WATERMARK = "images/watermark-mn-dark.png";
 
 export const SM_SFX = {
-  whoosh: { src: "audio/sfx/whoosh.wav", volume: 0.15 },
+  whoosh: { src: "audio/sfx/whoosh.wav", volume: 0.16 },
   pop: { src: "audio/sfx/pop.wav", volume: 0.2 },
-  cling: { src: "audio/sfx/cling.wav", volume: 0.15 },
-  centang: { src: "audio/sfx/centang.wav", volume: 0.2 },
-  tetot: { src: "audio/sfx/tetot.wav", volume: 0.15 },
+  cling: { src: "audio/sfx/cling.wav", volume: 0.16 },
+  centang: { src: "audio/sfx/centang.wav", volume: 0.22 },
+  tetot: { src: "audio/sfx/tetot.wav", volume: 0.16 },
 } as const;
 
+/** Unified palette aligned with 2d-edukasi.md + editorial kitab highlights */
 export const SM_COLORS = {
-  paperBase: "#F6F1E7",
-  paperCard: "#FCF9F2",
-  primary: "#1E2A24",
-  primaryMuted: "rgba(30, 42, 36, 0.72)",
-  primarySoft: "rgba(30, 42, 36, 0.12)",
-  gold: "#B38B4D",
-  goldSoft: "rgba(179, 139, 77, 0.16)",
-  goldHighlight: "rgba(179, 139, 77, 0.28)",
-  olive: "#3A5A40",
-  oliveSoft: "rgba(58, 90, 64, 0.12)",
+  paperBase: "#F7F4EE",
+  paperCard: "#FDFCF9",
+  paperMuted: "#EFEAE0",
+  border: "#DDD6C7",
+  primary: "#1E1D1B",
+  primaryMuted: "#57524A",
+  primarySoft: "rgba(30, 29, 27, 0.14)",
+  sage: "#2C5E4F",
+  sageSoft: "#E3ECE8",
+  gold: "#C8A96B",
+  goldDeep: "#9C7332",
+  goldSoft: "#F5EEE0",
+  stabilo: "#FFDC36",
+  terracotta: "#A3482C",
   brick: "#8C3B32",
-  brickSoft: "rgba(140, 59, 50, 0.12)",
+  brickSoft: "#F7ECEA",
+  // Aliases kept compatible
+  olive: "#2C5E4F",
+  oliveSoft: "#E3ECE8",
 } as const;
 
 export const SM_SAFE = {
-  left: 60,
-  right: 60,
-  top: 108,
-  bottom: 210,
+  left: 72,
+  right: 72,
+  top: 132,
+  bottom: 280,
 } as const;
 
 export interface HighlightRect {
@@ -60,6 +68,7 @@ export interface KitabAsset {
   scanWidth: number;
   scanHeight: number;
   label: string;
+  caption: string; // concise Indonesian takeaway shown inside manuscript card
   highlights: HighlightRect[];
 }
 
@@ -72,11 +81,13 @@ export const SM_KITAB = {
     scanSrc: "sejarah-masehi/kitab/crop_maraghi_16_45.png",
     scanWidth: 848,
     scanHeight: 304,
-    label: "Tafsir Al-Maraghi, Juz 16, Hlm. 45",
+    label: "Juz 16, Hlm. 45",
+    caption:
+      "“Riwayat bahwa pohon kurma itu berbuah di musim dingin tidak memiliki dalil yang kuat.”",
     highlights: [
-      { left: 0.47, top: 42.11, width: 7.55, height: 15.79, triggerSec: 179.9, durationSec: 0.35 },
-      { left: 82.78, top: 60.53, width: 16.27, height: 15.79, triggerSec: 180.25, durationSec: 0.5 },
-      { left: 61.79, top: 81.58, width: 37.26, height: 15.79, triggerSec: 181.26, durationSec: 0.9 },
+      { left: 0.47, top: 42.11, width: 7.55, height: 15.79, triggerSec: 180.5, durationSec: 0.35 },
+      { left: 82.78, top: 60.53, width: 16.27, height: 15.79, triggerSec: 180.85, durationSec: 0.5 },
+      { left: 61.79, top: 81.58, width: 37.26, height: 15.79, triggerSec: 181.6, durationSec: 0.9 },
     ],
   },
   fathulBari: {
@@ -87,11 +98,13 @@ export const SM_KITAB = {
     scanSrc: "sejarah-masehi/kitab/crop_fathul_bari_11_511.png",
     scanWidth: 816,
     scanHeight: 352,
-    label: "Fath Al-Bari, Juz 11, Hlm. 511–512",
+    label: "Juz 11, Hlm. 511–512",
+    caption:
+      "“Hijrah memisahkan hak dan batil — lalu Umar r.a. menetapkan awal tahun dari Muharram.”",
     highlights: [
-      { left: 25.0, top: 47.16, width: 45.34, height: 14.2, triggerSec: 213.76, durationSec: 1.0 },
-      { left: 1.47, top: 62.5, width: 41.67, height: 14.2, triggerSec: 217.92, durationSec: 0.8 },
-      { left: 58.82, top: 86.36, width: 39.22, height: 13.07, triggerSec: 218.72, durationSec: 0.7 },
+      { left: 25.0, top: 47.16, width: 45.34, height: 14.2, triggerSec: 213.6, durationSec: 0.95 },
+      { left: 1.47, top: 62.5, width: 41.67, height: 14.2, triggerSec: 216.2, durationSec: 0.8 },
+      { left: 58.82, top: 86.36, width: 39.22, height: 13.07, triggerSec: 217.1, durationSec: 0.7 },
     ],
   },
   majmu: {
@@ -102,10 +115,12 @@ export const SM_KITAB = {
     scanSrc: "sejarah-masehi/kitab/crop_majmu_12_187.png",
     scanWidth: 872,
     scanHeight: 230,
-    label: "Al-Majmu', Juz 12, Hlm. 187",
+    label: "Juz 12, Hlm. 187",
+    caption:
+      "“Penanggalan bulan Persia/Romawi boleh karena jelas; namun menautkan ke hari raya agama lain tidak sah.”",
     highlights: [
-      { left: 25.69, top: 1.74, width: 68.35, height: 17.39, triggerSec: 232.38, durationSec: 1.0 },
-      { left: 26.15, top: 77.39, width: 67.89, height: 19.13, triggerSec: 235.8, durationSec: 1.0 },
+      { left: 25.69, top: 1.74, width: 68.35, height: 17.39, triggerSec: 232.1, durationSec: 0.95 },
+      { left: 26.15, top: 77.39, width: 67.89, height: 19.13, triggerSec: 233.6, durationSec: 0.95 },
     ],
   },
   nihayah: {
@@ -116,10 +131,12 @@ export const SM_KITAB = {
     scanSrc: "sejarah-masehi/kitab/crop_nihayah_4_191.png",
     scanWidth: 844,
     scanHeight: 122,
-    label: "Nihayat Al-Muhtaj, Juz 4, Hlm. 191",
+    label: "Juz 4, Hlm. 191",
+    caption:
+      "“Bila pihak berakad menetapkan bulan Arab, Persia, atau Romawi, hukumnya sah karena terukur.”",
     highlights: [
-      { left: 5.69, top: 1.64, width: 54.03, height: 32.79, triggerSec: 245.86, durationSec: 1.0 },
-      { left: 26.6, top: 65.57, width: 59.6, height: 32.79, triggerSec: 249.96, durationSec: 1.0 },
+      { left: 5.69, top: 1.64, width: 54.03, height: 32.79, triggerSec: 251.4, durationSec: 0.95 },
+      { left: 26.6, top: 65.57, width: 59.6, height: 32.79, triggerSec: 252.9, durationSec: 0.95 },
     ],
   },
   bajuri: {
@@ -130,10 +147,12 @@ export const SM_KITAB = {
     scanSrc: "sejarah-masehi/kitab/crop_bajuri_2_234.png",
     scanWidth: 900,
     scanHeight: 192,
-    label: "Hasyiyah Al-Bajuri, Juz 2, Hlm. 234",
+    label: "Juz 2, Hlm. 234",
+    caption:
+      "“Turut serta menyerupai atau merayakan hari raya keagamaan non-Muslim termasuk maksiat (ta'zir).”",
     highlights: [
-      { left: 4.89, top: 2.08, width: 44.89, height: 22.92, triggerSec: 282.3, durationSec: 0.9 },
-      { left: 6.44, top: 70.83, width: 36.89, height: 22.92, triggerSec: 284.08, durationSec: 1.0 },
+      { left: 4.89, top: 2.08, width: 44.89, height: 22.92, triggerSec: 282.8, durationSec: 0.9 },
+      { left: 6.44, top: 70.83, width: 36.89, height: 22.92, triggerSec: 284.4, durationSec: 1.0 },
     ],
   },
   lathaif: {
@@ -144,11 +163,13 @@ export const SM_KITAB = {
     scanSrc: "sejarah-masehi/kitab/crop_lathaif_52.png",
     scanWidth: 848,
     scanHeight: 224,
-    label: "Mukhtashar Latha'if Al-Ma'arif, Hlm. 52",
+    label: "Mukhtashar, Hlm. 52",
+    caption:
+      "“Seorang hamba yang tekun beribadah di tengah kelalaian manusia dapat menjadi sebab tertolaknya bala.”",
     highlights: [
-      { left: 0.94, top: 1.79, width: 22.41, height: 24.11, triggerSec: 350.52, durationSec: 0.5 },
-      { left: 73.35, top: 27.68, width: 25.24, height: 23.21, triggerSec: 351.04, durationSec: 0.6 },
-      { left: 0.94, top: 51.79, width: 83.96, height: 23.21, triggerSec: 358.92, durationSec: 1.1 },
+      { left: 0.94, top: 1.79, width: 22.41, height: 24.11, triggerSec: 350.8, durationSec: 0.5 },
+      { left: 73.35, top: 27.68, width: 25.24, height: 23.21, triggerSec: 351.3, durationSec: 0.6 },
+      { left: 0.94, top: 51.79, width: 83.96, height: 23.21, triggerSec: 353.0, durationSec: 1.05 },
     ],
   },
 } satisfies Record<string, KitabAsset>;
@@ -166,39 +187,7 @@ export const SM_EXTRA_COVERS = {
   muslim: "sejarah-masehi/kitab/sampul_muslim.jpg",
 } as const;
 
-/**
- * Verified silence-delimited Arabic recitation windows (hide bottom subtitle).
- */
-export const SM_ARABIC_WINDOWS: Array<{
-  id: string;
-  label: string;
-  startSec: number;
-  endSec: number;
-}> = [
-  { id: "maryam25", label: "QS. Maryam: 25", startSec: 145.6, endSec: 153.4 },
-  { id: "attaubah36", label: "QS. At-Taubah: 36", startSec: 190.2, endSec: 197.7 },
-  { id: "abudawud", label: "HR. Abu Dawud", startSec: 269.1, endSec: 272.45 },
-  { id: "muslim", label: "HR. Muslim", startSec: 324.5, endSec: 328.4 },
-];
-
-export interface SceneTiming {
-  id: string;
-  startSec: number;
-  endSec: number;
-}
-
-export const SM_SCENES: Record<
-  | "scene0"
-  | "scene1"
-  | "scene2"
-  | "scene3"
-  | "scene4"
-  | "scene5"
-  | "scene6"
-  | "scene7"
-  | "scene8",
-  SceneTiming
-> = {
+export const SM_SCENES = {
   scene0: { id: "Scene0Hook", startSec: 0.0, endSec: 20.26 },
   scene1: { id: "Scene1Romawi", startSec: 20.26, endSec: 55.26 },
   scene2: { id: "Scene2Gregorius", startSec: 55.26, endSec: 115.16 },
@@ -208,7 +197,40 @@ export const SM_SCENES: Record<
   scene6: { id: "Scene6Tasyabbuh", startSec: 255.32, endSec: 302.18 },
   scene7: { id: "Scene7IbadahLalai", startSec: 302.18, endSec: 362.24 },
   scene8: { id: "Scene8Ending", startSec: 362.24, endSec: 378.47 },
-};
+} as const;
+
+/**
+ * Windows where bottom subtitle MUST BE HIDDEN because the viewer is already
+ * reading a Tasyjir tree, Arabic verse, full-width Kitab card, or checklist!
+ * Subtitle shows ONLY during pure animated illustration / narrative moments.
+ */
+export const SM_NO_SUBTITLE_WINDOWS: Array<{ label: string; startSec: number; endSec: number }> = [
+  // Scene 0: Hook title cards visible when questions appear (keep subtitle only during opening sentence 0..8.1s)
+  { label: "s0_questions", startSec: 8.1, endSec: 20.26 },
+  // Scene 1: Tasyjir timeline (subtitle runs during pure sundial intro 20.26..26.5s)
+  { label: "s1_tasyjir", startSec: 26.5, endSec: 55.26 },
+  // Scene 2: Drift stats & Oct 1582 leap calendar (subtitle runs during pure orbit intro 55.26..63.6s)
+  { label: "s2_stats_leap", startSec: 63.6, endSec: 115.16 },
+  // Scene 3: Comparison cards, QS. Maryam:25 Arabic, Maraghi Kitab card (subtitle runs during pure swaying palm 161.2..169.3s)
+  { label: "s3_intro_cmp", startSec: 119.5, endSec: 136.2 },
+  { label: "s3_maryam_ayah", startSec: 142.4, endSec: 161.2 },
+  { label: "s3_season_cmp", startSec: 169.3, endSec: 177.8 },
+  { label: "s3_maraghi_kitab", startSec: 177.8, endSec: 184.06 },
+  // Scene 4: QS. At-Taubah:36 Arabic, Fath Al-Bari Kitab card & mini-tasyjir (subtitle runs during pure Hilal night sky 197.8..209.4s)
+  { label: "s4_attaubah_ayah", startSec: 186.8, endSec: 197.8 },
+  { label: "s4_fath_and_tasyjir", startSec: 209.4, endSec: 219.96 },
+  // Scene 5: Full Tasyjir Fikih + Al-Majmu' + Nihayat Al-Muhtaj (no subtitle except brief question 220..227.5s)
+  { label: "s5_all_tasyjir_kitab", startSec: 227.5, endSec: 255.32 },
+  // Scene 6: HR. Abu Dawud Arabic, Bajuri Kitab card & split barrier (subtitle runs during pure animated scale 255.3..267.4s)
+  { label: "s6_hadis", startSec: 267.4, endSec: 277.8 },
+  { label: "s6_bajuri_kitab", startSec: 279.6, endSec: 289.2 },
+  { label: "s6_barrier", startSec: 289.2, endSec: 302.18 },
+  // Scene 7: HR. Muslim Arabic, Latha'if Kitab card & 3 benefit nodes (subtitle runs during pure night lantern 302.2..321.2s and Nawawi commentary 334.6..348.5s)
+  { label: "s7_hadis", startSec: 321.2, endSec: 334.6 },
+  { label: "s7_lathaif_and_nodes", startSec: 348.5, endSec: 362.24 },
+  // Scene 8: Checklist & 6 kitab covers
+  { label: "s8_ending", startSec: 362.24, endSec: 378.47 },
+];
 
 export const SM_SUBTITLE_KEYWORDS = new Set([
   "masehi",
@@ -218,48 +240,28 @@ export const SM_SUBTITLE_KEYWORDS = new Set([
   "julian",
   "dionysius",
   "exiguus",
-  "11",
-  "menit",
-  "10",
-  "hari",
-  "gregorius",
-  "gregorian",
-  "1582",
-  "kabisat",
-  "oktober",
   "januari",
   "isa",
-  "maryam",
   "kurma",
   "ruthab",
+  "palestina",
+  "musim",
+  "panas",
   "agustus",
   "september",
-  "al-maraghi",
   "hijriah",
   "qamariyah",
-  "umar",
-  "khaththab",
-  "muharram",
-  "hijrah",
-  "syafi'i",
-  "an-nawawi",
-  "ar-ramli",
   "ibadah",
-  "muamalah",
-  "wajib",
-  "boleh",
-  "sah",
   "tasyabbuh",
-  "al-bajuri",
-  "haram",
-  "muslim",
-  "latha'if",
-  "al-ma'arif",
-  "hanbali",
-  "ikhlas",
-  "keikhlasan",
-  "musibah",
   "zikir",
+  "al-qur'an",
+  "muhasabah",
+  "salat",
+  "malam",
+  "peluang",
+  "emas",
+  "an-nawawi",
+  "lalai",
 ]);
 
 /** Key absolute-second triggers verified against transcript.json */
@@ -297,7 +299,7 @@ export const SM_TRIGGERS = {
   s3Ruthab: 161.6,
   s3AugSep: 168.0,
   s3NotWinter: 169.66,
-  s3MaraghiCard: 178.04,
+  s3MaraghiCard: 178.0,
 
   s4AyahLabel: 187.16,
   s4AyahStart: 190.2,
@@ -306,17 +308,18 @@ export const SM_TRIGGERS = {
   s4Qamariyah: 207.78,
   s4UmarCard: 209.64,
   s4Hijrah: 214.74,
+  s4TasyjirStart: 215.2,
   s4Muharram: 218.54,
 
   s5Syafii: 227.98,
-  s5MajmuCard: 229.8,
-  s5IbadahBranch: 233.9,
+  s5MajmuCard: 229.6,
+  s5IbadahBranch: 235.8,
   s5IbadahItems: 237.36,
   s5IbadahBadge: 241.42,
-  s5MuamalahBranch: 244.7,
-  s5NihayahCard: 245.5,
+  s5MuamalahBranch: 244.4,
   s5MuamalahItems: 246.02,
-  s5MuamalahBadge: 251.64,
+  s5MuamalahBadge: 249.6,
+  s5NihayahCard: 250.2,
 
   s6Boundary: 256.74,
   s6Tasyabbuh: 260.02,
@@ -324,8 +327,8 @@ export const SM_TRIGGERS = {
   s6HadisStart: 269.1,
   s6HadisEnd: 272.45,
   s6Translation: 273.4,
-  s6BajuriCard: 280.76,
-  s6Split: 290.32,
+  s6BajuriCard: 279.8,
+  s6Split: 289.4,
   s6Avoid: 300.72,
 
   s7Opportunity: 308.72,
@@ -335,7 +338,8 @@ export const SM_TRIGGERS = {
   s7HadisEnd: 328.4,
   s7Translation: 329.44,
   s7Nawawi: 334.8,
-  s7LathaifCard: 348.82,
+  s7LathaifCard: 348.7,
+  s7NodesStart: 355.0,
   s7Loved: 355.52,
   s7Sincere: 357.56,
   s7Refusal: 360.4,
@@ -344,4 +348,5 @@ export const SM_TRIGGERS = {
   s8Point2: 368.26,
   s8Point3: 372.14,
   s8Point4: 373.28,
+  s8Shelf: 374.0,
 } as const;

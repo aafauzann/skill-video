@@ -1,6 +1,6 @@
 import React from "react";
+import { Easing, interpolate } from "remotion";
 import { SM_COLORS } from "../constants";
-import { dashStyle, drawProgress } from "./drawUtils";
 
 interface Props {
   absTimeSec: number;
@@ -9,151 +9,147 @@ interface Props {
 }
 
 /**
- * Programmatic monoline SVG inspired by references/03_kurma_ruthab.png:
- * Curved date palm tree with segmented trunk, lush fanning fronds, golden ruthab
- * clusters, gently falling ripe dates, and a winding desert stream.
+ * Rich Flash/SWF-style swaying date palm scene:
+ * Warm summer sun, lush swaying fronds that shake with breeze, golden ruthab
+ * dates popping off clusters, dropping into a flowing desert stream, and
+ * creating expanding circular water ripples!
  */
 export const KurmaRuthabSvg: React.FC<Props> = ({
   absTimeSec,
   startSec,
-  size = 440,
+  size = 820,
 }) => {
-  const pTrunk = drawProgress(absTimeSec, startSec, 1.0);
-  const pFronds = drawProgress(absTimeSec, startSec + 0.25, 1.3);
-  const pDates = drawProgress(absTimeSec, startSec + 0.6, 0.9);
-  const pStream = drawProgress(absTimeSec, startSec + 0.4, 1.2);
+  const t = Math.max(0, absTimeSec - startSec);
+  const enter = interpolate(t, [0, 0.65], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
 
-  const sway = Math.sin((absTimeSec - startSec) * 1.4) * 1.8;
+  // Lively gentle breeze + extra shake amplitude at start
+  const sway = Math.sin(t * 2.6) * 3.8 + Math.sin(t * 5.2) * 1.1;
 
-  // Frond definitions: [angleDeg, length, bend]
   const fronds: Array<[number, number, number]> = [
-    [-162, 138, 42],
-    [-138, 152, 28],
-    [-112, 146, 16],
-    [-86, 135, -8],
-    [-62, 148, -22],
-    [-34, 150, -34],
-    [-10, 128, -40],
-    [18, 118, -32],
-    [198, 116, 36],
+    [-165, 146, 40],
+    [-138, 162, 26],
+    [-110, 152, 16],
+    [-84, 138, -8],
+    [-58, 156, -24],
+    [-30, 158, -32],
+    [-4, 136, -38],
+    [22, 126, -32],
+    [198, 126, 36],
   ];
 
-  // Falling ruthab drops loop smoothly
-  const dropPhase = (i: number) => ((absTimeSec - startSec) * 0.45 + i * 0.27) % 1;
+  const dropPhase = (i: number) => (t * 0.62 + i * 0.24) % 1;
 
   return (
     <svg
       width={size}
-      height={size}
-      viewBox="0 0 500 500"
+      height={size * 0.9}
+      viewBox="0 0 500 450"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      style={{ display: "block", margin: "0 auto", overflow: "visible" }}
+      style={{ display: "block", margin: "0 auto", opacity: enter, overflow: "visible" }}
     >
-      {/* Ground & Winding Stream */}
-      <g opacity={pStream}>
-        <path d="M 105 408 Q 165 402 225 406" stroke={SM_COLORS.primary} strokeWidth="1.5" />
-        <path d="M 335 408 Q 375 404 405 412" stroke={SM_COLORS.primary} strokeWidth="1.5" />
-        {/* Stream banks */}
-        <path
-          d="M 278 408 Q 248 422 285 436 Q 318 450 245 466 Q 195 476 168 482"
-          stroke={SM_COLORS.primary}
-          strokeWidth="1.8"
-          {...dashStyle(260, pStream)}
-        />
-        <path
-          d="M 326 408 Q 312 420 348 434 Q 378 446 312 470 Q 274 480 250 486"
-          stroke={SM_COLORS.primary}
-          strokeWidth="1.8"
-          {...dashStyle(260, pStream)}
-        />
-        {/* Golden water ripples */}
-        {[
-          "M 278 420 Q 302 425 322 422",
-          "M 294 438 Q 320 444 338 440",
-          "M 244 456 Q 274 462 298 458",
-          "M 206 472 Q 238 476 266 472",
-        ].map((d, i) => (
-          <path key={i} d={d} stroke={SM_COLORS.gold} strokeWidth="1.5" strokeLinecap="round" opacity={0.85 * pStream} />
-        ))}
-        {/* River stones */}
-        <ellipse cx="222" cy="436" rx="18" ry="8" fill={SM_COLORS.paperCard} stroke={SM_COLORS.primary} strokeWidth="1.6" />
-        <ellipse cx="322" cy="458" rx="16" ry="7" fill={SM_COLORS.paperCard} stroke={SM_COLORS.primary} strokeWidth="1.6" />
-        {/* Grass tufts */}
-        <path d="M 192 414 Q 184 394 176 382 M 196 414 Q 196 388 194 374 M 202 414 Q 210 395 216 385" stroke={SM_COLORS.primary} strokeWidth="1.4" strokeLinecap="round" />
-        <path d="M 250 416 Q 258 398 265 388 M 244 416 Q 246 392 252 380" stroke={SM_COLORS.primary} strokeWidth="1.4" strokeLinecap="round" />
-      </g>
-
-      {/* Curved Segmented Trunk */}
-      <g>
-        <path
-          d="M 204 414 C 212 340 226 262 248 188"
-          stroke={SM_COLORS.primary}
-          strokeWidth="2.4"
-          strokeLinecap="round"
-          {...dashStyle(260, pTrunk)}
-        />
-        <path
-          d="M 232 414 C 240 342 252 266 264 190"
-          stroke={SM_COLORS.primary}
-          strokeWidth="2.4"
-          strokeLinecap="round"
-          {...dashStyle(260, pTrunk)}
-        />
-        {/* Bark segments */}
-        {Array.from({ length: 13 }).map((_, i) => {
-          const t = i / 13;
-          const y = 400 - t * 204;
-          const xL = 206 + t * 40;
-          const xR = 234 + t * 28;
-          return (
-            <path
-              key={i}
-              d={`M ${xL} ${y} Q ${(xL + xR) / 2} ${y + 6} ${xR} ${y - 2}`}
-              stroke={SM_COLORS.primary}
-              strokeWidth="1.3"
-              opacity={pTrunk}
-            />
-          );
+      {/* Warm summer glow backdrop */}
+      <circle cx="385" cy="94" r="74" fill="rgba(200, 169, 107, 0.28)" />
+      <g transform={`translate(385 94) rotate(${t * 14})`}>
+        {Array.from({ length: 10 }).map((_, i) => {
+          const a = (i * 36 * Math.PI) / 180;
+          return <line key={i} x1={Math.cos(a) * 40} y1={Math.sin(a) * 40} x2={Math.cos(a) * 58} y2={Math.sin(a) * 58} stroke={SM_COLORS.gold} strokeWidth="3.2" strokeLinecap="round" />;
         })}
       </g>
+      <circle cx="385" cy="94" r="34" fill={SM_COLORS.gold} stroke={SM_COLORS.primary} strokeWidth="2.8" />
 
-      {/* Fanning Pinnate Fronds */}
-      <g transform={`translate(256 184) rotate(${sway})`} opacity={Math.min(1, pFronds * 1.4)}>
+      {/* Ground dunes */}
+      <path d="M 32 386 Q 160 364 285 382 Q 395 362 470 390 L 470 440 L 32 440 Z" fill="#EFEAE0" />
+      <path d="M 32 386 Q 160 364 285 382 Q 395 362 470 390" stroke={SM_COLORS.primary} strokeWidth="2.8" fill="none" />
+
+      {/* Flowing desert stream */}
+      <path
+        d="M 275 376 Q 228 394 272 410 Q 320 426 244 442 L 154 442 Q 214 422 208 402 Q 204 388 228 376 Z"
+        fill="#CFE0DB"
+        stroke={SM_COLORS.sage}
+        strokeWidth="2.6"
+      />
+      {/* Animated stream shimmer dashes */}
+      {[0, 1, 2].map((i) => {
+        const shift = ((t * 28 + i * 24) % 52) - 10;
+        return (
+          <path
+            key={i}
+            d={`M ${222 + i * 16} ${388 + shift} Q ${244 + i * 12} ${394 + shift} ${264 + i * 8} ${390 + shift}`}
+            stroke="#FFFFFF"
+            strokeWidth="3"
+            strokeLinecap="round"
+            opacity="0.78"
+          />
+        );
+      })}
+
+      {/* Smooth river stones */}
+      <ellipse cx="198" cy="406" rx="22" ry="10" fill={SM_COLORS.paperCard} stroke={SM_COLORS.primary} strokeWidth="2.6" />
+      <ellipse cx="308" cy="418" rx="20" ry="9" fill={SM_COLORS.paperCard} stroke={SM_COLORS.primary} strokeWidth="2.6" />
+
+      {/* Sturdy Curved Palm Trunk with rich warm fill */}
+      <path
+        d="M 192 384 C 202 310 218 232 242 154 L 268 158 C 250 236 238 312 230 384 Z"
+        fill="#B99C76"
+        stroke={SM_COLORS.primary}
+        strokeWidth="3.2"
+        strokeLinejoin="round"
+      />
+      {Array.from({ length: 12 }).map((_, i) => {
+        const u = i / 12;
+        const y = 372 - u * 204;
+        const xL = 196 + u * 46;
+        const xR = 230 + u * 36;
+        return (
+          <path
+            key={i}
+            d={`M ${xL} ${y} Q ${(xL + xR) / 2} ${y + 9} ${xR} ${y - 2}`}
+            stroke={SM_COLORS.primary}
+            strokeWidth="2.2"
+          />
+        );
+      })}
+
+      {/* Swaying Lush Sage-Green Crown */}
+      <g transform={`translate(254 154) rotate(${sway})`}>
         {fronds.map(([deg, len, bend], idx) => {
           const rad = (deg * Math.PI) / 180;
           const ex = Math.cos(rad) * len;
-          const ey = Math.sin(rad) * len + Math.abs(bend) * 0.45;
-          const cx = Math.cos(rad) * (len * 0.52);
-          const cy = Math.sin(rad) * (len * 0.52) - Math.abs(bend) * 0.35;
-          const leaflets = 9;
+          const ey = Math.sin(rad) * len + Math.abs(bend) * 0.42;
+          const cx = Math.cos(rad) * (len * 0.54);
+          const cy = Math.sin(rad) * (len * 0.54) - Math.abs(bend) * 0.42;
+          const tipBend = Math.sin(t * 2.2 + idx) * 2.5;
           return (
             <g key={idx}>
               <path
-                d={`M 0 0 Q ${cx} ${cy} ${ex} ${ey}`}
+                d={`M 0 0 Q ${cx} ${cy} ${ex} ${ey + tipBend}`}
                 stroke={SM_COLORS.primary}
-                strokeWidth="2"
+                strokeWidth="3.8"
                 strokeLinecap="round"
-                {...dashStyle(180, pFronds)}
               />
-              {Array.from({ length: leaflets }).map((_, j) => {
-                const u = (j + 1) / (leaflets + 1);
-                const px = (1 - u) * (1 - u) * 0 + 2 * (1 - u) * u * cx + u * u * ex;
-                const py = (1 - u) * (1 - u) * 0 + 2 * (1 - u) * u * cy + u * u * ey;
-                const lLen = 18 + Math.sin(u * Math.PI) * 14;
+              {Array.from({ length: 8 }).map((_, j) => {
+                const u = (j + 1.2) / 9.2;
+                const px = 2 * (1 - u) * u * cx + u * u * ex;
+                const py = 2 * (1 - u) * u * cy + u * u * (ey + tipBend);
+                const lLen = 20 + Math.sin(u * Math.PI) * 18;
                 const dir = deg > -90 && deg < 90 ? 1 : -1;
                 return (
-                  <g key={j} opacity={pFronds}>
+                  <g key={j}>
                     <path
                       d={`M ${px} ${py} L ${px + dir * lLen * 0.45} ${py - lLen * 0.72}`}
-                      stroke={SM_COLORS.primary}
-                      strokeWidth="1.25"
+                      stroke={SM_COLORS.sage}
+                      strokeWidth="3.4"
                       strokeLinecap="round"
                     />
                     <path
-                      d={`M ${px} ${py} L ${px - dir * lLen * 0.35} ${py + lLen * 0.85}`}
-                      stroke={SM_COLORS.primary}
-                      strokeWidth="1.2"
+                      d={`M ${px} ${py} L ${px - dir * lLen * 0.3} ${py + lLen * 0.85}`}
+                      stroke={SM_COLORS.sage}
+                      strokeWidth="3.4"
                       strokeLinecap="round"
                     />
                   </g>
@@ -163,65 +159,73 @@ export const KurmaRuthabSvg: React.FC<Props> = ({
           );
         })}
 
-        {/* Two Hanging Clusters of Golden Ruthab */}
+        {/* Two Plump Golden Ruthab Clusters */}
         {[
-          [-32, 46, -12],
-          [34, 52, 14],
+          [-38, 48, -12],
+          [38, 52, 12],
         ].map(([bx, by, tilt], ci) => (
-          <g key={ci} opacity={pDates} transform={`translate(${bx} ${by}) rotate(${tilt})`}>
-            <path
-              d={`M ${-bx * 0.65} ${-by + 4} Q ${-bx * 0.15} ${-by * 0.55} 0 -10`}
-              stroke={SM_COLORS.gold}
-              strokeWidth="2"
-              fill="none"
-            />
+          <g key={ci} transform={`translate(${bx} ${by}) rotate(${tilt})`}>
+            <path d={`M ${-bx * 0.6} ${-by} Q ${-bx * 0.1} ${-by * 0.45} 0 -10`} stroke={SM_COLORS.goldDeep} strokeWidth="3.6" fill="none" />
             {[
-              [-14, -4], [-4, -6], [6, -4], [14, -2],
-              [-18, 8], [-8, 6], [2, 8], [12, 8], [20, 10],
-              [-12, 20], [-2, 20], [8, 20], [16, 22],
-              [-6, 32], [4, 32], [0, 42],
+              [-18, -2], [-6, -4], [6, -2], [18, 0],
+              [-22, 12], [-10, 10], [2, 12], [14, 12], [24, 14],
+              [-16, 26], [-4, 26], [8, 26], [18, 28],
+              [-8, 40], [4, 40], [-2, 52],
             ].map(([dx, dy], di) => (
               <ellipse
                 key={di}
                 cx={dx}
                 cy={dy}
-                rx="5"
-                ry="8"
-                fill="rgba(179,139,77,0.68)"
+                rx="7"
+                ry="11"
+                fill={SM_COLORS.gold}
                 stroke={SM_COLORS.primary}
-                strokeWidth="1.1"
+                strokeWidth="1.8"
               />
             ))}
           </g>
         ))}
       </g>
 
-      {/* Falling golden ruthab dates */}
-      {pDates > 0.3 &&
-        [
-          [206, 260, 130],
-          [286, 275, 135],
-          [304, 290, 128],
-          [322, 265, 148],
-        ].map(([sx, sy, dist], i) => {
-          const t = dropPhase(i);
-          const y = sy + t * t * dist;
-          const op = t < 0.15 ? t / 0.15 : t > 0.85 ? (1 - t) / 0.15 : 1;
-          return (
-            <ellipse
-              key={i}
-              cx={sx + Math.sin(t * 6 + i) * 3}
-              cy={y}
-              rx="4.6"
-              ry="7.5"
-              transform={`rotate(${(i % 2 === 0 ? 1 : -1) * 18} ${sx} ${y})`}
-              fill={SM_COLORS.gold}
-              stroke={SM_COLORS.primary}
-              strokeWidth="1.1"
-              opacity={op * pDates}
-            />
-          );
-        })}
+      {/* Falling golden ruthab dates + splash ripples! */}
+      {[
+        [206, 232, 174],
+        [286, 240, 166],
+        [308, 254, 152],
+        [258, 260, 146],
+      ].map(([sx, sy, dist], i) => {
+        const p = dropPhase(i);
+        const y = sy + p * p * dist;
+        const splashP = p > 0.86 ? (p - 0.86) / 0.14 : 0;
+        return (
+          <g key={i}>
+            {p <= 0.88 && (
+              <ellipse
+                cx={sx + Math.sin(p * 8 + i) * 5}
+                cy={y}
+                rx="7"
+                ry="11"
+                transform={`rotate(${p * 180 + i * 35} ${sx} ${y})`}
+                fill={SM_COLORS.gold}
+                stroke={SM_COLORS.primary}
+                strokeWidth="1.8"
+              />
+            )}
+            {splashP > 0 && (
+              <ellipse
+                cx={sx}
+                cy={402}
+                rx={10 + splashP * 26}
+                ry={3 + splashP * 8}
+                stroke="#FFFFFF"
+                strokeWidth="2.6"
+                fill="none"
+                opacity={1 - splashP}
+              />
+            )}
+          </g>
+        );
+      })}
     </svg>
   );
 };

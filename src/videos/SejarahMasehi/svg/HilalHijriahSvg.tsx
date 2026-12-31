@@ -1,6 +1,6 @@
 import React from "react";
+import { Easing, interpolate } from "remotion";
 import { SM_COLORS } from "../constants";
-import { dashStyle, drawProgress } from "./drawUtils";
 
 interface Props {
   absTimeSec: number;
@@ -9,148 +9,125 @@ interface Props {
 }
 
 /**
- * Programmatic monoline SVG inspired by references/04_hilal_hijriah.png:
- * Golden crescent moon inside delicate dashed orbital rings above a serene
- * Masjid Nabawi-inspired dome, arched colonnade, minaret, and flanking palms.
+ * Rich Flash/SWF-style Masjid Nabawi skyline under a glowing Qamariyah night sky:
+ * Pulsing golden hilal crescent inside rotating celestial rings, drifting clouds,
+ * twinkling stars, and warm glowing minaret/arcade windows.
  */
 export const HilalHijriahSvg: React.FC<Props> = ({
   absTimeSec,
   startSec,
-  size = 450,
+  size = 820,
 }) => {
-  const pMosque = drawProgress(absTimeSec, startSec, 1.4);
-  const pPalms = drawProgress(absTimeSec, startSec + 0.35, 1.1);
-  const pHilal = drawProgress(absTimeSec, startSec + 0.5, 1.2);
-  const pulse = 0.85 + Math.sin((absTimeSec - startSec) * 2.2) * 0.15;
+  const t = Math.max(0, absTimeSec - startSec);
+  const enter = interpolate(t, [0, 0.7], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
+  const pulse = 0.94 + Math.sin(t * 2.4) * 0.06;
+  const cloudX = Math.sin(t * 0.35) * 24;
 
   return (
     <svg
       width={size}
-      height={size}
-      viewBox="0 0 520 460"
+      height={size * 0.85}
+      viewBox="0 0 520 440"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      style={{ display: "block", margin: "0 auto", overflow: "visible" }}
+      style={{ display: "block", margin: "0 auto", opacity: enter, overflow: "visible" }}
     >
-      {/* Orbital rings around crescent */}
-      <g opacity={pHilal}>
-        <circle cx="262" cy="144" r="88" stroke={SM_COLORS.gold} strokeWidth="1.2" strokeDasharray="6 6" />
-        <circle cx="262" cy="144" r="74" stroke={SM_COLORS.gold} strokeWidth="1" opacity="0.65" />
-        <path d="M 182 146 A 84 84 0 0 1 322 86" stroke={SM_COLORS.gold} strokeWidth="1.4" />
-        <circle cx="190" cy="154" r="4" fill={SM_COLORS.paperCard} stroke={SM_COLORS.gold} strokeWidth="1.4" />
-        <circle cx="332" cy="96" r="3" fill={SM_COLORS.gold} />
-        <circle cx="268" cy="216" r="3.5" fill={SM_COLORS.gold} />
+      {/* Dusk-sage atmospheric arch sky */}
+      <path
+        d="M 44 388 L 44 210 A 216 190 0 0 1 476 210 L 476 388 Z"
+        fill="#223D36"
+        stroke={SM_COLORS.gold}
+        strokeWidth="3.2"
+      />
+
+      {/* Soft drifting clouds */}
+      <g transform={`translate(${cloudX} 0)`} opacity="0.24">
+        <path d="M 88 188 Q 108 168 134 176 Q 152 162 174 178 Q 192 178 192 192 Z" fill="#F7F4EE" />
+      </g>
+      <g transform={`translate(${-cloudX * 0.8} 0)`} opacity="0.18">
+        <path d="M 332 150 Q 350 134 374 140 Q 392 128 410 144 Q 426 144 426 156 Z" fill="#F7F4EE" />
       </g>
 
-      {/* Golden Crescent (Hilal) */}
-      <g opacity={pHilal} transform={`translate(262 144) scale(${0.96 + 0.04 * pulse})`}>
+      {/* Rotating golden celestial rings behind hilal */}
+      <g transform={`translate(260 128) rotate(${t * 8})`}>
+        <circle cx="0" cy="0" r="82" stroke={SM_COLORS.gold} strokeWidth="2" strokeDasharray="8 9" opacity="0.7" />
+        <circle cx="82" cy="0" r="4.5" fill={SM_COLORS.gold} />
+        <circle cx="-82" cy="0" r="4" fill="#FDFCF9" />
+      </g>
+
+      {/* Radiant Golden Hilal Crescent */}
+      <g transform={`translate(260 128) scale(${pulse})`}>
+        <circle cx="0" cy="0" r="64" fill="rgba(200, 169, 107, 0.2)" />
         <path
-          d="M 18 -46 A 48 48 0 1 0 42 22 A 38 38 0 1 1 18 -46 Z"
-          fill="rgba(179,139,77,0.22)"
-          stroke={SM_COLORS.gold}
-          strokeWidth="2.4"
-          strokeLinejoin="round"
+          d="M 16 -44 A 46 46 0 1 0 42 20 A 37 37 0 1 1 16 -44 Z"
+          fill="#E8C97E"
+          stroke="#FDFCF9"
+          strokeWidth="2"
         />
       </g>
 
-      {/* Stars */}
+      {/* Twinkling stars */}
       {[
-        [176, 206, 7],
-        [364, 198, 6],
-        [296, 84, 5],
-      ].map(([cx, cy, s], i) => (
+        [144, 120, 10, 0],
+        [374, 104, 11, 1.4],
+        [342, 180, 7, 2.5],
+        [170, 198, 8, 0.9],
+      ].map(([cx, cy, s, ph], i) => {
+        const sc = 0.65 + 0.4 * Math.abs(Math.sin(t * 2.5 + ph));
+        return (
+          <g key={i} transform={`translate(${cx} ${cy}) scale(${sc})`}>
+            <path d={`M 0 ${-s} Q 0 0 ${s} 0 Q 0 0 0 ${s} Q 0 0 ${-s} 0 Q 0 0 0 ${-s} Z`} fill="#FDFCF9" />
+          </g>
+        );
+      })}
+
+      {/* Tall Minaret */}
+      <g>
+        <rect x="344" y="232" width="44" height="156" fill={SM_COLORS.paperCard} stroke={SM_COLORS.primary} strokeWidth="2.8" />
+        <rect x="350" y="184" width="32" height="48" fill={SM_COLORS.paperCard} stroke={SM_COLORS.primary} strokeWidth="2.6" />
+        <path d="M 342 184 L 390 184 L 384 170 L 348 170 Z" fill={SM_COLORS.gold} stroke={SM_COLORS.primary} strokeWidth="2.4" />
+        <rect x="354" y="146" width="24" height="24" fill={SM_COLORS.paperCard} stroke={SM_COLORS.primary} strokeWidth="2.4" />
+        <path d="M 354 146 Q 366 124 378 146 Z" fill={SM_COLORS.gold} stroke={SM_COLORS.primary} strokeWidth="2.4" />
+        <line x1="366" y1="126" x2="366" y2="108" stroke={SM_COLORS.gold} strokeWidth="3" />
+        <path d="M 360 104 A 6 6 0 1 0 372 104" stroke="#E8C97E" strokeWidth="2.4" />
+        {/* Warm glowing minaret window */}
+        <path d="M 360 218 L 360 202 Q 366 196 372 202 L 372 218 Z" fill={SM_COLORS.stabilo} opacity={0.7 + 0.3 * Math.sin(t * 2.2)} />
+      </g>
+
+      {/* Main Mosque Green-Sage Dome */}
+      <g>
+        <rect x="132" y="280" width="124" height="108" fill={SM_COLORS.paperCard} stroke={SM_COLORS.primary} strokeWidth="2.8" />
+        <path
+          d="M 136 280 C 136 218 168 196 194 188 C 220 196 252 218 252 280 Z"
+          fill={SM_COLORS.sage}
+          stroke={SM_COLORS.primary}
+          strokeWidth="3.2"
+        />
+        {[-32, -16, 0, 16, 32].map((dx, i) => (
+          <path key={i} d={`M 194 190 Q ${194 + dx * 1.4} 232 ${194 + dx * 1.5} 280`} stroke={SM_COLORS.gold} strokeWidth="2" opacity="0.7" />
+        ))}
+        <line x1="194" y1="188" x2="194" y2="162" stroke={SM_COLORS.gold} strokeWidth="3.4" />
+        <path d="M 188 158 A 6 6 0 1 0 200 158" stroke="#E8C97E" strokeWidth="2.6" />
+      </g>
+
+      {/* Arched Courtyard Colonnade with Warm Lantern Glow */}
+      <path d="M 68 388 L 68 308 L 448 308 L 448 388 Z" fill={SM_COLORS.paperCard} stroke={SM_COLORS.primary} strokeWidth="3" />
+      {[86, 146, 206, 266, 326, 386].map((x, i) => (
         <path
           key={i}
-          d={`M ${cx} ${cy - s} Q ${cx} ${cy} ${cx + s} ${cy} Q ${cx} ${cy} ${cx} ${cy + s} Q ${cx} ${cy} ${cx - s} ${cy} Q ${cx} ${cy} ${cx} ${cy - s} Z`}
-          stroke={SM_COLORS.gold}
-          strokeWidth="1.2"
-          fill="none"
-          opacity={pHilal * pulse}
-        />
-      ))}
-
-      {/* Minaret */}
-      <g opacity={Math.min(1, pMosque * 1.4)}>
-        <rect x="318" y="256" width="30" height="72" fill={SM_COLORS.paperCard} stroke={SM_COLORS.primary} strokeWidth="1.8" {...dashStyle(220, pMosque)} />
-        <rect x="322" y="216" width="22" height="40" fill={SM_COLORS.paperCard} stroke={SM_COLORS.primary} strokeWidth="1.7" />
-        <path d="M 318 216 L 348 216 L 344 206 L 322 206 Z" fill="#EFE7D6" stroke={SM_COLORS.primary} strokeWidth="1.5" />
-        <rect x="325" y="180" width="16" height="26" fill={SM_COLORS.paperCard} stroke={SM_COLORS.primary} strokeWidth="1.6" />
-        <path d="M 325 180 Q 333 164 341 180 Z" fill="rgba(179,139,77,0.22)" stroke={SM_COLORS.primary} strokeWidth="1.5" />
-        <line x1="333" y1="164" x2="333" y2="148" stroke={SM_COLORS.gold} strokeWidth="1.8" />
-        <path d="M 330 144 A 4 4 0 1 0 336 144" stroke={SM_COLORS.gold} strokeWidth="1.5" fill="none" />
-        {/* Arch windows on minaret */}
-        <path d="M 329 240 L 329 229 Q 333 224 337 229 L 337 240 Z" stroke={SM_COLORS.gold} strokeWidth="1.2" />
-      </g>
-
-      {/* Main Dome */}
-      <g opacity={Math.min(1, pMosque * 1.3)}>
-        <rect x="172" y="282" width="84" height="32" fill={SM_COLORS.paperCard} stroke={SM_COLORS.primary} strokeWidth="1.8" />
-        <path
-          d="M 176 282 C 176 236 198 220 214 214 C 230 220 252 236 252 282 Z"
-          fill={SM_COLORS.paperCard}
+          d={`M ${x} 388 L ${x} 342 Q ${x + 22} 318 ${x + 44} 342 L ${x + 44} 388 Z`}
+          fill={i % 2 === 0 ? "#F5E2AC" : "#EFEAE0"}
           stroke={SM_COLORS.primary}
-          strokeWidth="2.2"
-          {...dashStyle(260, pMosque)}
+          strokeWidth="2.4"
         />
-        {/* Dome ribs */}
-        {[-22, -11, 0, 11, 22].map((dx, i) => (
-          <path
-            key={i}
-            d={`M 214 216 Q ${214 + dx * 1.35} 245 ${214 + dx * 1.5} 282`}
-            stroke={SM_COLORS.gold}
-            strokeWidth="1.2"
-            opacity={0.85 * pMosque}
-          />
-        ))}
-        {/* Dome finial */}
-        <line x1="214" y1="214" x2="214" y2="196" stroke={SM_COLORS.gold} strokeWidth="2" />
-        <path d="M 211 192 A 4 4 0 1 0 217 192" stroke={SM_COLORS.gold} strokeWidth="1.6" />
-      </g>
-
-      {/* Mosque Courtyard Arcade & Low Wall */}
-      <g opacity={Math.min(1, pMosque * 1.4)}>
-        {/* Arcade backing */}
-        <path d="M 118 368 L 118 310 L 222 302 L 222 356 L 392 310 L 392 368 Z" fill={SM_COLORS.paperCard} stroke={SM_COLORS.primary} strokeWidth="1.8" />
-        {/* Center entrance portal */}
-        <rect x="218" y="294" width="44" height="72" fill={SM_COLORS.paperCard} stroke={SM_COLORS.primary} strokeWidth="2" />
-        <path d="M 228 366 L 228 326 Q 240 308 252 326 L 252 366" stroke={SM_COLORS.gold} strokeWidth="1.8" />
-        {/* Left arches */}
-        {[130, 158, 186].map((x, i) => (
-          <path key={i} d={`M ${x} 364 L ${x} 330 Q ${x + 11} 314 ${x + 22} 330 L ${x + 22} 364`} stroke={SM_COLORS.primary} strokeWidth="1.5" />
-        ))}
-        {/* Right arches */}
-        {[274, 304, 334, 364].map((x, i) => (
-          <path key={i} d={`M ${x} 364 L ${x} 330 Q ${x + 11} 314 ${x + 22} 330 L ${x + 22} 364`} stroke={SM_COLORS.primary} strokeWidth="1.5" />
-        ))}
-        {/* Front low courtyard wall */}
-        <path d="M 116 368 L 266 392 L 326 376 L 326 356 L 266 372 L 116 348 Z" fill={SM_COLORS.paperCard} stroke={SM_COLORS.primary} strokeWidth="2" />
-        <path d="M 340 356 L 404 348 L 404 368 L 340 376 Z" fill={SM_COLORS.paperCard} stroke={SM_COLORS.primary} strokeWidth="2" />
-        {/* Small doorway on left */}
-        <path d="M 148 372 L 148 352 Q 158 342 168 352 L 168 372" fill={SM_COLORS.paperBase} stroke={SM_COLORS.primary} strokeWidth="1.6" />
-        {/* Ground hairline */}
-        <line x1="78" y1="396" x2="442" y2="396" stroke={SM_COLORS.primary} strokeWidth="1.4" opacity="0.55" />
-      </g>
-
-      {/* Flanking Miniature Palms */}
-      {[104, 412].map((px, idx) => (
-        <g key={idx} transform={`translate(${px} 388)`} opacity={pPalms}>
-          <path d={idx === 0 ? "M 0 0 Q -4 -34 2 -68" : "M 0 0 Q 4 -34 -2 -68"} stroke={SM_COLORS.primary} strokeWidth="3.2" strokeLinecap="round" />
-          {[-145, -110, -70, -35, 0, 175].map((ang, i) => {
-            const rad = (ang * Math.PI) / 180;
-            const ex = Math.cos(rad) * 34;
-            const ey = -68 + Math.sin(rad) * 28;
-            return (
-              <path
-                key={i}
-                d={`M 0 -68 Q ${ex * 0.5} ${-76 + ey * 0.15} ${ex} ${ey}`}
-                stroke={SM_COLORS.primary}
-                strokeWidth="1.8"
-                strokeLinecap="round"
-              />
-            );
-          })}
-        </g>
       ))}
+
+      {/* Base line */}
+      <rect x="28" y="388" width="464" height="16" rx="8" fill={SM_COLORS.gold} stroke={SM_COLORS.primary} strokeWidth="2.8" />
     </svg>
   );
 };

@@ -1,8 +1,8 @@
 import React, { useMemo } from "react";
 import { interpolate } from "remotion";
 import {
-  SM_ARABIC_WINDOWS,
   SM_COLORS,
+  SM_NO_SUBTITLE_WINDOWS,
   SM_SUBTITLE_KEYWORDS,
 } from "../constants";
 
@@ -18,7 +18,7 @@ interface PhraseChunk {
   end: number;
 }
 
-const MAX_WORDS_PER_PHRASE = 4;
+const MAX_WORDS_PER_PHRASE = 5;
 
 function normalizeToken(w: string): string {
   return w.toLowerCase().replace(/[^a-z0-9'-]/g, "");
@@ -60,8 +60,10 @@ interface ProgressiveSubtitleProps {
 }
 
 /**
- * Low-positioned short-phrase progressive subtitle (3–5 words per phrase).
- * Automatically hides during verified Arabic recitation windows.
+ * Clean floating Hybrid F4 progressive subtitle (Plus Jakarta Sans Bold 44px,
+ * active word terracotta #A3482C, spoken charcoal #1E1D1B, future words hidden
+ * in-flow to prevent jitter). Strictly HIDDEN during any Tasyjir, Arabic verse,
+ * Kitab showcase, or checklist beat!
  */
 export const ProgressiveSubtitle: React.FC<ProgressiveSubtitleProps> = ({
   words,
@@ -69,25 +71,25 @@ export const ProgressiveSubtitle: React.FC<ProgressiveSubtitleProps> = ({
 }) => {
   const phrases = useMemo(() => buildPhrases(words), [words]);
 
-  const inArabicWindow = SM_ARABIC_WINDOWS.some(
-    (w) => absTimeSec >= w.startSec - 0.1 && absTimeSec <= w.endSec + 0.15
+  const suppressed = SM_NO_SUBTITLE_WINDOWS.some(
+    (w) => absTimeSec >= w.startSec - 0.05 && absTimeSec <= w.endSec + 0.05
   );
-  if (inArabicWindow) return null;
+  if (suppressed) return null;
 
   const active = phrases.find(
     (p, idx) =>
       absTimeSec >= p.start - 0.08 &&
       absTimeSec <=
         Math.min(
-          p.end + 0.45,
-          idx + 1 < phrases.length ? phrases[idx + 1].start - 0.02 : p.end + 0.6
+          p.end + 0.4,
+          idx + 1 < phrases.length ? phrases[idx + 1].start - 0.02 : p.end + 0.55
         )
   );
   if (!active) return null;
 
   const fadeOut = interpolate(
     absTimeSec,
-    [active.end + 0.15, active.end + 0.45],
+    [active.end + 0.14, active.end + 0.4],
     [1, 0],
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
   );
@@ -96,35 +98,30 @@ export const ProgressiveSubtitle: React.FC<ProgressiveSubtitleProps> = ({
     <div
       style={{
         position: "absolute",
-        left: 60,
-        right: 60,
-        bottom: 215,
+        left: 116,
+        right: 116,
+        bottom: 300,
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
         pointerEvents: "none",
-        zIndex: 40,
+        zIndex: 45,
         opacity: fadeOut,
       }}
     >
       <div
         style={{
-          padding: "12px 26px",
-          borderRadius: 14,
-          backgroundColor: "rgba(252, 249, 242, 0.88)",
-          border: `1px solid rgba(179, 139, 77, 0.35)`,
-          boxShadow: "0 8px 22px rgba(30, 42, 36, 0.08)",
-          textAlign: "center",
           fontFamily: "Plus Jakarta Sans, Inter, sans-serif",
-          fontSize: 38,
-          fontWeight: 600,
-          lineHeight: 1.32,
-          color: SM_COLORS.primary,
-          maxWidth: 920,
+          fontSize: 44,
+          fontWeight: 700,
+          lineHeight: 1.38,
+          textAlign: "center",
+          maxWidth: 940,
+          whiteSpace: "pre-wrap",
           display: "flex",
           flexWrap: "wrap",
           justifyContent: "center",
-          gap: "0 10px",
+          gap: "4px 12px",
         }}
       >
         {active.words.map((w, idx) => {
@@ -139,13 +136,11 @@ export const ProgressiveSubtitle: React.FC<ProgressiveSubtitleProps> = ({
               key={`${w.start}-${idx}`}
               style={{
                 color: isCurrent
-                  ? SM_COLORS.gold
-                  : isKeyword && spoken
-                    ? SM_COLORS.gold
+                  ? SM_COLORS.terracotta
+                  : isKeyword
+                    ? SM_COLORS.sage
                     : SM_COLORS.primary,
-                fontWeight: isCurrent || isKeyword ? 800 : 600,
-                opacity: spoken ? 1 : 0.38,
-                transform: isCurrent ? "scale(1.03)" : "scale(1)",
+                visibility: spoken ? "visible" : "hidden",
                 display: "inline-block",
               }}
             >

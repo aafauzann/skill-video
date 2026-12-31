@@ -9,6 +9,7 @@ import {
   useVideoConfig,
 } from "remotion";
 import { loadFont as loadAmiri } from "@remotion/google-fonts/Amiri";
+import { loadFont as loadLora } from "@remotion/google-fonts/Lora";
 import { loadFont as loadJakarta } from "@remotion/google-fonts/PlusJakartaSans";
 import transcriptData from "../../../public/sejarah-masehi/transcript.json";
 import {
@@ -35,6 +36,7 @@ import { Scene7IbadahLalai } from "./scenes/Scene7IbadahLalai";
 import { Scene8Ending } from "./scenes/Scene8Ending";
 
 loadAmiri("normal", { weights: ["400", "700"] });
+loadLora("normal", { weights: ["400", "700"] });
 loadJakarta("normal", { weights: ["400", "500", "600", "700", "800"] });
 
 const TRANSCRIPT = transcriptData as TranscriptWord[];
@@ -46,7 +48,7 @@ interface SfxCue {
 }
 
 const SFX_CUES: SfxCue[] = [
-  // Scene transitions & Kitab card entrances
+  // Scene & Beat transitions
   { ...SM_SFX.whoosh, timeSec: SM_SCENES.scene1.startSec },
   { ...SM_SFX.whoosh, timeSec: SM_SCENES.scene2.startSec },
   { ...SM_SFX.whoosh, timeSec: SM_SCENES.scene3.startSec },
@@ -57,41 +59,42 @@ const SFX_CUES: SfxCue[] = [
   { ...SM_SFX.whoosh, timeSec: SM_TRIGGERS.s5MajmuCard },
   { ...SM_SFX.whoosh, timeSec: SM_TRIGGERS.s5NihayahCard },
   { ...SM_SFX.whoosh, timeSec: SM_SCENES.scene6.startSec },
-  { ...SM_SFX.whoosh, timeSec: SM_TRIGGERS.s6BajuriCard },
+  { ...SM_SFX.whoosh, timeSec: SM_TRIGGERS.s6BajuriCard - 1.8 },
   { ...SM_SFX.whoosh, timeSec: SM_SCENES.scene7.startSec },
   { ...SM_SFX.whoosh, timeSec: SM_TRIGGERS.s7LathaifCard },
   { ...SM_SFX.whoosh, timeSec: SM_SCENES.scene8.startSec },
 
-  // Tasyjir nodes
+  // Dynamic card pops & calendar peel
+  { ...SM_SFX.pop, timeSec: 1.5 },
+  { ...SM_SFX.pop, timeSec: 4.2 },
   { ...SM_SFX.pop, timeSec: SM_TRIGGERS.s1Caesar },
   { ...SM_SFX.pop, timeSec: SM_TRIGGERS.s1Dionysius },
-  { ...SM_SFX.pop, timeSec: SM_TRIGGERS.s4Hijrah },
-  { ...SM_SFX.pop, timeSec: SM_TRIGGERS.s4Muharram },
   { ...SM_SFX.pop, timeSec: SM_TRIGGERS.s5IbadahBranch },
   { ...SM_SFX.pop, timeSec: SM_TRIGGERS.s5MuamalahBranch },
+  { ...SM_SFX.pop, timeSec: SM_TRIGGERS.s8Shelf },
 
-  // RTL steady highlighter cues
+  // Stabilo kuning RTL cues
   { ...SM_SFX.cling, timeSec: SM_TRIGGERS.s3AyahStart },
-  { ...SM_SFX.cling, timeSec: 181.26 },
+  { ...SM_SFX.cling, timeSec: 180.5 },
   { ...SM_SFX.cling, timeSec: SM_TRIGGERS.s4AyahStart },
-  { ...SM_SFX.cling, timeSec: 213.76 },
-  { ...SM_SFX.cling, timeSec: 232.38 },
-  { ...SM_SFX.cling, timeSec: 245.86 },
+  { ...SM_SFX.cling, timeSec: 213.6 },
+  { ...SM_SFX.cling, timeSec: 232.1 },
+  { ...SM_SFX.cling, timeSec: 252.05 },
   { ...SM_SFX.cling, timeSec: SM_TRIGGERS.s6HadisStart },
-  { ...SM_SFX.cling, timeSec: 284.08 },
+  { ...SM_SFX.cling, timeSec: 282.8 },
   { ...SM_SFX.cling, timeSec: SM_TRIGGERS.s7HadisStart },
-  { ...SM_SFX.cling, timeSec: 358.92 },
+  { ...SM_SFX.cling, timeSec: 350.8 },
 
   // Legal badges & Ending checkmarks
   { ...SM_SFX.centang, timeSec: SM_TRIGGERS.s5IbadahBadge },
   { ...SM_SFX.centang, timeSec: SM_TRIGGERS.s5MuamalahBadge },
-  { ...SM_SFX.centang, timeSec: SM_TRIGGERS.s8Point1 },
-  { ...SM_SFX.centang, timeSec: SM_TRIGGERS.s8Point2 },
-  { ...SM_SFX.centang, timeSec: SM_TRIGGERS.s8Point3 },
-  { ...SM_SFX.centang, timeSec: SM_TRIGGERS.s8Point4 },
+  { ...SM_SFX.centang, timeSec: SM_SCENES.scene8.startSec + 0.55 },
+  { ...SM_SFX.centang, timeSec: SM_SCENES.scene8.startSec + 1.2 },
+  { ...SM_SFX.centang, timeSec: SM_SCENES.scene8.startSec + 1.85 },
+  { ...SM_SFX.centang, timeSec: SM_SCENES.scene8.startSec + 2.5 },
 
-  // Subtle strikethrough cue on 5–14 Okt 1582
-  { ...SM_SFX.tetot, timeSec: SM_TRIGGERS.s2Jump },
+  // Calendar slash 5-14 Okt 1582
+  { ...SM_SFX.tetot, timeSec: SM_TRIGGERS.s2Jump - 0.5 },
 ];
 
 export const SejarahMasehiVideo: React.FC = () => {
@@ -102,7 +105,7 @@ export const SejarahMasehiVideo: React.FC = () => {
 
   return (
     <AbsoluteFill style={{ backgroundColor: SM_COLORS.paperBase, overflow: "hidden" }}>
-      {/* Crumpled warm paper background texture */}
+      {/* Warm textured crumpled paper background */}
       <Img
         src={staticFile(SM_BG_PAPER)}
         alt=""
@@ -112,35 +115,36 @@ export const SejarahMasehiVideo: React.FC = () => {
           width: "100%",
           height: "100%",
           objectFit: "cover",
-          opacity: 0.52,
+          opacity: 0.44,
           mixBlendMode: "multiply",
           pointerEvents: "none",
         }}
       />
 
-      {/* Editorial thin frame border */}
+      {/* Editorial thin border matching 2d-edukasi.md / Demo2D */}
       <div
         style={{
           position: "absolute",
-          top: 34,
-          right: 34,
-          bottom: 34,
-          left: 34,
-          border: `1.5px solid rgba(179, 139, 77, 0.4)`,
+          top: 40,
+          right: 40,
+          bottom: 40,
+          left: 40,
+          border: `1.5px solid ${SM_COLORS.border}`,
+          opacity: 0.75,
           pointerEvents: "none",
           zIndex: 5,
         }}
       />
 
-      {/* Top thin antique-gold progress bar */}
+      {/* Top thin progress bar */}
       <div
         style={{
           position: "absolute",
           top: 0,
           left: 0,
           right: 0,
-          height: 6,
-          backgroundColor: "rgba(30, 42, 36, 0.08)",
+          height: 7,
+          backgroundColor: "rgba(30, 29, 27, 0.08)",
           zIndex: 50,
         }}
       >
@@ -148,7 +152,7 @@ export const SejarahMasehiVideo: React.FC = () => {
           style={{
             height: "100%",
             width: `${progress * 100}%`,
-            backgroundColor: SM_COLORS.gold,
+            backgroundColor: SM_COLORS.sage,
           }}
         />
       </div>
@@ -168,7 +172,7 @@ export const SejarahMasehiVideo: React.FC = () => {
         </Sequence>
       ))}
 
-      {/* Active Scene (cross-fade overlapping edges slightly so no blank/white frame) */}
+      {/* Active Scene */}
       {absTimeSec < SM_SCENES.scene0.endSec + 0.45 && <Scene0Hook absTimeSec={absTimeSec} />}
       {absTimeSec >= SM_SCENES.scene1.startSec - 0.1 &&
         absTimeSec < SM_SCENES.scene1.endSec + 0.45 && <Scene1Romawi absTimeSec={absTimeSec} />}
@@ -192,20 +196,20 @@ export const SejarahMasehiVideo: React.FC = () => {
         )}
       {absTimeSec >= SM_SCENES.scene8.startSec - 0.1 && <Scene8Ending absTimeSec={absTimeSec} />}
 
-      {/* Progressive Subtitle (hidden automatically during Arabic recitations) */}
+      {/* Floating Hybrid F4 subtitle — strictly HIDDEN during Tasyjir/Arabic/Kitab/Checklist! */}
       <ProgressiveSubtitle words={TRANSCRIPT} absTimeSec={absTimeSec} />
 
-      {/* Persistent MN Monogram Watermark (bottom-right safe zone, 70px, opacity 0.75) */}
+      {/* Subtle watermark aligned with 2d-edukasi.md (opacity 0.35, above safe zone bottom 280px) */}
       <Img
         src={staticFile(SM_WATERMARK)}
         alt="MN"
         style={{
           position: "absolute",
-          right: 60,
-          bottom: 120,
-          width: 70,
+          right: 68,
+          bottom: 290,
+          width: 56,
           height: "auto",
-          opacity: 0.75,
+          opacity: 0.36,
           pointerEvents: "none",
           zIndex: 60,
         }}

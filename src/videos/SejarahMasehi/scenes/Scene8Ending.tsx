@@ -1,7 +1,7 @@
 import React from "react";
 import { Img, interpolate, spring, staticFile, useVideoConfig } from "remotion";
 import { SM_COLORS, SM_KITAB_LIST, SM_SCENES, SM_TRIGGERS } from "../constants";
-import { SceneShell } from "./SceneShell";
+import { BeatStage, SceneShell } from "./SceneShell";
 
 interface Props {
   absTimeSec: number;
@@ -14,14 +14,13 @@ const SUMMARY_POINTS = [
   { text: "Hidupkan waktu lalai dengan zikir & ketaatan", triggerSec: SM_TRIGGERS.s8Point4 },
 ];
 
+/**
+ * Beat 8A (362.24..374.0s): Giant readable 4-point animated checklist (NO subtitle).
+ * Beat 8B (374.0..378.47s): Bold 3×2 showcase grid of ALL 6 kitab covers (BIG & proud!).
+ */
 export const Scene8Ending: React.FC<Props> = ({ absTimeSec }) => {
   const { fps } = useVideoConfig();
   const { startSec, endSec } = SM_SCENES.scene8;
-
-  const shelfP = interpolate(absTimeSec, [startSec + 0.6, startSec + 1.4], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
 
   return (
     <SceneShell
@@ -29,178 +28,133 @@ export const Scene8Ending: React.FC<Props> = ({ absTimeSec }) => {
       startSec={startSec}
       endSec={endSec}
       kicker="RINGKASAN • RUJUKAN UTAMA"
-      title="Sikap Bijak Seorang Muslim"
+      title={absTimeSec < SM_TRIGGERS.s8Shelf ? "Sikap Bijak Seorang Muslim" : "6 Kitab Rujukan Mu'tabar"}
       noFadeOut
+      reserveSubtitle={false}
     >
-      {/* 4 Checklist Points */}
-      <div
-        style={{
-          width: 920,
-          display: "flex",
-          flexDirection: "column",
-          gap: 18,
-          marginTop: 6,
-        }}
-      >
-        {SUMMARY_POINTS.map((item, idx) => {
-          const p = spring({
-            frame: Math.max(0, (absTimeSec - item.triggerSec) * fps),
-            fps,
-            config: { damping: 22, stiffness: 145 },
-          });
-          const op = Math.max(0.18, interpolate(p, [0, 0.8], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
-          const checkDraw = interpolate(absTimeSec, [item.triggerSec, item.triggerSec + 0.45], [0, 1], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          });
-
-          return (
-            <div
-              key={idx}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 20,
-                padding: "20px 26px",
-                borderRadius: 16,
-                backgroundColor: SM_COLORS.paperCard,
-                border: `1.8px solid ${op > 0.5 ? SM_COLORS.gold : SM_COLORS.primarySoft}`,
-                boxShadow: "0 8px 20px rgba(30, 42, 36, 0.08)",
-                opacity: op,
-                transform: `translateY(${interpolate(p, [0, 1], [16, 0])}px)`,
-              }}
-            >
-              <svg width={44} height={44} viewBox="0 0 44 44" style={{ flexShrink: 0 }}>
-                <circle
-                  cx="22"
-                  cy="22"
-                  r="19"
-                  fill={SM_COLORS.goldSoft}
-                  stroke={SM_COLORS.gold}
-                  strokeWidth="2.5"
-                />
-                <path
-                  d="M 13 22 L 19 28 L 31 15"
-                  fill="none"
-                  stroke={SM_COLORS.gold}
-                  strokeWidth="3.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeDasharray={36}
-                  strokeDashoffset={36 * (1 - checkDraw)}
-                />
-              </svg>
+      {/* Beat 8A: Giant mobile-first checklist */}
+      <BeatStage absTimeSec={absTimeSec} startSec={startSec} endSec={SM_TRIGGERS.s8Shelf + 0.1}>
+        <div style={{ width: 920, display: "flex", flexDirection: "column", gap: 26 }}>
+          {SUMMARY_POINTS.map((item, idx) => {
+            const p = spring({
+              frame: Math.max(0, (absTimeSec - (startSec + 0.35 + idx * 0.65)) * fps),
+              fps,
+              config: { damping: 14, stiffness: 160 },
+            });
+            const checkDraw = interpolate(
+              absTimeSec,
+              [startSec + 0.55 + idx * 0.65, startSec + 1.0 + idx * 0.65],
+              [0, 1],
+              { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
+            );
+            return (
               <div
+                key={idx}
                 style={{
-                  fontFamily: "Plus Jakarta Sans, Inter, sans-serif",
-                  fontSize: 28,
-                  fontWeight: 700,
-                  color: SM_COLORS.primary,
-                  lineHeight: 1.3,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 26,
+                  padding: "32px 34px",
+                  borderRadius: 24,
+                  backgroundColor: SM_COLORS.paperCard,
+                  border: `3px solid ${SM_COLORS.gold}`,
+                  boxShadow: "0 14px 32px rgba(30,29,27,0.1)",
+                  opacity: interpolate(p, [0, 0.5], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
+                  transform: `translateY(${interpolate(p, [0, 1], [32, 0])}px) scale(${interpolate(p, [0, 1], [0.94, 1])})`,
                 }}
               >
-                {item.text}
+                <svg width={64} height={64} viewBox="0 0 64 64" style={{ flexShrink: 0 }}>
+                  <circle cx="32" cy="32" r="28" fill={SM_COLORS.sage} />
+                  <path
+                    d="M 19 33 L 28 42 L 45 23"
+                    fill="none"
+                    stroke="#FDFCF9"
+                    strokeWidth="6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeDasharray={46}
+                    strokeDashoffset={46 * (1 - checkDraw)}
+                  />
+                </svg>
+                <div
+                  style={{
+                    fontFamily: "Georgia, Lora, serif",
+                    fontSize: 36,
+                    fontWeight: 700,
+                    color: SM_COLORS.primary,
+                    lineHeight: 1.28,
+                  }}
+                >
+                  {item.text}
+                </div>
               </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Horizontal row of 6 kitab cover miniatures */}
-      <div
-        style={{
-          marginTop: 34,
-          width: 940,
-          opacity: shelfP,
-          transform: `translateY(${interpolate(shelfP, [0, 1], [18, 0])}px)`,
-        }}
-      >
-        <div
-          style={{
-            textAlign: "center",
-            fontFamily: "Plus Jakarta Sans, Inter, sans-serif",
-            fontSize: 18,
-            fontWeight: 700,
-            letterSpacing: "0.14em",
-            color: SM_COLORS.gold,
-            marginBottom: 16,
-          }}
-        >
-          6 KITAB RUJUKAN MU&apos;TABAR
+            );
+          })}
         </div>
+      </BeatStage>
 
+      {/* Beat 8B: Proud HUGE 3×2 grid of all 6 kitab covers */}
+      <BeatStage absTimeSec={absTimeSec} startSec={SM_TRIGGERS.s8Shelf} endSec={endSec + 1}>
         <div
           style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "flex-end",
-            gap: 14,
-            padding: "18px 20px",
-            borderRadius: 16,
-            backgroundColor: "rgba(252, 249, 242, 0.85)",
-            border: `1.5px solid rgba(179, 139, 77, 0.45)`,
+            width: 920,
+            display: "grid",
+            gridTemplateColumns: "repeat(3, 1fr)",
+            gap: "30px 26px",
           }}
         >
-          {SM_KITAB_LIST.map((kitab) => (
-            <div
-              key={kitab.id}
-              style={{
-                flex: 1,
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: 8,
-              }}
-            >
+          {SM_KITAB_LIST.map((kitab, idx) => {
+            const p = spring({
+              frame: Math.max(0, (absTimeSec - (SM_TRIGGERS.s8Shelf + idx * 0.14)) * fps),
+              fps,
+              config: { damping: 14, stiffness: 155 },
+            });
+            return (
               <div
+                key={kitab.id}
                 style={{
-                  width: "100%",
-                  aspectRatio: "2 / 2.85",
-                  borderRadius: 6,
-                  overflow: "hidden",
-                  border: `1.5px solid ${SM_COLORS.gold}`,
-                  boxShadow: "0 8px 18px rgba(30, 42, 36, 0.16)",
-                  backgroundColor: "#ffffff",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: 12,
+                  opacity: interpolate(p, [0, 0.5], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
+                  transform: `translateY(${interpolate(p, [0, 1], [34, 0])}px) scale(${interpolate(p, [0, 1], [0.9, 1])})`,
                 }}
               >
-                <Img
-                  src={staticFile(kitab.coverSrc)}
-                  alt={kitab.title}
-                  style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-                />
+                <div
+                  style={{
+                    width: "100%",
+                    aspectRatio: "2 / 2.85",
+                    borderRadius: 12,
+                    overflow: "hidden",
+                    border: `3px solid ${SM_COLORS.gold}`,
+                    boxShadow: "0 16px 32px rgba(30,29,27,0.22)",
+                    backgroundColor: "#FFFFFF",
+                  }}
+                >
+                  <Img
+                    src={staticFile(kitab.coverSrc)}
+                    alt={kitab.title}
+                    style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                  />
+                </div>
+                <div
+                  style={{
+                    fontFamily: "Georgia, Lora, serif",
+                    fontSize: 22,
+                    fontWeight: 700,
+                    color: SM_COLORS.primary,
+                    textAlign: "center",
+                    lineHeight: 1.2,
+                  }}
+                >
+                  {kitab.title}
+                </div>
               </div>
-              <div
-                style={{
-                  fontFamily: "Plus Jakarta Sans, Inter, sans-serif",
-                  fontSize: 15,
-                  fontWeight: 700,
-                  color: SM_COLORS.primary,
-                  textAlign: "center",
-                  lineHeight: 1.2,
-                  minHeight: 32,
-                }}
-              >
-                {kitab.title}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
-
-        <div
-          style={{
-            marginTop: 14,
-            textAlign: "center",
-            fontFamily: "Plus Jakarta Sans, Inter, sans-serif",
-            fontSize: 16,
-            color: SM_COLORS.primary,
-            opacity: 0.65,
-            borderTop: `1px solid rgba(179, 139, 77, 0.35)`,
-            paddingTop: 12,
-          }}
-        >
-          Tafsir Al-Maraghi • Fath Al-Bari • Al-Majmu&apos; • Nihayat Al-Muhtaj • Hasyiyah Al-Bajuri • Latha&apos;if Al-Ma&apos;arif
-        </div>
-      </div>
+      </BeatStage>
     </SceneShell>
   );
 };

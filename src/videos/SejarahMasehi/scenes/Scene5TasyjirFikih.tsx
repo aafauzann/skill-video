@@ -2,157 +2,124 @@ import React from "react";
 import { SM_COLORS, SM_KITAB, SM_SCENES, SM_TRIGGERS } from "../constants";
 import { KitabReferenceCard } from "../components/KitabReferenceCard";
 import { AnimatedBranch, TasyjirNode } from "../components/TasyjirTree";
-import { SceneShell } from "./SceneShell";
+import { BeatStage, SceneShell } from "./SceneShell";
 
 interface Props {
   absTimeSec: number;
 }
 
+/**
+ * Beat 5A (219.96..229.6s): Big opening question card (subtitle ON 220..227.5s).
+ * Beat 5B (229.6..235.8s): Full-width Al-Majmu' KitabShowcase V2 (subtitle OFF).
+ * Beat 5C (235.8..250.2s): HUGE FULL-STAGE Tasyjir Fikih tree! (subtitle OFF).
+ * Beat 5D (250.2..255.32s): Full-width Nihayat Al-Muhtaj KitabShowcase V2 (subtitle OFF).
+ */
 export const Scene5TasyjirFikih: React.FC<Props> = ({ absTimeSec }) => {
   const { startSec, endSec } = SM_SCENES.scene5;
+  const inKitab = (absTimeSec >= 229.6 && absTimeSec < 235.8) || absTimeSec >= 250.2;
 
   return (
-    <SceneShell
-      absTimeSec={absTimeSec}
-      startSec={startSec}
-      endSec={endSec}
-      kicker="BABAK 5 • PEMILAHAN FIKIH MAZHAB SYAFI'I"
-      title="Ibadah vs Muamalah"
-    >
-      {/* Full Programmatic SVG Tasyjir Tree */}
-      <div
-        style={{
-          position: "relative",
-          width: 940,
-          height: 460,
-        }}
+    <>
+      <SceneShell
+        absTimeSec={absTimeSec}
+        startSec={startSec}
+        endSec={endSec}
+        kicker="BABAK 5 • FIKIH MAZHAB SYAFI'I"
+        title={inKitab ? undefined : "Ibadah vs Muamalah"}
+        reserveSubtitle={absTimeSec < 227.5}
       >
-        <svg
-          width={940}
-          height={460}
-          viewBox="0 0 940 460"
-          style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
-        >
-          {/* Root -> Left branch (Ibadah) */}
-          <AnimatedBranch
-            x1={470}
-            y1={116}
-            x2={225}
-            y2={212}
-            absTimeSec={absTimeSec}
-            triggerSec={SM_TRIGGERS.s5IbadahBranch}
-            curved
-            strokeWidth={3.5}
-          />
-          {/* Root -> Right branch (Muamalah) */}
-          <AnimatedBranch
-            x1={470}
-            y1={116}
-            x2={715}
-            y2={212}
-            absTimeSec={absTimeSec}
-            triggerSec={SM_TRIGGERS.s5MuamalahBranch}
-            curved
-            strokeWidth={3.5}
-          />
-        </svg>
-
-        {/* Parent node */}
-        <div
-          style={{
-            position: "absolute",
-            top: 0,
-            left: "50%",
-            transform: "translateX(-50%)",
-            width: 600,
-          }}
-        >
+        {/* Beat 5A: Hook question */}
+        <BeatStage absTimeSec={absTimeSec} startSec={startSec} endSec={229.7}>
           <TasyjirNode
-            title="Hukum Kalender Masehi"
-            subtitle="Mazhab Syafi'i • Imam An-Nawawi & Imam Ar-Ramli"
+            kicker="PERTANYAAN UTAMA"
+            title="Bolehkah Pakai Kalender Masehi?"
+            subtitle="Fikih Islam itu sangat jelas, tegas, dan realistis"
+            badge={absTimeSec >= SM_TRIGGERS.s5Syafii ? "PANDANGAN MAZHAB SYAFI'I" : undefined}
+            badgeColor={SM_COLORS.sage}
             absTimeSec={absTimeSec}
-            triggerSec={startSec + 0.35}
+            triggerSec={startSec + 0.3}
             tone="gold"
           />
-        </div>
+        </BeatStage>
 
-        {/* Left child: Ibadah */}
-        <div
-          style={{
-            position: "absolute",
-            top: 212,
-            left: 10,
-            width: 430,
-          }}
-        >
-          <TasyjirNode
-            title="Ranah Ibadah"
-            subtitle={
-              absTimeSec >= SM_TRIGGERS.s5IbadahItems
-                ? "Puasa • Haji • Zakat • Iddah"
-                : "Ketetapan waktu ibadah syar'i"
-            }
-            badge={
-              absTimeSec >= SM_TRIGGERS.s5IbadahBadge
-                ? "WAJIB HIJRIAH"
-                : undefined
-            }
-            badgeColor={SM_COLORS.olive}
-            absTimeSec={absTimeSec}
-            triggerSec={SM_TRIGGERS.s5IbadahBranch}
-            tone="olive"
-          />
-        </div>
+        {/* Beat 5C: HUGE Full-Stage Tasyjir Fikih */}
+        <BeatStage absTimeSec={absTimeSec} startSec={235.8} endSec={250.3}>
+          <div style={{ position: "relative", width: 920, height: 1020 }}>
+            <svg
+              width={920}
+              height={1020}
+              viewBox="0 0 920 1020"
+              style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
+            >
+              <AnimatedBranch x1={460} y1={210} x2={460} y2={300} absTimeSec={absTimeSec} triggerSec={SM_TRIGGERS.s5IbadahBranch} strokeWidth={6} />
+              <AnimatedBranch x1={460} y1={600} x2={460} y2={680} absTimeSec={absTimeSec} triggerSec={SM_TRIGGERS.s5MuamalahBranch} strokeWidth={6} />
+            </svg>
 
-        {/* Right child: Muamalah */}
-        <div
-          style={{
-            position: "absolute",
-            top: 212,
-            right: 10,
-            width: 430,
-          }}
-        >
-          <TasyjirNode
-            title="Ranah Muamalah"
-            subtitle={
-              absTimeSec >= SM_TRIGGERS.s5MuamalahItems
-                ? "Administrasi • Kerja • Bisnis"
-                : "Urusan duniawi & catatan sipil"
-            }
-            badge={
-              absTimeSec >= SM_TRIGGERS.s5MuamalahBadge
-                ? "BOLEH & SAH"
-                : undefined
-            }
-            badgeColor={SM_COLORS.olive}
-            absTimeSec={absTimeSec}
-            triggerSec={SM_TRIGGERS.s5MuamalahBranch}
-            tone="olive"
-          />
-        </div>
-      </div>
+            <div style={{ position: "absolute", top: 10, left: 0, right: 0 }}>
+              <TasyjirNode
+                kicker="MAZHAB SYAFI'I"
+                title="Hukum Kalender Masehi"
+                subtitle="Pemilahan tegas antara ibadah & urusan duniawi"
+                absTimeSec={absTimeSec}
+                triggerSec={235.8}
+                tone="gold"
+              />
+            </div>
 
-      {/* Alternating Kitab Cards below the Tasyjir tree */}
-      <div style={{ width: 960, minHeight: 270, display: "flex", alignItems: "center", justifyContent: "center" }}>
-        {absTimeSec < SM_TRIGGERS.s5NihayahCard - 0.1 ? (
-          <KitabReferenceCard
-            kitab={SM_KITAB.majmu}
-            absTimeSec={absTimeSec}
-            enterSec={SM_TRIGGERS.s5MajmuCard}
-            exitSec={SM_TRIGGERS.s5NihayahCard - 0.1}
-            compact
-          />
-        ) : (
-          <KitabReferenceCard
-            kitab={SM_KITAB.nihayah}
-            absTimeSec={absTimeSec}
-            enterSec={SM_TRIGGERS.s5NihayahCard}
-            exitSec={endSec - 0.1}
-            compact
-          />
-        )}
-      </div>
-    </SceneShell>
+            <div style={{ position: "absolute", top: 300, left: 0, right: 0 }}>
+              <TasyjirNode
+                kicker="CABANG 01 • SYARIAT"
+                title="Ranah Ibadah"
+                subtitle={
+                  absTimeSec >= SM_TRIGGERS.s5IbadahItems
+                    ? "Puasa Ramadan • Haji • Haul Zakat • Masa Iddah"
+                    : "Ketetapan waktu ibadah kepada Allah"
+                }
+                badge={absTimeSec >= SM_TRIGGERS.s5IbadahBadge ? "WAJIB HIJRIAH" : undefined}
+                badgeColor={SM_COLORS.sage}
+                absTimeSec={absTimeSec}
+                triggerSec={SM_TRIGGERS.s5IbadahBranch}
+                tone="sage"
+              />
+            </div>
+
+            <div style={{ position: "absolute", top: 680, left: 0, right: 0 }}>
+              <TasyjirNode
+                kicker="CABANG 02 • DUNIAWI"
+                title="Ranah Muamalah"
+                subtitle={
+                  absTimeSec >= SM_TRIGGERS.s5MuamalahItems
+                    ? "Administrasi • Kontrak Kerja • Jatuh Tempo Bisnis"
+                    : "Urusan sipil & transaksi harian"
+                }
+                badge={absTimeSec >= SM_TRIGGERS.s5MuamalahBadge ? "BOLEH & SAH" : undefined}
+                badgeColor={SM_COLORS.sage}
+                absTimeSec={absTimeSec}
+                triggerSec={SM_TRIGGERS.s5MuamalahBranch}
+                tone="sage"
+              />
+            </div>
+          </div>
+        </BeatStage>
+      </SceneShell>
+
+      {/* Beat 5B: Full-width Al-Majmu' KitabShowcase V2 on full canvas */}
+      {absTimeSec < 235.9 && (
+        <KitabReferenceCard
+          kitab={SM_KITAB.majmu}
+          absTimeSec={absTimeSec}
+          enterSec={SM_TRIGGERS.s5MajmuCard}
+          exitSec={235.8}
+        />
+      )}
+
+      {/* Beat 5D: Full-width Nihayat Al-Muhtaj KitabShowcase V2 on full canvas */}
+      <KitabReferenceCard
+        kitab={SM_KITAB.nihayah}
+        absTimeSec={absTimeSec}
+        enterSec={SM_TRIGGERS.s5NihayahCard}
+        exitSec={endSec - 0.1}
+      />
+    </>
   );
 };
