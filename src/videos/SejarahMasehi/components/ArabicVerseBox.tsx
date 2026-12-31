@@ -45,13 +45,6 @@ export const ArabicVerseBox: React.FC<ArabicVerseBoxProps> = ({
   style,
 }) => {
   const { fps } = useVideoConfig();
-  if (absTimeSec < enterSec - 0.05) return null;
-
-  const enterP = spring({
-    frame: Math.max(0, (absTimeSec - enterSec) * fps),
-    fps,
-    config: { damping: 20, stiffness: 120, mass: 0.9 },
-  });
 
   const resolvedLines: ArabicLine[] = React.useMemo(() => {
     if (lines && lines.length > 0) return lines;
@@ -80,6 +73,14 @@ export const ArabicVerseBox: React.FC<ArabicVerseBoxProps> = ({
       };
     });
   }, [resolvedLines, highlightStartSec, highlightEndSec]);
+
+  if (absTimeSec < enterSec - 0.05) return null;
+
+  const enterP = spring({
+    frame: Math.max(0, (absTimeSec - enterSec) * fps),
+    fps,
+    config: { damping: 20, stiffness: 120, mass: 0.9 },
+  });
 
   const transOpacity =
     translation && showTranslationSec !== undefined
