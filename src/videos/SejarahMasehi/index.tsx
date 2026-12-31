@@ -29,10 +29,10 @@ import { Scene0Hook } from "./scenes/Scene0Hook";
 import { Scene1Romawi } from "./scenes/Scene1Romawi";
 import { Scene2Gregorius } from "./scenes/Scene2Gregorius";
 import { Scene3Kurma } from "./scenes/Scene3Kurma";
-import { Scene4Hijriah } from "./scenes/Scene4Hijriah";
-import { Scene5TasyjirFikih } from "./scenes/Scene5TasyjirFikih";
-import { Scene6Tasyabbuh } from "./scenes/Scene6Tasyabbuh";
-import { Scene7IbadahLalai } from "./scenes/Scene7IbadahLalai";
+import { Scene4HukumPerayaan } from "./scenes/Scene4HukumPerayaan";
+import { Scene5KalenderFikih } from "./scenes/Scene5KalenderFikih";
+import { Scene6IbadahLalai } from "./scenes/Scene6IbadahLalai";
+import { Scene7AmalanPraktis } from "./scenes/Scene7AmalanPraktis";
 import { Scene8Ending } from "./scenes/Scene8Ending";
 
 loadAmiri("normal", { weights: ["400", "700"] });
@@ -48,53 +48,70 @@ interface SfxCue {
 }
 
 const SFX_CUES: SfxCue[] = [
-  // Scene & Beat transitions
+  // Scene & Kitab transitions
   { ...SM_SFX.whoosh, timeSec: SM_SCENES.scene1.startSec },
   { ...SM_SFX.whoosh, timeSec: SM_SCENES.scene2.startSec },
   { ...SM_SFX.whoosh, timeSec: SM_SCENES.scene3.startSec },
   { ...SM_SFX.whoosh, timeSec: SM_TRIGGERS.s3MaraghiCard },
   { ...SM_SFX.whoosh, timeSec: SM_SCENES.scene4.startSec },
-  { ...SM_SFX.whoosh, timeSec: SM_TRIGGERS.s4UmarCard },
+  { ...SM_SFX.whoosh, timeSec: SM_TRIGGERS.s4BajuriCard },
+  { ...SM_SFX.whoosh, timeSec: SM_TRIGGERS.s4FatawaCard },
+  { ...SM_SFX.whoosh, timeSec: SM_TRIGGERS.s4TuhfahCard },
   { ...SM_SFX.whoosh, timeSec: SM_SCENES.scene5.startSec },
   { ...SM_SFX.whoosh, timeSec: SM_TRIGGERS.s5MajmuCard },
   { ...SM_SFX.whoosh, timeSec: SM_TRIGGERS.s5NihayahCard },
   { ...SM_SFX.whoosh, timeSec: SM_SCENES.scene6.startSec },
-  { ...SM_SFX.whoosh, timeSec: SM_TRIGGERS.s6BajuriCard - 1.8 },
+  { ...SM_SFX.whoosh, timeSec: SM_TRIGGERS.s6MuslimCard },
+  { ...SM_SFX.whoosh, timeSec: SM_TRIGGERS.s6SyarhMuslimCard },
+  { ...SM_SFX.whoosh, timeSec: SM_TRIGGERS.s6LathaifCard },
+  { ...SM_SFX.whoosh, timeSec: SM_TRIGGERS.s6IhyaCard },
   { ...SM_SFX.whoosh, timeSec: SM_SCENES.scene7.startSec },
-  { ...SM_SFX.whoosh, timeSec: SM_TRIGGERS.s7LathaifCard },
   { ...SM_SFX.whoosh, timeSec: SM_SCENES.scene8.startSec },
 
-  // Dynamic card pops & calendar peel
-  { ...SM_SFX.pop, timeSec: 1.5 },
-  { ...SM_SFX.pop, timeSec: 4.2 },
+  // Calendar peel & card pops
+  { ...SM_SFX.pop, timeSec: 2.2 },
+  { ...SM_SFX.pop, timeSec: 5.6 },
+  { ...SM_SFX.pop, timeSec: SM_TRIGGERS.s0Q1 },
+  { ...SM_SFX.pop, timeSec: SM_TRIGGERS.s0Q2 },
+  { ...SM_SFX.pop, timeSec: SM_TRIGGERS.s0Q3 },
+  { ...SM_SFX.pop, timeSec: SM_TRIGGERS.s0Q4 },
   { ...SM_SFX.pop, timeSec: SM_TRIGGERS.s1Caesar },
   { ...SM_SFX.pop, timeSec: SM_TRIGGERS.s1Dionysius },
   { ...SM_SFX.pop, timeSec: SM_TRIGGERS.s5IbadahBranch },
   { ...SM_SFX.pop, timeSec: SM_TRIGGERS.s5MuamalahBranch },
+  { ...SM_SFX.pop, timeSec: SM_TRIGGERS.s7Step1 },
+  { ...SM_SFX.pop, timeSec: SM_TRIGGERS.s7Step2 },
+  { ...SM_SFX.pop, timeSec: SM_TRIGGERS.s7Step3 },
+  { ...SM_SFX.pop, timeSec: SM_TRIGGERS.s7Step4 },
   { ...SM_SFX.pop, timeSec: SM_TRIGGERS.s8Shelf },
 
-  // Stabilo kuning RTL cues
+  // Stabilo kuning RTL cues (Arabic recitations + Kitab scans)
   { ...SM_SFX.cling, timeSec: SM_TRIGGERS.s3AyahStart },
-  { ...SM_SFX.cling, timeSec: 180.5 },
-  { ...SM_SFX.cling, timeSec: SM_TRIGGERS.s4AyahStart },
-  { ...SM_SFX.cling, timeSec: 213.6 },
-  { ...SM_SFX.cling, timeSec: 232.1 },
-  { ...SM_SFX.cling, timeSec: 252.05 },
+  { ...SM_SFX.cling, timeSec: 192.6 },
+  { ...SM_SFX.cling, timeSec: SM_TRIGGERS.s4HadisStart },
+  { ...SM_SFX.cling, timeSec: 241.0 },
+  { ...SM_SFX.cling, timeSec: 251.5 },
+  { ...SM_SFX.cling, timeSec: 289.5 },
+  { ...SM_SFX.cling, timeSec: 334.0 },
+  { ...SM_SFX.cling, timeSec: 360.2 },
   { ...SM_SFX.cling, timeSec: SM_TRIGGERS.s6HadisStart },
-  { ...SM_SFX.cling, timeSec: 282.8 },
-  { ...SM_SFX.cling, timeSec: SM_TRIGGERS.s7HadisStart },
-  { ...SM_SFX.cling, timeSec: 350.8 },
+  { ...SM_SFX.cling, timeSec: 398.9 },
+  { ...SM_SFX.cling, timeSec: 407.0 },
+  { ...SM_SFX.cling, timeSec: 418.2 },
+  { ...SM_SFX.cling, timeSec: SM_TRIGGERS.s6IhyaAyahStart },
+  { ...SM_SFX.cling, timeSec: 454.5 },
 
   // Legal badges & Ending checkmarks
+  { ...SM_SFX.centang, timeSec: SM_TRIGGERS.s4Allowed },
   { ...SM_SFX.centang, timeSec: SM_TRIGGERS.s5IbadahBadge },
   { ...SM_SFX.centang, timeSec: SM_TRIGGERS.s5MuamalahBadge },
-  { ...SM_SFX.centang, timeSec: SM_SCENES.scene8.startSec + 0.55 },
-  { ...SM_SFX.centang, timeSec: SM_SCENES.scene8.startSec + 1.2 },
-  { ...SM_SFX.centang, timeSec: SM_SCENES.scene8.startSec + 1.85 },
-  { ...SM_SFX.centang, timeSec: SM_SCENES.scene8.startSec + 2.5 },
+  { ...SM_SFX.centang, timeSec: SM_TRIGGERS.s8Point1 },
+  { ...SM_SFX.centang, timeSec: SM_TRIGGERS.s8Point2 },
+  { ...SM_SFX.centang, timeSec: SM_TRIGGERS.s8Point3 },
 
-  // Calendar slash 5-14 Okt 1582
+  // Calendar slash 5-14 Okt 1582 & haram stamp
   { ...SM_SFX.tetot, timeSec: SM_TRIGGERS.s2Jump - 0.5 },
+  { ...SM_SFX.tetot, timeSec: 278.5 },
 ];
 
 export const SejarahMasehiVideo: React.FC = () => {
@@ -181,25 +198,27 @@ export const SejarahMasehiVideo: React.FC = () => {
       {absTimeSec >= SM_SCENES.scene3.startSec - 0.1 &&
         absTimeSec < SM_SCENES.scene3.endSec + 0.45 && <Scene3Kurma absTimeSec={absTimeSec} />}
       {absTimeSec >= SM_SCENES.scene4.startSec - 0.1 &&
-        absTimeSec < SM_SCENES.scene4.endSec + 0.45 && <Scene4Hijriah absTimeSec={absTimeSec} />}
+        absTimeSec < SM_SCENES.scene4.endSec + 0.45 && (
+          <Scene4HukumPerayaan absTimeSec={absTimeSec} />
+        )}
       {absTimeSec >= SM_SCENES.scene5.startSec - 0.1 &&
         absTimeSec < SM_SCENES.scene5.endSec + 0.45 && (
-          <Scene5TasyjirFikih absTimeSec={absTimeSec} />
+          <Scene5KalenderFikih absTimeSec={absTimeSec} />
         )}
       {absTimeSec >= SM_SCENES.scene6.startSec - 0.1 &&
         absTimeSec < SM_SCENES.scene6.endSec + 0.45 && (
-          <Scene6Tasyabbuh absTimeSec={absTimeSec} />
+          <Scene6IbadahLalai absTimeSec={absTimeSec} />
         )}
       {absTimeSec >= SM_SCENES.scene7.startSec - 0.1 &&
         absTimeSec < SM_SCENES.scene7.endSec + 0.45 && (
-          <Scene7IbadahLalai absTimeSec={absTimeSec} />
+          <Scene7AmalanPraktis absTimeSec={absTimeSec} />
         )}
       {absTimeSec >= SM_SCENES.scene8.startSec - 0.1 && <Scene8Ending absTimeSec={absTimeSec} />}
 
       {/* Floating Hybrid F4 subtitle — strictly HIDDEN during Tasyjir/Arabic/Kitab/Checklist! */}
       <ProgressiveSubtitle words={TRANSCRIPT} absTimeSec={absTimeSec} />
 
-      {/* Subtle watermark aligned with 2d-edukasi.md (opacity 0.35, above safe zone bottom 280px) */}
+      {/* Subtle watermark aligned with 2d-edukasi.md (opacity 0.36, above safe zone bottom 280px) */}
       <Img
         src={staticFile(SM_WATERMARK)}
         alt="MN"

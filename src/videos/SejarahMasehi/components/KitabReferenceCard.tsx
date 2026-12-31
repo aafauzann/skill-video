@@ -2,6 +2,80 @@ import React from "react";
 import { Easing, Img, interpolate, staticFile, useVideoConfig } from "remotion";
 import { KitabAsset, SM_COLORS } from "../constants";
 
+/** Reusable classical leather-gold typographic book cover for kitabs without uploaded cover JPG. */
+export const TypoKitabCover: React.FC<{
+  bg: string;
+  arabicTitle?: string;
+  title: string;
+  author: string;
+  compact?: boolean;
+}> = ({ bg, arabicTitle, title, author, compact = false }) => (
+  <div
+    style={{
+      width: "100%",
+      height: "100%",
+      backgroundColor: bg,
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      justifyContent: "space-between",
+      padding: compact ? "10px 8px" : "22px 16px",
+      textAlign: "center",
+      position: "relative",
+      boxSizing: "border-box",
+    }}
+  >
+    <div
+      style={{
+        position: "absolute",
+        inset: compact ? 5 : 10,
+        border: `1.5px solid ${SM_COLORS.gold}`,
+        borderRadius: 4,
+        pointerEvents: "none",
+      }}
+    />
+    <div style={{ width: compact ? 20 : 40, height: 2, backgroundColor: SM_COLORS.gold, marginTop: compact ? 4 : 10 }} />
+    <div style={{ display: "flex", flexDirection: "column", gap: compact ? 4 : 10, zIndex: 1 }}>
+      {arabicTitle && (
+        <div
+          style={{
+            fontFamily: "Amiri, serif",
+            fontSize: compact ? 15 : 28,
+            fontWeight: 700,
+            color: "#F3D999",
+            direction: "rtl",
+            lineHeight: 1.4,
+          }}
+        >
+          {arabicTitle}
+        </div>
+      )}
+      <div
+        style={{
+          fontFamily: "Georgia, Lora, serif",
+          fontSize: compact ? 10 : 18,
+          fontWeight: 700,
+          color: "#FDFCF9",
+          lineHeight: 1.2,
+        }}
+      >
+        {title}
+      </div>
+    </div>
+    <div
+      style={{
+        fontFamily: "Plus Jakarta Sans, sans-serif",
+        fontSize: compact ? 7.5 : 13,
+        color: "#E8CFA0",
+        marginBottom: compact ? 4 : 8,
+        lineHeight: 1.2,
+      }}
+    >
+      {author}
+    </div>
+  </div>
+);
+
 interface KitabReferenceCardProps {
   kitab: KitabAsset;
   absTimeSec: number;
@@ -10,11 +84,8 @@ interface KitabReferenceCardProps {
 }
 
 /**
- * V2 Full-Width Mobile (968px) Profil Besar — following remotion-kajian-kitab V2:
- * 1) Cover opens LARGE in the center (420×600) so the audience immediately sees the book.
- * 2) Cover smoothly glides & shrinks to top-left corner hanging over the frame.
- * 3) Double-framed cream manuscript card (1004px wide) fades in with FULL-WIDTH (936px)
- *    sharp authentic scan, bright #FFDC36 multiply RTL stabilo, and big italic caption!
+ * V2 Full-Width Mobile (968px) Profil Besar:
+ * Supports both real cover JPGs and authentic leather-gold typographic covers ("typo:<hex>").
  */
 export const KitabReferenceCard: React.FC<KitabReferenceCardProps> = ({
   kitab,
@@ -28,20 +99,17 @@ export const KitabReferenceCard: React.FC<KitabReferenceCardProps> = ({
   const t = absTimeSec - enterSec;
   const f = t * fps;
 
-  // Phase 1: cover pops in big at center (0..0.4s), holds (0.4..0.95s), glides top-left (0.95..1.65s)
   const popIn = interpolate(f, [0, 12], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
-  const glide = interpolate(f, [28, 48], [0, 1], {
+  const glide = interpolate(f, [26, 44], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.inOut(Easing.cubic),
   });
-
-  // Manuscript card appears cleanly as cover finishes gliding into place
-  const cardIn = interpolate(f, [40, 56], [0, 1], {
+  const cardIn = interpolate(f, [36, 50], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
@@ -49,7 +117,7 @@ export const KitabReferenceCard: React.FC<KitabReferenceCardProps> = ({
 
   const fadeOut =
     exitSec !== undefined
-      ? interpolate(absTimeSec, [exitSec - 0.4, exitSec], [1, 0], {
+      ? interpolate(absTimeSec, [exitSec - 0.35, exitSec], [1, 0], {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
         })
@@ -57,13 +125,11 @@ export const KitabReferenceCard: React.FC<KitabReferenceCardProps> = ({
 
   if (fadeOut <= 0.01) return null;
 
-  // Interpolate cover rect: center hero -> hanging top-left corner
   const coverLeft = interpolate(glide, [0, 1], [(1080 - 420) / 2, 68]);
   const coverTop = interpolate(glide, [0, 1], [540, 412]);
   const coverW = interpolate(glide, [0, 1], [420, 162]);
   const coverH = interpolate(glide, [0, 1], [600, 232]);
 
-  // Fit scan cleanly inside 936×520 max box, preserving exact aspect ratio & crisp ink
   const maxW = 936;
   const maxH = 500;
   const aspect = kitab.scanWidth / kitab.scanHeight;
@@ -73,16 +139,11 @@ export const KitabReferenceCard: React.FC<KitabReferenceCardProps> = ({
   const paperH = Math.max(760, Math.round(scanH + 400));
   const scanTop = Math.round(paperTop + 178 + (paperH - 365 - scanH) / 2);
 
+  const isTypo = kitab.coverSrc.startsWith("typo:");
+
   return (
-    <div
-      style={{
-        position: "absolute",
-        inset: 0,
-        opacity: fadeOut,
-        zIndex: 25,
-      }}
-    >
-      {/* Full-width double-framed cream manuscript card */}
+    <div style={{ position: "absolute", inset: 0, opacity: fadeOut, zIndex: 25 }}>
+      {/* Double-framed cream manuscript card */}
       <div
         style={{
           position: "absolute",
@@ -136,7 +197,7 @@ export const KitabReferenceCard: React.FC<KitabReferenceCardProps> = ({
         <div
           style={{
             fontFamily: "Georgia, Lora, serif",
-            fontSize: 42,
+            fontSize: 40,
             fontWeight: 700,
             color: SM_COLORS.primary,
             lineHeight: 1.15,
@@ -157,7 +218,7 @@ export const KitabReferenceCard: React.FC<KitabReferenceCardProps> = ({
         </div>
       </div>
 
-      {/* HUGE full-width crisp Arabic scan with bright #FFDC36 RTL stabilo */}
+      {/* Full-width crisp scan + #FFDC36 RTL stabilo */}
       <div
         style={{
           position: "absolute",
@@ -175,17 +236,11 @@ export const KitabReferenceCard: React.FC<KitabReferenceCardProps> = ({
         <Img
           src={staticFile(kitab.scanSrc)}
           alt={kitab.title}
-          style={{
-            width: "100%",
-            height: "100%",
-            display: "block",
-            objectFit: "contain",
-          }}
+          style={{ width: "100%", height: "100%", display: "block", objectFit: "contain" }}
         />
         {kitab.highlights.map((hl, idx) => {
           const dur = hl.durationSec ?? 0.75;
-          // Never sweep highlighter before the card finishes revealing
-          const safeStart = Math.max(hl.triggerSec, enterSec + 1.85);
+          const safeStart = Math.max(hl.triggerSec, enterSec + 1.65);
           const p = interpolate(absTimeSec, [safeStart, safeStart + dur], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
@@ -213,7 +268,7 @@ export const KitabReferenceCard: React.FC<KitabReferenceCardProps> = ({
         })}
       </div>
 
-      {/* Translated takeaway capsule at bottom of manuscript frame */}
+      {/* Takeaway caption capsule */}
       <div
         style={{
           position: "absolute",
@@ -244,7 +299,7 @@ export const KitabReferenceCard: React.FC<KitabReferenceCardProps> = ({
         </div>
       </div>
 
-      {/* Animated hero cover: center -> glides & docks top-left */}
+      {/* Animated hero cover: center -> top-left dock */}
       <div
         style={{
           position: "absolute",
@@ -265,11 +320,21 @@ export const KitabReferenceCard: React.FC<KitabReferenceCardProps> = ({
           zIndex: 30,
         }}
       >
-        <Img
-          src={staticFile(kitab.coverSrc)}
-          alt={kitab.title}
-          style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-        />
+        {isTypo ? (
+          <TypoKitabCover
+            bg={kitab.coverSrc.slice(5)}
+            arabicTitle={kitab.arabicTitle}
+            title={kitab.title}
+            author={kitab.author}
+            compact={glide > 0.5}
+          />
+        ) : (
+          <Img
+            src={staticFile(kitab.coverSrc)}
+            alt={kitab.title}
+            style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+          />
+        )}
       </div>
     </div>
   );

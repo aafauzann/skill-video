@@ -9,8 +9,9 @@ interface Props {
 }
 
 /**
- * Beat 1A (20.26..26.5s): HUGE 820px animated Roman sundial + moving sun + unrolling scroll (subtitle ON).
- * Beat 1B (26.5..55.26s): FULL-STAGE giant vertical Tasyjir timeline (subtitle OFF!).
+ * V3 Scene 1 (29.04..65.28s):
+ * Beat 1A (29.04..35.7s): HUGE 860px animated Roman sundial (subtitle ON).
+ * Beat 1B (35.7..65.28s): FULL-STAGE giant vertical Tasyjir timeline (subtitle OFF).
  */
 export const Scene1Romawi: React.FC<Props> = ({ absTimeSec }) => {
   const { startSec, endSec } = SM_SCENES.scene1;
@@ -22,15 +23,13 @@ export const Scene1Romawi: React.FC<Props> = ({ absTimeSec }) => {
       endSec={endSec}
       kicker="BABAK 1 • ASAL-USUL"
       title="Akar Romawi & Kalender Julian"
-      reserveSubtitle={absTimeSec < 26.5}
+      reserveSubtitle={absTimeSec < 35.7}
     >
-      {/* Beat 1A: Full-stage lively SWF sundial illustration */}
-      <BeatStage absTimeSec={absTimeSec} startSec={startSec} endSec={26.6}>
+      <BeatStage absTimeSec={absTimeSec} startSec={startSec} endSec={35.85}>
         <RomawiJulianSvg absTimeSec={absTimeSec} startSec={startSec} size={860} />
       </BeatStage>
 
-      {/* Beat 1B: FULL-WIDTH giant readable vertical Tasyjir (NO subtitle!) */}
-      <BeatStage absTimeSec={absTimeSec} startSec={26.5} endSec={endSec}>
+      <BeatStage absTimeSec={absTimeSec} startSec={35.7} endSec={endSec}>
         <div style={{ position: "relative", width: 920, height: 1020 }}>
           <svg
             width={920}
@@ -38,8 +37,24 @@ export const Scene1Romawi: React.FC<Props> = ({ absTimeSec }) => {
             viewBox="0 0 920 1020"
             style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
           >
-            <AnimatedBranch x1={460} y1={210} x2={460} y2={336} absTimeSec={absTimeSec} triggerSec={SM_TRIGGERS.s1Caesar} strokeWidth={6} />
-            <AnimatedBranch x1={460} y1={592} x2={460} y2={710} absTimeSec={absTimeSec} triggerSec={SM_TRIGGERS.s1Dionysius} strokeWidth={6} />
+            <AnimatedBranch
+              x1={460}
+              y1={210}
+              x2={460}
+              y2={336}
+              absTimeSec={absTimeSec}
+              triggerSec={SM_TRIGGERS.s1Caesar}
+              strokeWidth={6}
+            />
+            <AnimatedBranch
+              x1={460}
+              y1={592}
+              x2={460}
+              y2={710}
+              absTimeSec={absTimeSec}
+              triggerSec={SM_TRIGGERS.s1Dionysius}
+              strokeWidth={6}
+            />
           </svg>
 
           <div style={{ position: "absolute", top: 10, left: 0, right: 0 }}>
@@ -48,7 +63,7 @@ export const Scene1Romawi: React.FC<Props> = ({ absTimeSec }) => {
               title="Romawi Kuno"
               subtitle="Kalender matahari awal peradaban bangsa Roma"
               absTimeSec={absTimeSec}
-              triggerSec={26.5}
+              triggerSec={35.75}
               tone="default"
             />
           </div>

@@ -11,15 +11,18 @@ interface Props {
 }
 
 /**
- * Beat 3A (115.16..142.4s): Giant comparison "1 Jan = Senat Romawi ≠ Lahir Nabi Isa a.s."
- * Beat 3B (142.4..161.2s): FULL-STAGE QS. Maryam: 25 (60px Amiri, subtitle OFF).
- * Beat 3C (161.2..169.3s): HUGE 850px animated swaying palm tree & falling ruthab! (subtitle ON).
- * Beat 3D (169.3..177.8s): Bold season comparison cards (Agu–Sep ✓ vs Des–Jan ✗, subtitle OFF).
- * Beat 3E (177.8..184.06s): Full-width Tafsir Al-Maraghi KitabShowcase V2! (subtitle OFF).
+ * V3 Scene 3 (126.14..197.42s):
+ * Beat 3A (126.14..148.4s): Bold Roman Senate vs Birth Date stamp (subtitle OFF).
+ * Beat 3B (148.4..155.0s): Swaying palm transition (subtitle ON).
+ * Beat 3C (155.0..173.9s): Full-stage QS. Maryam: 25 with SEQUENTIAL 2-LINE RTL stabilo! (subtitle OFF).
+ * Beat 3D (173.9..182.3s): HUGE 860px swaying palm with falling ruthab (subtitle ON).
+ * Beat 3E (182.3..190.4s): Bold Agu-Sep vs Des-Jan cards (subtitle OFF).
+ * Beat 3F (190.4..197.42s): Full-width Tafsir Al-Maraghi KitabShowcase (outside SceneShell!).
  */
 export const Scene3Kurma: React.FC<Props> = ({ absTimeSec }) => {
   const { startSec, endSec } = SM_SCENES.scene3;
-  const showSubtitle = (absTimeSec >= 115.16 && absTimeSec < 119.5) || (absTimeSec >= 136.2 && absTimeSec < 142.4) || (absTimeSec >= 161.2 && absTimeSec < 169.3);
+  const showSubtitle =
+    (absTimeSec >= 148.4 && absTimeSec < 155.0) || (absTimeSec >= 173.9 && absTimeSec < 182.3);
 
   return (
     <>
@@ -28,11 +31,10 @@ export const Scene3Kurma: React.FC<Props> = ({ absTimeSec }) => {
         startSec={startSec}
         endSec={endSec}
         kicker="BABAK 3 • SEJARAH & ISYARAT AL-QUR'AN"
-        title={absTimeSec >= 177.8 ? undefined : "1 Januari Bukan Lahir Nabi Isa a.s."}
+        title={absTimeSec >= 190.4 ? undefined : "1 Januari Bukan Lahir Nabi Isa a.s."}
         reserveSubtitle={showSubtitle}
       >
-        {/* Beat 3A: Bold Roman Senate vs Birth Date stamp */}
-        <BeatStage absTimeSec={absTimeSec} startSec={startSec} endSec={142.5}>
+        <BeatStage absTimeSec={absTimeSec} startSec={startSec} endSec={148.55}>
           <TasyjirNode
             kicker="1 JANUARI"
             title="Awal Senat Romawi"
@@ -55,11 +57,18 @@ export const Scene3Kurma: React.FC<Props> = ({ absTimeSec }) => {
           )}
         </BeatStage>
 
-        {/* Beat 3B: Full-stage QS. Maryam: 25 */}
-        <BeatStage absTimeSec={absTimeSec} startSec={142.4} endSec={161.3}>
+        <BeatStage absTimeSec={absTimeSec} startSec={148.4} endSec={155.15}>
+          <KurmaRuthabSvg absTimeSec={absTimeSec} startSec={148.4} size={820} />
+        </BeatStage>
+
+        <BeatStage absTimeSec={absTimeSec} startSec={155.0} endSec={174.05}>
           <ArabicVerseBox
             label="QS. MARYAM: 25"
-            arabic="وَهُزِّي إِلَيْكِ بِجِذْعِ النَّخْلَةِ تُسَاقِطْ عَلَيْكِ رُطَبًا جَنِيًّا"
+            lines={[
+              { text: "وَهُزِّي إِلَيْكِ بِجِذْعِ النَّخْلَةِ", startSec: 158.8, endSec: 161.8 },
+              { text: "تُسَاقِطْ عَلَيْكِ رُطَبًا جَنِيًّا", startSec: 161.8, endSec: 164.75 },
+            ]}
+            fontSize={58}
             translation="Goyanglah pangkal pohon kurma itu ke arahmu, niscaya pohon itu akan menggugurkan buah kurma yang masak lagi segar."
             absTimeSec={absTimeSec}
             enterSec={SM_TRIGGERS.s3AyahLabel}
@@ -69,13 +78,11 @@ export const Scene3Kurma: React.FC<Props> = ({ absTimeSec }) => {
           />
         </BeatStage>
 
-        {/* Beat 3C: HUGE 850px swaying palm with falling golden ruthab */}
-        <BeatStage absTimeSec={absTimeSec} startSec={161.2} endSec={169.4}>
-          <KurmaRuthabSvg absTimeSec={absTimeSec} startSec={161.2} size={860} />
+        <BeatStage absTimeSec={absTimeSec} startSec={173.9} endSec={182.45}>
+          <KurmaRuthabSvg absTimeSec={absTimeSec} startSec={173.9} size={860} />
         </BeatStage>
 
-        {/* Beat 3D: Bold season comparison */}
-        <BeatStage absTimeSec={absTimeSec} startSec={169.3} endSec={177.9}>
+        <BeatStage absTimeSec={absTimeSec} startSec={182.3} endSec={190.55}>
           <TasyjirNode
             kicker="PANEN RUTHAB PALESTINA"
             title="Agustus – September"
@@ -83,7 +90,7 @@ export const Scene3Kurma: React.FC<Props> = ({ absTimeSec }) => {
             badge="MUSIM PANAS ✓"
             badgeColor={SM_COLORS.sage}
             absTimeSec={absTimeSec}
-            triggerSec={169.35}
+            triggerSec={182.35}
             tone="sage"
           />
           <TasyjirNode
@@ -93,13 +100,12 @@ export const Scene3Kurma: React.FC<Props> = ({ absTimeSec }) => {
             badge="MUSIM DINGIN ✗"
             badgeColor={SM_COLORS.brick}
             absTimeSec={absTimeSec}
-            triggerSec={170.3}
+            triggerSec={183.3}
             tone="brick"
           />
         </BeatStage>
       </SceneShell>
 
-      {/* Beat 3E: Full-width Tafsir Al-Maraghi KitabShowcase V2 on full canvas */}
       <KitabReferenceCard
         kitab={SM_KITAB.maraghi}
         absTimeSec={absTimeSec}

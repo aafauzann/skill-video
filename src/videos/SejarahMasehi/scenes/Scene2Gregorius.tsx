@@ -8,12 +8,13 @@ interface Props {
   absTimeSec: number;
 }
 
-const OCT_DAYS = Array.from({ length: 20 }, (_, i) => i + 1); // 1..20 Okt 1582
+const OCT_DAYS = Array.from({ length: 20 }, (_, i) => i + 1);
 
 /**
- * Beat 2A (55.26..63.6s): HUGE 850px live orbiting Earth & counter-rotating armillary (subtitle ON).
- * Beat 2B (63.6..90.0s): Giant animated +11m → 10 hari → Ekuinoks 21 Mar → 11 Mar bars (subtitle OFF).
- * Beat 2C (90.0..115.16s): Dramatic October 1582 Calendar Grid where 5–14 Okt get slashed & tumble away!
+ * V3 Scene 2 (65.28..126.14s):
+ * Beat 2A (65.28..73.0s): HUGE 860px live orbiting Earth & counter-rotating armillary (subtitle ON).
+ * Beat 2B (73.0..99.0s): Giant animated +11m -> 10 hari -> Ekuinoks 21 Mar -> 11 Mar (subtitle OFF).
+ * Beat 2C (99.0..126.14s): Dramatic October 1582 Calendar Grid where 5-14 Okt get slashed! (subtitle OFF).
  */
 export const Scene2Gregorius: React.FC<Props> = ({ absTimeSec }) => {
   const { fps } = useVideoConfig();
@@ -52,15 +53,13 @@ export const Scene2Gregorius: React.FC<Props> = ({ absTimeSec }) => {
       endSec={endSec}
       kicker="BABAK 2 • KOREKSI ASTRONOMI (1582 M)"
       title="Selisih 11 Menit & Gregorius XIII"
-      reserveSubtitle={absTimeSec < 63.6}
+      reserveSubtitle={absTimeSec < 73.0}
     >
-      {/* Beat 2A: Huge live orbital animation */}
-      <BeatStage absTimeSec={absTimeSec} startSec={startSec} endSec={63.7}>
+      <BeatStage absTimeSec={absTimeSec} startSec={startSec} endSec={73.15}>
         <KoreksiOrbitSvg absTimeSec={absTimeSec} startSec={startSec} size={860} />
       </BeatStage>
 
-      {/* Beat 2B: Giant Drift Accumulation Gauge */}
-      <BeatStage absTimeSec={absTimeSec} startSec={63.6} endSec={90.2}>
+      <BeatStage absTimeSec={absTimeSec} startSec={73.0} endSec={99.15}>
         <div
           style={{
             width: 920,
@@ -78,7 +77,6 @@ export const Scene2Gregorius: React.FC<Props> = ({ absTimeSec }) => {
             +11 <span style={{ fontSize: 54, color: SM_COLORS.brick }}>menit/thn</span>
           </div>
 
-          {/* Animated filling meter */}
           <div style={{ marginTop: 30, height: 48, borderRadius: 24, backgroundColor: SM_COLORS.paperMuted, border: `2.5px solid ${SM_COLORS.primary}`, overflow: "hidden", position: "relative" }}>
             <div style={{ width: `${Math.max(8, pBar * 100)}%`, height: "100%", backgroundColor: SM_COLORS.brick, borderRadius: 24 }} />
           </div>
@@ -88,7 +86,6 @@ export const Scene2Gregorius: React.FC<Props> = ({ absTimeSec }) => {
           </div>
         </div>
 
-        {/* Visual Equinox slider 21 Mar -> 11 Mar */}
         <div
           style={{
             width: 920,
@@ -122,8 +119,7 @@ export const Scene2Gregorius: React.FC<Props> = ({ absTimeSec }) => {
         </div>
       </BeatStage>
 
-      {/* Beat 2C: Giant Animated October 1582 Calendar Grid! */}
-      <BeatStage absTimeSec={absTimeSec} startSec={90.0} endSec={endSec}>
+      <BeatStage absTimeSec={absTimeSec} startSec={99.0} endSec={endSec}>
         <div
           style={{
             width: 920,
@@ -174,11 +170,12 @@ export const Scene2Gregorius: React.FC<Props> = ({ absTimeSec }) => {
                           : SM_COLORS.paperMuted,
                     border: `3px solid ${isOct4 ? SM_COLORS.gold : isOct15 ? SM_COLORS.primary : isDeleted ? SM_COLORS.brick : SM_COLORS.border}`,
                     opacity: isDeleted ? 1 - killP * 0.65 : 1,
-                    transform: isOct15 && absTimeSec >= SM_TRIGGERS.s2Oct15
-                      ? `scale(${interpolate(pOct15, [0, 1], [1.22, 1])})`
-                      : isDeleted
-                        ? `rotate(${killP * (day % 2 === 0 ? 6 : -6)}deg) scale(${1 - killP * 0.12})`
-                        : "none",
+                    transform:
+                      isOct15 && absTimeSec >= SM_TRIGGERS.s2Oct15
+                        ? `scale(${interpolate(pOct15, [0, 1], [1.22, 1])})`
+                        : isDeleted
+                          ? `rotate(${killP * (day % 2 === 0 ? 6 : -6)}deg) scale(${1 - killP * 0.12})`
+                          : "none",
                   }}
                 >
                   <div
@@ -191,12 +188,8 @@ export const Scene2Gregorius: React.FC<Props> = ({ absTimeSec }) => {
                   >
                     {day}
                   </div>
-                  {isOct4 && (
-                    <div style={{ fontSize: 18, fontWeight: 800, color: SM_COLORS.goldDeep }}>KAMIS</div>
-                  )}
-                  {isOct15 && (
-                    <div style={{ fontSize: 18, fontWeight: 800, color: "#E8C97E" }}>JUMAT</div>
-                  )}
+                  {isOct4 && <div style={{ fontSize: 18, fontWeight: 800, color: SM_COLORS.goldDeep }}>KAMIS</div>}
+                  {isOct15 && <div style={{ fontSize: 18, fontWeight: 800, color: "#E8C97E" }}>JUMAT</div>}
                   {isDeleted && killP > 0.05 && (
                     <div
                       style={{
