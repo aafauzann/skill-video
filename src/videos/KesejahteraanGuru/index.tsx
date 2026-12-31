@@ -179,23 +179,25 @@ export const KesejahteraanGuruVideo: React.FC = () => {
       {/* Floating Hybrid F4 subtitle — strictly HIDDEN on cards/tasyjir/kitab/data/checklist */}
       <ProgressiveSubtitle words={TRANSCRIPT} absTimeSec={absTimeSec} />
 
-      {/* Subtle text watermark positioned cleanly below subtitle line */}
+      {/* Subtle text watermark centered cleanly below subtitle line */}
       <div
         style={{
           position: "absolute",
-          right: 72,
+          left: 0,
+          right: 0,
           bottom: 220,
+          textAlign: "center",
           fontFamily: "Plus Jakarta Sans, Inter, sans-serif",
           fontSize: 22,
           fontWeight: 600,
-          letterSpacing: "0.02em",
+          letterSpacing: "0.04em",
           color: KG_COLORS.primary,
           opacity: 0.42,
           pointerEvents: "none",
           zIndex: 60,
         }}
       >
-        @a.afauzann
+        a.afauzann
       </div>
     </AbsoluteFill>
   );

@@ -10,7 +10,6 @@ export const KG_CANVAS = {
 export const KG_AUDIO_FILE = "audio/kesejahteraan guru.wav";
 export const KG_TRANSCRIPT_FILE = "kesejahteraan-guru/transcript.json";
 export const KG_BG_PAPER = "images/bg_kertas_kosong.jpg";
-export const KG_WATERMARK = "images/watermark-mn-dark.png";
 
 export const KG_SFX = {
   whoosh: { src: "audio/sfx/whoosh.wav", volume: 0.16 },
