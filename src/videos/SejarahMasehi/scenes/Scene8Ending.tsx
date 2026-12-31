@@ -15,9 +15,9 @@ const SUMMARY_POINTS = [
 ];
 
 /**
- * V3 Scene 8 (503.88..520.03s):
+ * V3/V4 Scene 8 (503.88..520.03s):
  * Beat 8A (503.88..514.8s): 3-point closing summary checklist (subtitle OFF).
- * Beat 8B (514.8..520.03s): Proud 4×2 grid of 8 kitab covers (supports TypoKitabCover!).
+ * Beat 8B (514.8..520.03s): Proud 5×2 grid showing ALL 10 authentic kitab covers!
  */
 export const Scene8Ending: React.FC<Props> = ({ absTimeSec }) => {
   const { fps } = useVideoConfig();
@@ -29,7 +29,7 @@ export const Scene8Ending: React.FC<Props> = ({ absTimeSec }) => {
       startSec={startSec}
       endSec={endSec}
       kicker="PENUTUP • RUJUKAN UTAMA"
-      title={absTimeSec < SM_TRIGGERS.s8Shelf ? "Sikap Bijak Seorang Muslim" : "8 Kitab Rujukan Utama"}
+      title={absTimeSec < SM_TRIGGERS.s8Shelf ? "Sikap Bijak Seorang Muslim" : "10 Kitab Rujukan Utama"}
       noFadeOut
       reserveSubtitle={false}
     >
@@ -96,15 +96,15 @@ export const Scene8Ending: React.FC<Props> = ({ absTimeSec }) => {
       <BeatStage absTimeSec={absTimeSec} startSec={SM_TRIGGERS.s8Shelf} endSec={endSec + 1}>
         <div
           style={{
-            width: 920,
+            width: 960,
             display: "grid",
-            gridTemplateColumns: "repeat(4, 1fr)",
-            gap: "28px 20px",
+            gridTemplateColumns: "repeat(5, 1fr)",
+            gap: "28px 16px",
           }}
         >
           {SM_KITAB_GALLERY.map((kitab, idx) => {
             const p = spring({
-              frame: Math.max(0, (absTimeSec - (SM_TRIGGERS.s8Shelf + idx * 0.1)) * fps),
+              frame: Math.max(0, (absTimeSec - (SM_TRIGGERS.s8Shelf + idx * 0.08)) * fps),
               fps,
               config: { damping: 14, stiffness: 155 },
             });
@@ -151,7 +151,7 @@ export const Scene8Ending: React.FC<Props> = ({ absTimeSec }) => {
                 <div
                   style={{
                     fontFamily: "Georgia, Lora, serif",
-                    fontSize: 19,
+                    fontSize: 17,
                     fontWeight: 700,
                     color: SM_COLORS.primary,
                     textAlign: "center",
@@ -163,18 +163,6 @@ export const Scene8Ending: React.FC<Props> = ({ absTimeSec }) => {
               </div>
             );
           })}
-        </div>
-        <div
-          style={{
-            marginTop: 12,
-            fontFamily: "Plus Jakarta Sans, sans-serif",
-            fontSize: 22,
-            fontWeight: 600,
-            color: SM_COLORS.primaryMuted,
-            textAlign: "center",
-          }}
-        >
-          + Al-Minhaj (Syarh Muslim) • Latha&apos;if Al-Ma&apos;arif
         </div>
       </BeatStage>
     </SceneShell>

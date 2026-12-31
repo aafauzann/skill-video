@@ -110,7 +110,7 @@ export const SM_KITAB = {
     title: "Al-Fatawa Al-Kubra",
     arabicTitle: "الفتاوى الكبرى الفقهية",
     author: "Imam Ibnu Hajar Al-Haitami",
-    coverSrc: "typo:#5B2621",
+    coverSrc: "sejarah-masehi/kitab/sampul_fatawa_kubra.jpg",
     scanSrc: "sejarah-masehi/kitab/crop_fatawa_239.png",
     scanWidth: 870,
     scanHeight: 240,
@@ -128,7 +128,7 @@ export const SM_KITAB = {
     title: "Hawasyi Tuhfat Al-Muhtaj",
     arabicTitle: "حواشي تحفة المحتاج",
     author: "Asy-Syarwani • Ibnu Hajar",
-    coverSrc: "typo:#1E3A34",
+    coverSrc: "sejarah-masehi/kitab/sampul_tuhfah.jpg",
     scanSrc: "sejarah-masehi/kitab/crop_tuhfah_167.png",
     scanWidth: 844,
     scanHeight: 224,
@@ -192,7 +192,7 @@ export const SM_KITAB = {
     title: "Al-Minhaj (Syarh Muslim)",
     arabicTitle: "المنهاج شرح صحيح مسلم",
     author: "Imam An-Nawawi",
-    coverSrc: "typo:#1E2A38",
+    coverSrc: "sejarah-masehi/kitab/sampul_syarh_muslim.jpg",
     scanSrc: "sejarah-masehi/kitab/crop_syarh_muslim_117.png",
     scanWidth: 835,
     scanHeight: 245,
@@ -233,13 +233,16 @@ export const SM_KITAB = {
     caption:
       "“Bagaikan pejuang yang bertahan, orang hidup di antara yang mati, dan pohon hijau di antara pohon kering.”",
     highlights: [
-      { left: 11.66, top: 28.26, width: 63.77, height: 30.43, triggerSec: 454.5, durationSec: 1.2 },
-      { left: 67.25, top: 60.87, width: 32.51, height: 26.09, triggerSec: 463.8, durationSec: 1.0 },
+      { left: 51.0, top: 28.0, width: 24.4, height: 30.0, triggerSec: 436.15, durationSec: 2.25 },
+      { left: 29.8, top: 28.0, width: 21.2, height: 30.0, triggerSec: 438.9, durationSec: 2.25 },
+      { left: 11.4, top: 28.0, width: 18.4, height: 30.0, triggerSec: 441.65, durationSec: 2.0 },
+      { left: 0.3, top: 28.0, width: 11.1, height: 30.0, triggerSec: 443.9, durationSec: 1.5 },
+      { left: 67.2, top: 60.0, width: 32.5, height: 28.0, triggerSec: 445.65, durationSec: 2.75 },
     ],
   },
 } satisfies Record<string, KitabAsset>;
 
-/** Real + key typographic covers shown in the closing 8-book gallery */
+/** All 10 authentic kitab covers shown in the closing 5×2 gallery */
 export const SM_KITAB_GALLERY: KitabAsset[] = [
   SM_KITAB.maraghi,
   SM_KITAB.bajuri,
@@ -248,6 +251,8 @@ export const SM_KITAB_GALLERY: KitabAsset[] = [
   SM_KITAB.majmu,
   SM_KITAB.nihayah,
   SM_KITAB.muslim,
+  SM_KITAB.syarhMuslim,
+  SM_KITAB.lathaif,
   SM_KITAB.ihya,
 ];
 
@@ -280,7 +285,7 @@ export const SM_NO_SUBTITLE_WINDOWS: Array<{ label: string; startSec: number; en
   { label: "s5_all_tasyjir_kitabs", startSec: 327.2, endSec: 370.88 },
   { label: "s6_muslim_hadis", startSec: 382.6, endSec: 396.6 },
   { label: "s6_kitabs_chain", startSec: 396.6, endSec: 426.6 },
-  { label: "s6_ihya_hadis_kitab", startSec: 435.5, endSec: 468.62 },
+  { label: "s6_ihya_hadis_kitab", startSec: 433.8, endSec: 468.62 },
   { label: "s7_amalan_cards", startSec: 468.62, endSec: 503.88 },
   { label: "s8_ending", startSec: 503.88, endSec: 520.03 },
 ];
@@ -390,7 +395,7 @@ export const SM_TRIGGERS = {
   s6GhazaliIntro: 426.82,
   s6IhyaAyahStart: 436.15,
   s6IhyaAyahEnd: 448.4,
-  s6IhyaCard: 450.2,
+  s6IhyaCard: 433.8,
 
   s7Step1: 474.42,
   s7Step2: 478.08,

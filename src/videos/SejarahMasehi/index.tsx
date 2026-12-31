@@ -99,7 +99,7 @@ const SFX_CUES: SfxCue[] = [
   { ...SM_SFX.cling, timeSec: 407.0 },
   { ...SM_SFX.cling, timeSec: 418.2 },
   { ...SM_SFX.cling, timeSec: SM_TRIGGERS.s6IhyaAyahStart },
-  { ...SM_SFX.cling, timeSec: 454.5 },
+  { ...SM_SFX.cling, timeSec: 445.65 },
 
   // Legal badges & Ending checkmarks
   { ...SM_SFX.centang, timeSec: SM_TRIGGERS.s4Allowed },

@@ -83,7 +83,7 @@ Standar V3 dibuat untuk memastikan video edukasi kajian Islam & kitab klasik ver
 * **Wajib dirender di luar `<SceneShell>`** (di dalam fragment `<> <SceneShell /> <KitabReferenceCard /> </>`) karena memakai koordinat absolut penuh `1080 × 1920`.
 * Animasi masuk: sampul pahlawan (`420×600`) muncul di tengah → meluncur ke kiri atas (`162×232`, `rotate(-2deg)`) pada frame `26–44` → bingkai ganda krem (`1004px`) dan potongan scan asli (`maxW: 936`, `maxH: 500`) muncul → stabilo kuning `#FFDC36` (`mixBlendMode: "multiply"`) menyapu *mahal syahid* secara RTL tanpa *zoom-pan* agar huruf Arab tetap tajam.
 * **Fallback Sampul (`typo:<hex>`):** Untuk kitab yang belum memiliki foto sampul JPG, gunakan `<TypoKitabCover bg="#hex" arabicTitle="..." title="..." author="..." />` bergaya kulit-emas klasik yang juga dipakai pada galeri penutup (`compact`).
-* **Aturan Aset Scan:** Simpan file mentah `ss_*.png` tanpa diubah; hasil potongan `crop_*.png` tidak boleh di-sharpen, di-binarisasi, atau direkonstruksi dengan AI. Selalu verifikasi posisi stabilo dengan preview/grid piksel.
+* **Aturan Aset Scan & Kutipan Kitab:** Simpan file mentah `ss_*.png` tanpa diubah; hasil potongan `crop_*.png` tidak boleh di-sharpen, di-binarisasi, atau direkonstruksi dengan AI. Selalu verifikasi posisi stabilo dengan preview/grid piksel. **Bila menampilkan kutipan teks dari kitab, wajib langsung memakai `<KitabReferenceCard />` dengan scan asli (jangan diketik ulang sebagai `<ArabicVerseBox />`)** — `<ArabicVerseBox />` dikhususkan untuk ayat Al-Qur'an dan hadis Nabi singkat yang tidak memiliki scan halaman.
 
 ### 4.3. `<ProgressiveSubtitle />` (Hybrid F4)
 * Posisi melayang di bawah (`bottom: 300`, `left/right: 116`), tanpa kotak latar berat.
@@ -116,11 +116,12 @@ Standar V3 dibuat untuk memastikan video edukasi kajian Islam & kitab klasik ver
    - Setiap `<KitabReferenceCard />` baru (cek ketajaman scan, posisi stabilo terhadap huruf Arab, dan keterbacaan caption).
    - Semua *badge* hukum penting (pastikan durasi tampilnya cukup lama sebelum tertutup kartu berikutnya).
    - Scene penutup & galeri sampul kitab.
-4. Push ke `main` lalu jalankan workflow GitHub Actions (`.github/workflows/render-sejarah-masehi.yml` atau workflow serupa dengan `timeout-minutes: 45`, validasi `ffprobe`: `1080×1920`, `h264`, `yuv420p`, `30fps`, `aac`).
+4. Uji **render berurutan lokal singkat** (`--frames=a-b`) pada titik transisi masuk `<ArabicVerseBox />` / komponen dengan `useMemo` untuk memastikan tidak ada React error #310.
+5. Push ke `main` lalu jalankan workflow GitHub Actions (`.github/workflows/render-sejarah-masehi.yml` atau workflow serupa dengan `timeout-minutes: 45`, validasi `ffprobe`: `1080×1920`, `h264`, `yuv420p`, `30fps`, `aac`).
 
 ---
 
-## 6. Implementasi Acuan: `SejarahMasehi` V3
+## 6. Implementasi Acuan: `SejarahMasehi` V3/V4
 * **Audio:** `public/audio/Tahun Baru Masehi.wav` (`520.03s` / 8m 40.03s, `15.601` frame @ `30 fps`).
 * **Struktur Scene (9 Scene):**
   - `Scene0Hook` (`0.00–29.04s`): Kalender sobek `31 DES` → `1 JAN` + percikan kembang api monoline (subtitle ON `0–11.7s`), dilanjutkan 4 kartu pertanyaan (subtitle OFF).
@@ -129,7 +130,7 @@ Standar V3 dibuat untuk memastikan video edukasi kajian Islam & kitab klasik ver
   - `Scene3Kurma` (`126.14–197.42s`): Kartu Senat Romawi, `KurmaRuthabSvg`, **QS. Maryam: 25** (stabilo 2 baris berurutan `158.80–161.80s` & `161.80–164.75s`), perbandingan musim, dan *Tafsir Al-Maraghi*.
   - `Scene4HukumPerayaan` (`197.42–320.20s`): `BatasTasyabbuhSvg` (subtitle ON `197.42–205.5s`), peta 3 kategori (Tasyabbuh + HR. Abu Dawud + *Hasyiyah Al-Bajuri* + *Al-Fatawa Al-Kubra*; Hura-hura + *Hawasyi Tuhfat Al-Muhtaj*; Kumpul keluarga mubah + 4 syarat).
   - `Scene5KalenderFikih` (`320.20–370.88s`): `HilalHijriahSvg` (subtitle ON `320.20–327.2s`), *Al-Majmu'*, Tasyjir Fikih (Ibadah `WAJIB QAMARIYAH` vs Muamalah `BOLEH & SAH` di `355.6s`), *Nihayat Al-Muhtaj*, dan kartu kesimpulan.
-  - `Scene6IbadahLalai` (`370.88–468.62s`): `IbadahMalamSvg`, HR. Muslim No. 2948, *Shahih Muslim*, *Al-Minhaj (Syarh Muslim)*, *Latha'if Al-Ma'arif*, hadis *Ihya' 'Ulum Ad-Din* (stabilo 5 baris berurutan sesuai jeda napas RMS `436.15–448.40s`), dan kartu scan lanskap *Ihya'*.
+  - `Scene6IbadahLalai` (`370.88–468.62s`): `IbadahMalamSvg`, HR. Muslim No. 2948, *Shahih Muslim*, *Al-Minhaj (Syarh Muslim)*, *Latha'if Al-Ma'arif*, lalu **langsung** kartu scan asli *Ihya' 'Ulum Ad-Din* sejak `433.8s` dengan 5 segmen stabilo RTL sinkron jeda napas RMS (`436.15–448.40s`).
   - `Scene7AmalanPraktis` (`468.62–503.88s`): 4 kartu langkah praktis di rumah pada malam tahun baru.
-  - `Scene8Ending` (`503.88–520.03s`): 3 poin ceklis penutup + galeri `4×2` sampul kitab rujukan (`SM_KITAB_GALLERY`).
-* **Daftar 10 Kitab Rujukan V3:** *Tafsir Al-Maraghi*, *Hasyiyah Al-Bajuri*, *Al-Fatawa Al-Kubra* (`typo:#5B2621`), *Hawasyi Tuhfat Al-Muhtaj* (`typo:#1E3A34`), *Al-Majmu'*, *Nihayat Al-Muhtaj*, *Shahih Muslim*, *Al-Minhaj (Syarh Muslim)* (`typo:#1E2A38`), *Latha'if Al-Ma'arif*, dan *Ihya' 'Ulum Ad-Din*.
+  - `Scene8Ending` (`503.88–520.03s`): 3 poin ceklis penutup + galeri `5×2` seluruh **10 sampul kitab asli** (`SM_KITAB_GALLERY`).
+* **Daftar 10 Kitab Rujukan (Semua Sampul Asli):** *Tafsir Al-Maraghi*, *Hasyiyah Al-Bajuri*, *Al-Fatawa Al-Kubra*, *Hawasyi Tuhfat Al-Muhtaj*, *Al-Majmu'*, *Nihayat Al-Muhtaj*, *Shahih Muslim*, *Syarh Shahih Muslim*, *Latha'if Al-Ma'arif*, dan *Ihya' 'Ulum Ad-Din*.
