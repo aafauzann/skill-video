@@ -134,6 +134,8 @@ import { Demo2D } from "./videos/Demo2D/Demo2D";
 import { DEMO2D_CANVAS } from "./videos/Demo2D/theme";
 import { SejarahMasehiVideo } from "./videos/SejarahMasehi";
 import { SM_AUDIO_FILE, SM_CANVAS } from "./videos/SejarahMasehi/constants";
+import { KesejahteraanGuruVideo } from "./videos/KesejahteraanGuru";
+import { KG_AUDIO_FILE, KG_CANVAS } from "./videos/KesejahteraanGuru/constants";
 
 const iltifatTiming = iltifatTimingJson as IltifatTiming;
 
@@ -266,6 +268,29 @@ const calculateSejarahMasehiMetadata: CalculateMetadataFunction<
       fps: SM_CANVAS.fps,
       width: SM_CANVAS.width,
       height: SM_CANVAS.height,
+    };
+  }
+};
+
+const calculateKesejahteraanGuruMetadata: CalculateMetadataFunction<
+  Record<string, unknown>
+> = async () => {
+  try {
+    const durationInSeconds = await getWavDurationInSeconds(
+      staticFile(KG_AUDIO_FILE)
+    );
+    return {
+      durationInFrames: Math.max(1, Math.ceil(durationInSeconds * KG_CANVAS.fps)),
+      fps: KG_CANVAS.fps,
+      width: KG_CANVAS.width,
+      height: KG_CANVAS.height,
+    };
+  } catch {
+    return {
+      durationInFrames: KG_CANVAS.defaultTotalFrames,
+      fps: KG_CANVAS.fps,
+      width: KG_CANVAS.width,
+      height: KG_CANVAS.height,
     };
   }
 };
@@ -560,6 +585,15 @@ export const RemotionRoot: React.FC = () => {
         width={SM_CANVAS.width}
         height={SM_CANVAS.height}
         calculateMetadata={calculateSejarahMasehiMetadata}
+      />
+      <Composition
+        id={KG_CANVAS.id}
+        component={KesejahteraanGuruVideo}
+        durationInFrames={KG_CANVAS.defaultTotalFrames}
+        fps={KG_CANVAS.fps}
+        width={KG_CANVAS.width}
+        height={KG_CANVAS.height}
+        calculateMetadata={calculateKesejahteraanGuruMetadata}
       />
     </>
   );
