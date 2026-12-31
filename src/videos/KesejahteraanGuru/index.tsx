@@ -19,7 +19,6 @@ import {
   KG_SCENES,
   KG_SFX,
   KG_TRIGGERS,
-  KG_WATERMARK,
 } from "./constants";
 import {
   ProgressiveSubtitle,
@@ -180,21 +179,24 @@ export const KesejahteraanGuruVideo: React.FC = () => {
       {/* Floating Hybrid F4 subtitle — strictly HIDDEN on cards/tasyjir/kitab/data/checklist */}
       <ProgressiveSubtitle words={TRANSCRIPT} absTimeSec={absTimeSec} />
 
-      {/* Subtle watermark above safe zone bottom */}
-      <Img
-        src={staticFile(KG_WATERMARK)}
-        alt="MN"
+      {/* Subtle text watermark positioned cleanly below subtitle line */}
+      <div
         style={{
           position: "absolute",
-          right: 68,
-          bottom: 290,
-          width: 56,
-          height: "auto",
-          opacity: 0.36,
+          right: 72,
+          bottom: 220,
+          fontFamily: "Plus Jakarta Sans, Inter, sans-serif",
+          fontSize: 22,
+          fontWeight: 600,
+          letterSpacing: "0.02em",
+          color: KG_COLORS.primary,
+          opacity: 0.42,
           pointerEvents: "none",
           zIndex: 60,
         }}
-      />
+      >
+        @a.afauzann
+      </div>
     </AbsoluteFill>
   );
 };
